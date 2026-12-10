@@ -744,6 +744,7 @@ export function groupView(): string {
             ? `<button class="btn primary" data-action="${S.groupRun.endedAt ? 'start-group-run' : 'resume-group-run'}">${icon('play', 15)} ${S.groupRun.endedAt ? 'Start a new room' : `Resume room ${esc(S.groupRun.code)}`}</button>`
             : `<button class="btn primary" data-action="start-group-run">${icon('play', 15)} Start the group run</button>`}
           <button class="btn ghost" data-action="open-twin-plan" data-shopper="${esc(group.shoppers[0]?.profile.id ?? '')}">${icon('cube', 15)} Walk ${esc(group.shoppers[0]?.profile.name ?? 'the first route')}'s route</button>
+          <button class="btn ghost" data-action="join-room-dialog">${icon('users', 15)} Join a room</button>
           <button class="btn ghost" data-action="plan">${icon('list', 15)} Back to the plan</button>
         </div>
       </div>
@@ -928,7 +929,7 @@ export function groupLiveView(): string {
         <small>${S.syncStatus === 'live'
           ? 'Every tap travels through the Cloudflare room. Close a tab and the run keeps going.'
           : S.syncStatus === 'local'
-            ? 'Open this page in a second tab to see the same room move. For phones, connect the included Cloudflare Worker.'
+            ? 'Open this page in a second tab to see the same room move. For phones, connect the included Cloudflare Worker and plan the same list on each.'
             : S.syncDetail}</small>
       </div>
       <button class="btn ghost small" data-action="connect-sync">${icon('cloud', 14)} ${S.syncStatus === 'live' ? 'Change room server' : 'Connect sync'}</button>

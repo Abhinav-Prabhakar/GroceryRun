@@ -23,8 +23,10 @@ Wrangler prints something like:
 https://groceryrun-sync.<your-subdomain>.workers.dev
 ```
 
-In GroceryRun, open **Group → Start the group run → Connect sync** and paste that
-URL. Every phone in the same room code now shares the live board.
+On each phone, open **Group → Start the group run → Connect sync** and paste that
+URL once. The host taps **Start the group run** and shares the four-character
+room code; everyone else plans the same list, opens **Group → Join a room** and
+enters the code.
 
 > The URL is stored in the phone's local storage. The app still works with no
 > server: it syncs across tabs of the same browser over `BroadcastChannel`.

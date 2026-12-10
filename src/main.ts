@@ -467,6 +467,7 @@ function openSyncDialog() {
       <span>${icon('cloud', 15)} <code>cd services/sync && npx wrangler deploy</code></span>
       <span>${icon('lock', 15)} No list or receipt leaves the phone — only room events.</span>
       <span>${icon('users', 15)} Without a server, open a second tab to try the same room.</span>
+      <span>${icon('list', 15)} Each phone needs the same list for now — list handoff is the next group gate.</span>
     </div>
     <div class="dialog-actions">
       <button class="btn ghost" data-close>Keep local</button>
@@ -605,6 +606,43 @@ function handleAction(action: string, el: HTMLElement) {
     case 'profile':
       if (profile) void handleProfile(profile);
       return;
+    case 'join-room-dialog': {
+      openDialog(`
+        <div class="dialog-head">
+          <p class="kicker"><span class="rule"></span> Join the group</p>
+          <h2>Someone else<br><em>started the run.</em></h2>
+          <p class="dialog-lede">Enter the four-character room code. Plan the same list on this phone first; the room keeps everyone on the same stop. No account, no phone number.</p>
+        </div>
+        <label class="field"><span>Room code</span><input id="room-code" type="text" inputmode="latin" autocomplete="off" spellcheck="false" maxlength="8" placeholder="7K2M" style="text-transform:uppercase;letter-spacing:.18em;font-size:18px" /></label>
+        <div class="sync-steps">
+          ${icon('list', 15)} <span>Same list = same routes. List handoff is the next group gate.</span>
+          ${icon('lock', 15)} <span>Only stop progress is shared, not prices or the receipt.</span>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn ghost" data-close>Not now</button>
+          <button class="btn primary" data-action="join-room">${icon('users', 15)} Join room</button>
+        </div>
+      `);
+      return;
+    }
+    case 'join-room': {
+      const input = document.getElementById('room-code') as HTMLInputElement | null;
+      const code = (input?.value ?? '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{3,8}$/.test(code)) {
+        toast('That room code looks short. It is four letters or digits.');
+        return;
+      }
+      const run = joinGroupRun(code);
+      if (!run) {
+        toast('Plan the same list first, then join the room.');
+        return;
+      }
+      closeDialogs();
+      openRoom(run, 'snapshot', false);
+      render();
+      toast(`Joined room ${code}. Waiting for the first update…`);
+      return;
+    }
     case 'start-group-run': {
       const run = startGroupRun();
       if (!run) {
