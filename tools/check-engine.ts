@@ -90,6 +90,11 @@ for (const [id, plan] of Object.entries(all)) {
     `${plan.legs.length} legs`,
   );
   check(
+    `${id} route starts at the entrance`,
+    Math.hypot(plan.path[0].x, plan.path[0].z - 12.85) < 0.1 && levelOf(plan.path[0].level) === 0,
+    `${plan.path[0].x.toFixed(1)}, ${plan.path[0].z.toFixed(1)}`,
+  );
+  check(
     `${id} route stays on valid floors`,
     plan.legs.every((leg) => {
       if (leg.transfer) return leg.path.some((p) => p.level === 0) && leg.path.some((p) => p.level === 1);

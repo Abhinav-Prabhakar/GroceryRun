@@ -86,6 +86,9 @@ export class WalkController {
   radius = 0.3;
   eyeHeight = 1.62;
   baseY = 0;
+  /** The route preview drives the rig along a path instead of the keyboard. */
+  guided = false;
+  guidedSpeed = 0;
 
   private opts: WalkOptions;
   private keys = new Set<string>();
@@ -140,12 +143,29 @@ export class WalkController {
   }
 
   setPose(x: number, z: number, yaw: number, pitch = 0) {
+    this.guided = false;
+    this.guidedSpeed = 0;
     this.position.set(x, z);
     this.yaw = this.yawTarget = yaw;
     this.pitch = this.pitchTarget = pitch;
     this.velocity.set(0, 0);
     this.speed = 0;
     this.applyLook();
+  }
+
+  /** Follow a route: position and gaze come from the tour, gait still bobs. */
+  setGuidedPose(x: number, z: number, yaw: number, pitch = 0) {
+    this.guided = true;
+    this.position.set(x, z);
+    this.yaw = this.yawTarget = yaw;
+    this.pitch = this.pitchTarget = pitch;
+    this.velocity.set(0, 0);
+  }
+
+  setGuided(on: boolean) {
+    this.guided = on;
+    if (!on) this.guidedSpeed = 0;
+    this.keys.clear();
   }
 
   setSensitivity(v: number) {
@@ -209,29 +229,36 @@ export class WalkController {
     const strafe = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     this.sprinting = k.has('ShiftLeft') || k.has('ShiftRight');
 
-    const sin = Math.sin(this.yaw);
-    const cos = Math.cos(this.yaw);
-    // forward is -Z rotated by yaw
-    let wishX = -sin * forward + cos * strafe;
-    let wishZ = -cos * forward - sin * strafe;
-    const wishLen = Math.hypot(wishX, wishZ);
-    if (wishLen > 1) {
-      wishX /= wishLen;
-      wishZ /= wishLen;
+    if (this.guided) {
+      // The tour owns position and gaze. Keep the gait so it still reads as
+      // walking rather than a camera sliding through the aisles.
+      this.velocity.set(0, 0);
+      this.speed = this.guidedSpeed;
+    } else {
+      const sin = Math.sin(this.yaw);
+      const cos = Math.cos(this.yaw);
+      // forward is -Z rotated by yaw
+      let wishX = -sin * forward + cos * strafe;
+      let wishZ = -cos * forward - sin * strafe;
+      const wishLen = Math.hypot(wishX, wishZ);
+      if (wishLen > 1) {
+        wishX /= wishLen;
+        wishZ /= wishLen;
+      }
+
+      const targetSpeed = this.sprinting ? 3.0 : 1.45;
+      const accel = this.enabled ? 14 : 0;
+      this.velocity.x = damp(this.velocity.x, wishX * targetSpeed, accel, dt);
+      this.velocity.y = damp(this.velocity.y, wishZ * targetSpeed, accel, dt);
+      if (Math.abs(this.velocity.x) < 0.002) this.velocity.x = 0;
+      if (Math.abs(this.velocity.y) < 0.002) this.velocity.y = 0;
+
+      this.position.x += this.velocity.x * dt;
+      this.position.y += this.velocity.y * dt;
+      o.collision.resolve(this.position, this.radius);
+
+      this.speed = Math.hypot(this.velocity.x, this.velocity.y);
     }
-
-    const targetSpeed = this.sprinting ? 3.0 : 1.45;
-    const accel = this.enabled ? 14 : 0;
-    this.velocity.x = damp(this.velocity.x, wishX * targetSpeed, accel, dt);
-    this.velocity.y = damp(this.velocity.y, wishZ * targetSpeed, accel, dt);
-    if (Math.abs(this.velocity.x) < 0.002) this.velocity.x = 0;
-    if (Math.abs(this.velocity.y) < 0.002) this.velocity.y = 0;
-
-    this.position.x += this.velocity.x * dt;
-    this.position.y += this.velocity.y * dt;
-    o.collision.resolve(this.position, this.radius);
-
-    this.speed = Math.hypot(this.velocity.x, this.velocity.y);
 
     // gait
     const moving = this.speed > 0.12;

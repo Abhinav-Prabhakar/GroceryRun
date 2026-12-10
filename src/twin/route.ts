@@ -1,4 +1,5 @@
-import { PORTALS } from '../engine/floors';
+import { PORTALS, levelElevation } from '../engine/floors';
+import { MAP_VIEWS, floorPlanForLevel } from '../app/map';
 
 type TwinPlanStop = {
   id: string;
@@ -11,10 +12,14 @@ type TwinPlanStop = {
   number: number;
 };
 
+type Point = { x: number; z: number; level: number };
+
 type TwinPlan = {
   title: string;
   stops: TwinPlanStop[];
   checkout: { short: string; name: string; x: number; z: number; level: number } | null;
+  entry: { short: string; name: string; x: number; z: number; level: number };
+  path: Point[];
   distance: number;
   duration: number;
   profile: string;
@@ -23,8 +28,24 @@ type TwinPlan = {
 
 type TwinApi = {
   teleport: (x: number, z: number, yaw?: number, pitch?: number, level?: number) => void;
+  walkPose?: (x: number, z: number, yaw: number, pitch: number, baseY: number) => void;
+  walkSpeed?: (speed: number) => void;
+  endWalk?: (level?: number) => void;
+  setRoute?: (path: Point[]) => void;
+  clearRoute?: () => void;
   ready?: boolean;
 };
+
+type Segment = {
+  a: Point;
+  b: Point;
+  len: number;
+  duration: number;
+  vertical: boolean;
+  transfer: 'stairs' | 'lift' | null;
+};
+
+const TOUR_SPEED = 2.35;
 
 const CSS = `
 body.embed #ui { display: none !important; }
@@ -97,9 +118,10 @@ body.embed { background: #081d16; }
 #gr-route .gr-live .dot {
   width: 6px; height: 6px; border-radius: 50%; background: #d9a441;
   box-shadow: 0 0 0 4px rgba(217,164,65,.14);
+  flex: 0 0 auto;
 }
 #gr-route .gr-live strong { font-weight: 600; color: #f3eee3; }
-#gr-route .gr-live small { margin-left: auto; color: rgba(243,238,227,.42); font-size: 8px; }
+#gr-route .gr-live small { margin-left: auto; color: rgba(243,238,227,.42); font-size: 8px; white-space: nowrap; }
 #gr-route .gr-levels {
   display: flex;
   gap: 3px;
@@ -138,6 +160,87 @@ body.embed { background: #081d16; }
   line-height: 1.5;
 }
 #gr-route .gr-stop.is-active .gr-stop-level { background: rgba(16,56,44,.12); color: #10382c; }
+#gr-route .gr-map {
+  position: absolute;
+  top: clamp(16px, 2.4vw, 28px);
+  right: clamp(16px, 2.4vw, 28px);
+  width: clamp(220px, 20vw, 300px);
+  padding: 11px;
+  border: 1px solid rgba(243, 238, 227, 0.17);
+  border-radius: 16px;
+  background: rgba(8, 30, 23, 0.8);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+#gr-route.has-plan .gr-map { opacity: 1; transform: none; }
+#gr-route .gr-map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+#gr-route .gr-map-head span {
+  color: rgba(243, 238, 227, 0.46);
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+#gr-route .gr-map-head b {
+  color: #d9a441;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#gr-route .gr-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 7px;
+  border-radius: 9px;
+  background: #f3eee3;
+  overflow: hidden;
+}
+#gr-route .gr-map-route { fill: none; stroke: #c0603c; stroke-opacity: .34; stroke-width: .21; stroke-linecap: round; stroke-linejoin: round; }
+#gr-route .gr-map-walked { fill: none; stroke: #c0603c; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; }
+#gr-route .gr-map-stops circle { fill: #c0603c; fill-opacity: .82; stroke: #fbf8f0; stroke-width: .07; }
+#gr-route .gr-map-halo { fill: #10382c; fill-opacity: .16; animation: grMapPulse 2.4s ease-out infinite; }
+#gr-route .gr-map-dot { fill: #10382c; stroke: #f3eee3; stroke-width: .12; }
+#gr-route .gr-map-dir { fill: #f3eee3; }
+@keyframes grMapPulse { 0%, 100% { fill-opacity: .1; } 50% { fill-opacity: .34; } }
+#gr-route .gr-map-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 2px 0;
+  color: rgba(243, 238, 227, 0.6);
+  font-size: 8px;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+#gr-route .gr-map-foot i {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(243, 238, 227, .14);
+  overflow: hidden;
+}
+#gr-route .gr-map-foot b {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: #d9a441;
+  transition: width .18s linear;
+}
+#gr-route .gr-map-foot em { color: #f3eee3; font-style: normal; font-weight: 600; }
 #gr-route .gr-rail-wrap {
   position: absolute;
   left: clamp(12px, 2vw, 24px);
@@ -216,8 +319,20 @@ body.embed { background: #081d16; }
   display: flex; align-items: center; gap: 6px;
   padding: 12px 14px; color: rgba(243,238,227,.5); font-size: 9px;
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   #gr-route .gr-top { padding: 12px 14px; max-width: calc(100vw - 24px); }
+  #gr-route .gr-live { font-size: 9px; margin-top: 10px; padding-top: 9px; }
+  #gr-route .gr-map {
+    top: auto;
+    bottom: 104px;
+    right: 10px;
+    width: 132px;
+    padding: 7px;
+    border-radius: 12px;
+  }
+  #gr-route .gr-map-head span { display: none; }
+  #gr-route .gr-map-head { justify-content: flex-end; }
+  #gr-route .gr-map-foot { font-size: 7px; gap: 5px; }
   #gr-route .gr-play { width: 60px; font-size: 0; }
   #gr-route .gr-play svg { width: 18px; height: 18px; }
   #gr-route .gr-rail-wrap { gap: 5px; }
@@ -229,6 +344,20 @@ body.embed { background: #081d16; }
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>';
 const ICON_CUBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M3 7l9 5 9-5M12 22V12"/></svg>';
+
+function mapSvg(level: number): string {
+  return `<g data-mini-level-group="${level}"${level === 1 ? ' style="display:none"' : ''}>
+    ${floorPlanForLevel(level)}
+    <path class="gr-map-route" id="gr-map-route-${level}" d=""/>
+    <path class="gr-map-walked" id="gr-map-walked-${level}" d=""/>
+    <g class="gr-map-stops" id="gr-map-stops-${level}"></g>
+    <g class="gr-map-you" id="gr-map-you-${level}" transform="translate(0 0)">
+      <circle class="gr-map-halo" r="1.15"/>
+      <circle class="gr-map-dot" r=".58"/>
+      <path class="gr-map-dir" d="M0 -1.05 L.34 -.18 L0 -.4 L-.34 -.18 Z"/>
+    </g>
+  </g>`;
+}
 
 export function mountTwinRoute() {
   if (document.getElementById('gr-route')) return;
@@ -254,8 +383,16 @@ export function mountTwinRoute() {
         <small id="gr-live-meta"></small>
       </div>
     </div>
+    <div class="gr-map" id="gr-map" aria-label="Floor plan minimap">
+      <div class="gr-map-head"><span>Floor plan</span><b id="gr-map-level">Ground</b></div>
+      <svg id="gr-map-svg" viewBox="${MAP_VIEWS.ground}" role="img" aria-label="Minimap of the current floor with the walked route">
+        ${mapSvg(0)}
+        ${mapSvg(1)}
+      </svg>
+      <div class="gr-map-foot"><span id="gr-map-status">At the entrance</span><i><b id="gr-map-progress"></b></i></div>
+    </div>
     <div class="gr-rail-wrap">
-      <button class="gr-play" id="gr-play" aria-label="Play the route">${ICON_PLAY}<span>Play</span></button>
+      <button class="gr-play" id="gr-play" aria-label="Walk the route">${ICON_PLAY}<span>Walk</span></button>
       <div class="gr-rail" id="gr-rail">
         <div class="gr-empty">${ICON_CUBE} A route will appear here.</div>
       </div>
@@ -270,14 +407,82 @@ export function mountTwinRoute() {
   const liveText = document.getElementById('gr-live-text')!;
   const liveMeta = document.getElementById('gr-live-meta')!;
   const levelsEl = document.getElementById('gr-levels')!;
+  const mapSvgEl = document.querySelector<SVGSVGElement>('#gr-map-svg')!;
+  const mapLevelEl = document.getElementById('gr-map-level')!;
+  const mapStatusEl = document.getElementById('gr-map-status')!;
+  const mapProgressEl = document.getElementById('gr-map-progress')!;
+  const mapRouteEls = [0, 1].map((level) => document.querySelector<SVGPathElement>(`#gr-map-route-${level}`)!);
+  const mapWalkedEls = [0, 1].map((level) => document.querySelector<SVGPathElement>(`#gr-map-walked-${level}`)!);
+  const mapYouEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`#gr-map-you-${level}`)!);
+  const mapGroupEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`[data-mini-level-group="${level}"]`)!);
+  const mapStopEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`#gr-map-stops-${level}`)!);
 
   let plan: TwinPlan | null = null;
+  let signature = '';
   let active = -1;
-  let timer = 0;
+  let path: Point[] = [];
+  let segments: Segment[] = [];
+  let vertexByStop: number[] = [];
+  let stopAtVertex = new Map<number, number>();
+  let cumulative: number[] = [];
+  let totalDistance = 0;
+  let autoStarted = false;
+  let running = false;
+  let finished = false;
+  let hold = 0;
+  let segIndex = 0;
+  let segTravel = 0;
+  let heading = 0;
+  let viewX = 0;
+  let viewZ = 0;
+  let viewLevel = 0;
+  let baseY = 0;
+  let walked = 0;
+  let lastFrame = performance.now();
+  let lastMini = 0;
+  let lastLive = 0;
+  let autoTimer = 0;
 
   const mm = () => (window as any).__MM as TwinApi | undefined;
   let pending: number | null = null;
   let retry = 0;
+
+  const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+  const round = (n: number) => Math.round(n);
+  const yawTo = (dx: number, dz: number) => (Math.hypot(dx, dz) > 0.001 ? Math.atan2(-dx, -dz) : heading);
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  function dForLevel(level: number, seg = -1, t = 0): string {
+    let out = '';
+    let drawing = false;
+    const last = seg < 0 ? path.length - 1 : Math.min(seg, path.length - 1);
+    for (let i = 0; i <= last; i++) {
+      const p = path[i];
+      if (p.level !== level) {
+        drawing = false;
+        continue;
+      }
+      out += `${drawing ? 'L' : 'M'}${p.x.toFixed(2)} ${p.z.toFixed(2)}`;
+      drawing = true;
+    }
+    if (seg >= 0 && seg < path.length - 1) {
+      const a = path[seg];
+      const b = path[seg + 1];
+      if (a.level === level && b.level === level) {
+        out += `L${lerp(a.x, b.x, t).toFixed(2)} ${lerp(a.z, b.z, t).toFixed(2)}`;
+      }
+    }
+    return out;
+  }
+
+  function setMiniLevel(level: number) {
+    viewLevel = level;
+    mapSvgEl.setAttribute('viewBox', level === 1 ? MAP_VIEWS.mezz : MAP_VIEWS.ground);
+    mapGroupEls.forEach((el, index) => {
+      if (el) el.style.display = index === level ? '' : 'none';
+    });
+    mapLevelEl.textContent = level === 1 ? 'Mezzanine' : 'Ground';
+  }
 
   function setLevelActive(level: number) {
     levelsEl.querySelectorAll<HTMLElement>('[data-level]').forEach((btn) => {
@@ -285,57 +490,33 @@ export function mountTwinRoute() {
     });
   }
 
-  function goToLevel(level: number) {
+  function paintMini(force = false) {
     if (!plan) return;
-    const index = plan.stops.findIndex((stop) => stop.level === level);
-    if (index >= 0) {
-      focus(index);
-      return;
-    }
-    const portal = PORTALS.find((row) => row.toLevel === level) ?? PORTALS[0];
-    const at = level === portal.fromLevel ? portal.lower : portal.upper;
-    mm()?.teleport?.(at.x, at.z, 0.05, 0, level);
-    active = -1;
-    setLevelActive(level);
-    renderRail();
-    liveText.innerHTML = `<strong>${level === 1 ? 'Mezzanine' : 'Ground floor'}</strong> · take the lift or stairs`;
-    liveMeta.textContent = '';
-  }
-
-  function focus(index: number, scroll = true) {
-    if (!plan || !plan.stops.length) return;
-    if (!mm()?.teleport) {
-      // The scene can still be building when the route arrives. Remember the
-      // stop and stand there as soon as the twin is walkable.
-      pending = index;
-      window.clearTimeout(retry);
-      retry = window.setTimeout(() => {
-        const next = pending;
-        pending = null;
-        if (next !== null) focus(next, scroll);
-      }, 500);
-      return;
-    }
-    const nextIndex = (index + 1) % plan.stops.length;
-    const stop = plan.stops[index];
-    const next = plan.stops[nextIndex] ?? plan.checkout;
-    const api = mm();
-    if (api?.teleport) {
-      const dx = next ? next.x - stop.x : 0;
-      const dz = next ? next.z - stop.z : 0;
-      const yaw = Math.hypot(dx, dz) > 0.35 ? Math.atan2(-dx, -dz) : 0;
-      api.teleport(stop.x, stop.z, yaw, 0.015, stop.level);
-    }
-    active = index;
-    setLevelActive(stop.level);
-    renderRail();
-    if (scroll) {
-      const chip = rail.querySelector<HTMLElement>(`[data-stop-index="${index}"]`);
-      chip?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-    host.classList.add('has-plan');
-    liveText.innerHTML = `<strong>${escapeHtml(stop.short)}</strong> · ${stop.items} ${stop.items === 1 ? 'item' : 'items'}`;
-    liveMeta.textContent = `${index + 1} / ${plan.stops.length}${stop.level ? ' · mezzanine' : ''}`;
+    const now = performance.now();
+    if (!force && now - lastMini < 70) return;
+    lastMini = now;
+    setMiniLevel(viewLevel);
+    const currentSeg = running || !finished ? segIndex : -1;
+    mapWalkedEls.forEach((el, level) => {
+      if (!el) return;
+      el.setAttribute('d', dForLevel(level, currentSeg, segTravel));
+    });
+    mapYouEls.forEach((el, level) => {
+      if (!el) return;
+      const angle = (Math.atan2(Math.sin(heading), -Math.cos(heading)) * 180) / Math.PI;
+      el.setAttribute('transform', `translate(${viewX.toFixed(2)} ${viewZ.toFixed(2)}) rotate(${angle.toFixed(1)})`);
+      el.style.display = level === viewLevel ? '' : 'none';
+    });
+    const remaining = Math.max(0, totalDistance - walked);
+    mapStatusEl.innerHTML = finished
+      ? 'At the till · <em>done</em>'
+      : running
+        ? `<em>${round(remaining)} m</em> to go`
+        : active >= 0
+          ? `<em>${round(remaining)} m</em> left`
+          : `<em>${round(totalDistance)} m</em> route`;
+    const pct = totalDistance ? Math.min(100, (walked / totalDistance) * 100) : 0;
+    mapProgressEl.style.width = `${pct.toFixed(1)}%`;
   }
 
   function renderRail() {
@@ -356,53 +537,409 @@ export function mountTwinRoute() {
     });
   }
 
-  function stopPlayback() {
-    window.clearInterval(timer);
-    timer = 0;
-    play.innerHTML = `${ICON_PLAY}<span>Play</span>`;
-    play.setAttribute('aria-label', 'Play the route');
+  function scrollChip(index: number) {
+    const chip = rail.querySelector<HTMLElement>(`[data-stop-index="${index}"]`);
+    chip?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }
 
-  function startPlayback() {
-    if (!plan?.stops.length) return;
-    if (timer) {
-      stopPlayback();
+  function nextStopFrom(vertex: number): number | null {
+    let best: number | null = null;
+    for (const [at, index] of stopAtVertex) {
+      if (at >= vertex && (best === null || index < best)) best = index;
+    }
+    return best;
+  }
+
+  function transferName(segment: Segment): string {
+    if (segment.transfer === 'lift') return 'Taking the lift';
+    if (segment.transfer === 'stairs') return 'Taking the stairs';
+    return 'Changing floor';
+  }
+
+  function updateLive(force = false) {
+    if (!plan) return;
+    const now = performance.now();
+    if (!force && now - lastLive < 180) return;
+    lastLive = now;
+    const remaining = Math.max(0, totalDistance - walked);
+    if (finished) {
+      liveText.innerHTML = `<strong>At the till</strong> · ${escapeHtml(plan.checkout?.short ?? 'checkout')}`;
+      liveMeta.textContent = 'Route complete';
       return;
     }
-    play.innerHTML = `${ICON_PAUSE}<span>Pause</span>`;
-    play.setAttribute('aria-label', 'Pause the route');
-    if (active < 0) focus(0);
-    timer = window.setInterval(() => {
-      if (!plan) return;
-      const next = active + 1;
-      if (next >= plan.stops.length) {
-        stopPlayback();
-        return;
+    const segment = segments[segIndex];
+    if (running && segment?.vertical && segTravel > 0.05) {
+      liveText.innerHTML = `<strong>${transferName(segment)}</strong> · ${segTravel < 0.5 ? 'to the mezzanine' : 'one more turn'}`;
+      liveMeta.textContent = `${round(remaining)} m left`;
+      return;
+    }
+    const nextIndex = nextStopFrom(segIndex + (segTravel > 0.02 ? 1 : 0));
+    if (hold > 0 && active >= 0) {
+      const stop = plan.stops[active];
+      liveText.innerHTML = `<strong>${escapeHtml(stop.short)}</strong> · ${stop.items} ${stop.items === 1 ? 'item' : 'items'}`;
+      liveMeta.textContent = `${active + 1} / ${plan.stops.length}${stop.level ? ' · mezzanine' : ''}`;
+      return;
+    }
+    if (nextIndex !== null) {
+      const stop = plan.stops[nextIndex];
+      liveText.innerHTML = running
+        ? `<strong>Walking to ${escapeHtml(stop.short)}</strong>`
+        : `<strong>${escapeHtml(stop.short)}</strong> · press walk to continue`;
+      liveMeta.textContent = `${round(remaining)} m · ${nextIndex + 1} / ${plan.stops.length}`;
+      return;
+    }
+    liveText.innerHTML = `<strong>${escapeHtml(plan.checkout?.short ?? 'The till')}</strong> · the group meets here`;
+    liveMeta.textContent = `${round(remaining)} m left`;
+  }
+
+  function setPlayLabel() {
+    play.innerHTML = running ? `${ICON_PAUSE}<span>Pause</span>` : `${ICON_PLAY}<span>${finished ? 'Again' : 'Walk'}</span>`;
+    play.setAttribute('aria-label', running ? 'Pause the walkthrough' : finished ? 'Walk the route again from the entrance' : 'Walk the route from the entrance');
+  }
+
+  function applyPose(speed: number) {
+    const api = mm();
+    if (!api?.walkPose) return;
+    api.walkPose(viewX, viewZ, heading, 0.015, baseY);
+    api.walkSpeed?.(speed);
+    paintMini();
+    updateLive();
+  }
+
+  function setFromSegment() {
+    if (!path.length) return;
+    const atEnd = segIndex >= segments.length;
+    if (atEnd) {
+      const end = plan?.checkout ?? path[path.length - 1];
+      viewX = end.x;
+      viewZ = end.z;
+      viewLevel = end.level ?? 0;
+      baseY = levelElevation(viewLevel);
+      return;
+    }
+    const segment = segments[segIndex];
+    const t = clamp01(segTravel);
+    viewX = lerp(segment.a.x, segment.b.x, t);
+    viewZ = lerp(segment.a.z, segment.b.z, t);
+    baseY = levelElevation(segment.a.level) + (levelElevation(segment.b.level) - levelElevation(segment.a.level)) * t;
+    viewLevel = segment.vertical
+      ? (t < 0.5 ? segment.a.level : segment.b.level)
+      : segment.a.level;
+  }
+
+  function completed() {
+    running = false;
+    finished = true;
+    hold = 0;
+    segIndex = segments.length;
+    segTravel = 0;
+    walked = totalDistance;
+    setFromSegment();
+    mm()?.walkSpeed?.(0);
+    setPlayLabel();
+    active = plan?.stops.length ? plan.stops.length - 1 : -1;
+    renderRail();
+    setLevelActive(viewLevel);
+    paintMini(true);
+    updateLive(true);
+  }
+
+  function arrive(vertex: number) {
+    const index = stopAtVertex.get(vertex);
+    if (index !== undefined) {
+      active = index;
+      hold = 1.5;
+      renderRail();
+      scrollChip(index);
+      paintMini(true);
+      updateLive(true);
+    }
+    if (vertex >= path.length - 1) completed();
+  }
+
+  function advance(dt: number) {
+    if (!path.length) return;
+    if (finished) return;
+    if (hold > 0) {
+      hold -= dt;
+      mm()?.walkSpeed?.(0);
+      if (hold > 0) return;
+      hold = 0;
+    }
+    if (segIndex >= segments.length) {
+      completed();
+      return;
+    }
+    const segment = segments[segIndex];
+    segTravel += dt / segment.duration;
+    const t = clamp01(segTravel);
+    const target = yawTo(segment.b.x - segment.a.x, segment.b.z - segment.a.z);
+    let delta = target - heading;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    heading += delta * Math.min(1, dt * 6.5);
+    walked = (cumulative[segIndex] ?? 0) + segment.len * t;
+    setFromSegment();
+    applyPose(TOUR_SPEED * (segment.vertical ? 0.7 : 1));
+    setLevelActive(viewLevel);
+    if (segTravel >= 1) {
+      segIndex++;
+      segTravel = 0;
+      walked = cumulative[segIndex] ?? walked;
+      arrive(segIndex);
+      setFromSegment();
+      if (!finished) applyPose(TOUR_SPEED);
+    }
+  }
+
+  function startTour(fromStart = false) {
+    if (!plan || !segments.length) return;
+    if (finished || fromStart) {
+      segIndex = 0;
+      segTravel = 0;
+      walked = 0;
+      hold = 0;
+      finished = false;
+      active = -1;
+      const first = path[0];
+      const next = path[1] ?? first;
+      heading = yawTo(next.x - first.x, next.z - first.z);
+      setFromSegment();
+    }
+    running = true;
+    setPlayLabel();
+    renderRail();
+    paintMini(true);
+    updateLive(true);
+    applyPose(TOUR_SPEED);
+  }
+
+  function pauseTour() {
+    running = false;
+    mm()?.walkSpeed?.(0);
+    setPlayLabel();
+    updateLive(true);
+    paintMini(true);
+  }
+
+  function placeAtStop(index: number) {
+    if (!plan) return;
+    const stop = plan.stops[index];
+    if (!stop) return;
+    const api = mm();
+    if (!api?.teleport) {
+      pending = index;
+      window.clearTimeout(retry);
+      retry = window.setTimeout(() => {
+        const next = pending;
+        pending = null;
+        if (next !== null) placeAtStop(next);
+      }, 500);
+      return;
+    }
+    running = false;
+    finished = false;
+    hold = 0;
+    api.endWalk?.(stop.level);
+    const vertex = vertexByStop[index] ?? 0;
+    segIndex = vertex;
+    segTravel = 0;
+    walked = cumulative[vertex] ?? 0;
+    viewX = stop.x;
+    viewZ = stop.z;
+    viewLevel = stop.level;
+    baseY = levelElevation(stop.level);
+    const next = plan.stops[index + 1] ?? plan.checkout ?? stop;
+    heading = yawTo(next.x - stop.x, next.z - stop.z);
+    api.teleport(stop.x, stop.z, heading, 0.015, stop.level);
+    api.walkSpeed?.(0);
+    active = index;
+    setLevelActive(stop.level);
+    renderRail();
+    scrollChip(index);
+    paintMini(true);
+    updateLive(true);
+    setPlayLabel();
+    host.classList.add('has-plan');
+  }
+
+  function focusEntry() {
+    if (!plan || !path.length) return;
+    const first = path[0];
+    const next = path[1] ?? first;
+    const api = mm();
+    running = false;
+    finished = false;
+    hold = 0;
+    segIndex = 0;
+    segTravel = 0;
+    walked = 0;
+    active = -1;
+    viewX = first.x;
+    viewZ = first.z;
+    viewLevel = first.level;
+    baseY = levelElevation(first.level);
+    heading = yawTo(next.x - first.x, next.z - first.z);
+    api?.endWalk?.(first.level);
+    api?.teleport?.(first.x, first.z, heading, 0.012, first.level);
+    api?.walkSpeed?.(0);
+    setLevelActive(first.level);
+    renderRail();
+    paintMini(true);
+    updateLive(true);
+    setPlayLabel();
+    host.classList.add('has-plan');
+  }
+
+  function goToLevel(level: number) {
+    if (!plan) return;
+    running = false;
+    mm()?.walkSpeed?.(0);
+    const index = plan.stops.findIndex((stop) => stop.level === level);
+    if (index >= 0) {
+      placeAtStop(index);
+      return;
+    }
+    const portal = PORTALS.find((row) => row.toLevel === level) ?? PORTALS[0];
+    const at = level === portal.toLevel ? portal.upper : portal.lower;
+    const api = mm();
+    viewX = at.x;
+    viewZ = at.z;
+    viewLevel = level;
+    baseY = levelElevation(level);
+    api?.endWalk?.(level);
+    api?.teleport?.(at.x, at.z, level === 1 ? Math.PI : 0, 0.01, level);
+    active = -1;
+    setLevelActive(level);
+    renderRail();
+    paintMini(true);
+    liveText.innerHTML = `<strong>${level === 1 ? 'Mezzanine' : 'Ground floor'}</strong> · take the lift or stairs`;
+    liveMeta.textContent = '';
+    setPlayLabel();
+  }
+
+  function buildSegments(next: TwinPlan) {
+    path = next.path.length > 1
+      ? next.path.map((p) => ({ x: p.x, z: p.z, level: p.level ?? 0 }))
+      : [
+          { x: next.entry.x, z: next.entry.z, level: next.entry.level ?? 0 },
+          ...next.stops.map((s) => ({ x: s.x, z: s.z, level: s.level ?? 0 })),
+          ...(next.checkout ? [{ x: next.checkout.x, z: next.checkout.z, level: next.checkout.level ?? 0 }] : []),
+        ];
+    segments = [];
+    cumulative = [0];
+    let sum = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1];
+      const b = path[i];
+      const len = Math.hypot(b.x - a.x, b.z - a.z);
+      const vertical = a.level !== b.level;
+      let transfer: Segment['transfer'] = null;
+      if (vertical) {
+        const portal = PORTALS.find((row) => {
+          const lower = Math.hypot(row.lower.x - a.x, row.lower.z - a.z) < 0.8 && Math.hypot(row.upper.x - b.x, row.upper.z - b.z) < 0.8;
+          const upper = Math.hypot(row.upper.x - a.x, row.upper.z - a.z) < 0.8 && Math.hypot(row.lower.x - b.x, row.lower.z - b.z) < 0.8;
+          return lower || upper;
+        });
+        transfer = portal?.kind ?? null;
       }
-      focus(next);
-    }, 4600);
+      const duration = vertical
+        ? (transfer === 'lift' ? 2.8 : 2.2)
+        : Math.max(0.18, len / TOUR_SPEED);
+      segments.push({ a, b, len, duration, vertical, transfer });
+      sum += vertical ? 0 : len;
+      cumulative.push(sum);
+    }
+    totalDistance = sum || next.distance || 0;
+    vertexByStop = next.stops.map((stop) => {
+      let best = 0;
+      let bestDistance = Infinity;
+      path.forEach((point, index) => {
+        if (point.level !== stop.level) return;
+        const distance = Math.hypot(point.x - stop.x, point.z - stop.z);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      });
+      return best;
+    });
+    stopAtVertex = new Map();
+    vertexByStop.forEach((vertex, index) => {
+      if (!stopAtVertex.has(vertex)) stopAtVertex.set(vertex, index);
+    });
+    const start = path[0] ?? { x: next.entry.x, z: next.entry.z, level: next.entry.level };
+    viewX = start.x;
+    viewZ = start.z;
+    viewLevel = start.level ?? 0;
+    baseY = levelElevation(viewLevel);
+    heading = yawTo((path[1]?.x ?? start.x) - start.x, (path[1]?.z ?? start.z) - start.z);
+  }
+
+  function paintStaticMap() {
+    if (!plan) return;
+    mapRouteEls.forEach((el, level) => {
+      if (el) el.setAttribute('d', dForLevel(level));
+    });
+    mapStopEls.forEach((el, level) => {
+      if (!el) return;
+      el.innerHTML = plan!.stops
+        .filter((stop) => (stop.level ?? 0) === level)
+        .map((stop) => `<circle cx="${stop.x.toFixed(2)}" cy="${stop.z.toFixed(2)}" r=".33"/>`)
+        .join('');
+    });
   }
 
   function setPlan(next: TwinPlan) {
+    const sig = [next.title, next.stops.map((stop) => stop.id).join(','), next.path.length, next.path[0]?.x, next.path[0]?.z].join('|');
+    if (sig === signature) return;
+    signature = sig;
     plan = next;
+    autoStarted = false;
     active = -1;
-    stopPlayback();
+    running = false;
+    finished = false;
+    hold = 0;
+    segIndex = 0;
+    segTravel = 0;
+    walked = 0;
     titleEl.textContent = next.title || 'The route';
-    const levelCount = next.levels?.length ?? (new Set(next.stops.map((stop) => stop.level)).size);
+    const levelCount = next.levels?.length ?? new Set(next.stops.map((stop) => stop.level)).size;
     metaEl.innerHTML = `<span>${next.stops.length} stops</span><span>${Math.round(next.distance)} m</span><span>${Math.max(1, Math.round(next.duration / 60))} min</span><span>${escapeHtml(next.profile)}</span>${levelCount > 1 ? '<span>2 levels</span>' : ''}`;
+    buildSegments(next);
+    paintStaticMap();
+    mm()?.setRoute?.(path);
     host.classList.add('has-plan');
-    liveText.textContent = 'Click a stop to stand there';
-    liveMeta.textContent = '';
-    setLevelActive(0);
-    renderRail();
     rail.onclick = (event) => {
       const chip = (event.target as Element).closest<HTMLElement>('[data-stop-index]');
       if (!chip) return;
-      stopPlayback();
-      focus(Number(chip.dataset.stopIndex));
+      autoStarted = true;
+      window.clearTimeout(autoTimer);
+      pauseTour();
+      placeAtStop(Number(chip.dataset.stopIndex));
     };
-    // Give the scene a beat, then stand the shopper at the first stop.
-    window.setTimeout(() => focus(0), 900);
+    renderRail();
+    focusEntry();
+    window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(() => {
+      if (!plan || autoStarted || signature !== sig) return;
+      autoStarted = true;
+      startTour(true);
+    }, 1200);
+  }
+
+  function frame(now: number) {
+    const dt = Math.min(1, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    if (plan && running) advance(dt);
+    else if (plan && hold > 0) {
+      hold -= dt;
+      if (hold <= 0) {
+        hold = 0;
+        applyPose(TOUR_SPEED);
+      }
+    }
+    window.requestAnimationFrame(frame);
   }
 
   window.addEventListener('message', (event) => {
@@ -410,13 +947,27 @@ export function mountTwinRoute() {
     if (data?.type === 'groceryrun:plan' && data.plan) setPlan(data.plan);
   });
 
-  play.addEventListener('click', startPlayback);
+  play.addEventListener('click', () => {
+    if (!plan) return;
+    autoStarted = true;
+    window.clearTimeout(autoTimer);
+    if (running) {
+      pauseTour();
+      return;
+    }
+    startTour(finished);
+  });
   levelsEl.addEventListener('click', (event) => {
     const btn = (event.target as Element).closest<HTMLElement>('[data-level]');
     if (!btn) return;
-    stopPlayback();
+    autoStarted = true;
+    window.clearTimeout(autoTimer);
+    pauseTour();
     goToLevel(Number(btn.dataset.level));
   });
+
+  setPlayLabel();
+  window.requestAnimationFrame(frame);
   // main.ts posts groceryrun:twin-ready once the scene is actually walkable.
 }
 

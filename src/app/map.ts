@@ -28,6 +28,21 @@ const H = 30.3;
 const GROUND_VIEW = `${X0} ${Y0} ${W} ${H}`;
 const MEZZ_VIEW = '0.1 -18.06 20 14.22';
 
+export const MAP_VIEWS = { ground: GROUND_VIEW, mezz: MEZZ_VIEW } as const;
+
+/** A bare floor plan for the 3D minimap; the caller draws route + position. */
+export function floorPlanForLevel(level: number): string {
+  if (level === 1) {
+    return `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
+      <g opacity=".12">${groundFloorSvg()}</g>
+      ${mezzFloorSvg()}
+      ${portalMarker(1)}`;
+  }
+  return `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
+    ${groundFloorSvg()}
+    ${portalMarker(0)}`;
+}
+
 let uid = 0;
 
 const LABELS: { x: number; z: number; text: string; size?: number; rotate?: number; soft?: boolean }[] = [

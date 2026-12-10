@@ -476,6 +476,120 @@ async function boot() {
   };
   const prettyZone = (z: string) => pretty(z);
 
+  // ------------------------------------------------------------------ route ribbon
+  const routeGroup = new THREE.Group();
+  routeGroup.name = 'groceryrun-route';
+  scene.add(routeGroup);
+
+  const clearRoute = () => {
+    for (const child of [...routeGroup.children]) {
+      routeGroup.remove(child);
+      const mesh = child as THREE.Mesh;
+      mesh.geometry?.dispose();
+      const material = mesh.material;
+      if (Array.isArray(material)) material.forEach((row) => row.dispose());
+      else material?.dispose();
+    }
+  };
+
+  const ribbon = (segments: { ax: number; az: number; bx: number; bz: number; y: number }[], width: number, colour: string, opacity: number) => {
+    const positions: number[] = [];
+    const indices: number[] = [];
+    for (const seg of segments) {
+      const dx = seg.bx - seg.ax;
+      const dz = seg.bz - seg.az;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.01) continue;
+      const nx = (-dz / len) * width;
+      const nz = (dx / len) * width;
+      const i = positions.length / 3;
+      positions.push(
+        seg.ax + nx, seg.y, seg.az + nz,
+        seg.ax - nx, seg.y, seg.az - nz,
+        seg.bx + nx, seg.y, seg.bz + nz,
+        seg.bx - nx, seg.y, seg.bz - nz,
+      );
+      indices.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+    }
+    if (!positions.length) return null;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const material = new THREE.MeshBasicMaterial({
+      color: colour,
+      transparent: true,
+      opacity,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.renderOrder = 4;
+    return mesh;
+  };
+
+  const setRoute = (path: { x: number; z: number; level: number }[]) => {
+    clearRoute();
+    if (!path.length) return;
+    const segments: { ax: number; az: number; bx: number; bz: number; y: number }[] = [];
+    const arrows: { ax: number; az: number; bx: number; bz: number; y: number }[] = [];
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1];
+      const b = path[i];
+      if (a.level !== b.level) continue;
+      const len = Math.hypot(b.x - a.x, b.z - a.z);
+      if (len < 0.02) continue;
+      const y = (a.level > 0 ? MEZZANINE.deckY : 0) + 0.045;
+      segments.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z, y });
+      if (len > 0.9) {
+        const mx = (a.x + b.x) / 2;
+        const mz = (a.z + b.z) / 2;
+        const dx = (b.x - a.x) / len;
+        const dz = (b.z - a.z) / len;
+        arrows.push({ ax: mx - dx * 0.17, az: mz - dz * 0.17, bx: mx + dx * 0.17, bz: mz + dz * 0.17, y: y + 0.006 });
+      }
+    }
+    const glow = ribbon(segments, 0.3, '#d9a441', 0.16);
+    const line = ribbon(segments, 0.13, '#d9a441', 0.84);
+    if (glow) routeGroup.add(glow);
+    if (line) routeGroup.add(line);
+
+    const positions: number[] = [];
+    const indices: number[] = [];
+    for (const seg of arrows) {
+      const dx = seg.bx - seg.ax;
+      const dz = seg.bz - seg.az;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.01) continue;
+      const nx = (-dz / len) * 0.15;
+      const nz = (dx / len) * 0.15;
+      const i = positions.length / 3;
+      positions.push(
+        seg.bx + dx * 0.5, seg.y, seg.bz + dz * 0.5,
+        seg.ax + nx, seg.y, seg.az + nz,
+        seg.ax - nx, seg.y, seg.az - nz,
+      );
+      indices.push(i, i + 1, i + 2);
+    }
+    if (positions.length) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setIndex(indices);
+      const material = new THREE.MeshBasicMaterial({
+        color: '#fff8ec',
+        transparent: true,
+        opacity: 0.82,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.renderOrder = 5;
+      routeGroup.add(mesh);
+    }
+  };
+
   // screenshot / automation hook
   const setLevel = (level: number) => {
     const upper = level > 0;
@@ -496,6 +610,20 @@ async function boot() {
       setLevel(level);
       controller.setPose(x, z, yaw, pitch);
     },
+    walkPose: (x: number, z: number, yaw: number, pitch: number, baseY: number) => {
+      controller.setGuided(true);
+      controller.setBaseY(baseY);
+      controller.setGuidedPose(x, z, yaw, pitch);
+    },
+    walkSpeed: (speed: number) => {
+      controller.guidedSpeed = Math.max(0, speed);
+    },
+    endWalk: (level = 0) => {
+      controller.setGuided(false);
+      setLevel(level);
+    },
+    setRoute,
+    clearRoute,
     pose: (name: string) => {
       const p = POSES[name];
       if (p) {

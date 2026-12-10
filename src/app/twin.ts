@@ -18,6 +18,8 @@ type TwinPlan = {
   title: string;
   stops: TwinStop[];
   checkout: { short: string; name: string; x: number; z: number; level: number } | null;
+  entry: { short: string; name: string; x: number; z: number; level: number };
+  path: { x: number; z: number; level: number }[];
   distance: number;
   duration: number;
   profile: string;
@@ -46,6 +48,14 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
           z: plan.checkout.z,
           level: plan.checkout.level ?? 0,
         },
+        entry: {
+          short: plan.start.short,
+          name: plan.start.name,
+          x: plan.start.x,
+          z: plan.start.z,
+          level: plan.start.level ?? 0,
+        },
+        path: plan.path.map((point) => ({ x: point.x, z: point.z, level: point.level ?? 0 })),
         distance: plan.distance,
         duration: plan.duration,
         profile: plan.profile,
@@ -83,7 +93,7 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
       ></iframe>
     </div>
     <div class="twin-foot">
-      <span>${icon('info', 13)} A pre-rendered route preview. The full walkthrough is playable.</span>
+      <span>${icon('info', 13)} A guided walk from the entrance, with the route and floor plan following you.</span>
       <a href="${base}twin.html" target="_blank" rel="noopener">${icon('cube', 13)} Open the full walkthrough</a>
     </div>
   `;

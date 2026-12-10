@@ -31,8 +31,9 @@ Market floor plan:
   re-splits after a delay, and leaving the room without losing a line. Backed by
   a Cloudflare Durable Object; with no server configured the same room syncs
   across browser tabs. See `services/sync/`.
-- **3D twin** at `/twin.html` — the walkthrough and route rail, embedded in the
-  planner on demand.
+- **3D twin** at `/twin.html` — a guided walk from the entrance: the route is a
+  ribbon on the floor, the camera follows it, and a live minimap tracks the
+  floor plan, level and progress. Embedded in the planner on demand.
 
 Still deliberately demo-shaped: Meridian Market is the only store, inventory is
 mock, and two shoppers claiming at the same instant settle by route revision.
@@ -192,9 +193,10 @@ that happens to be alive.
   fine frost-blue ring; fragile stops get a dotted outline.
 - **Zones:** soft tinted fields with department names set like map labels, not
   like dashboard cards.
-- **The 3D twin:** a toggle, not the default. See the same route as a ribbon on
-  the terrazzo in Meridian Market, with an isometric or overhead camera. It is
-  the demo moment and the spatial sanity check.
+- **The 3D twin:** a toggle, not the default. It starts at the entrance and
+  walks the same route as a warm ochre ribbon on the terrazzo, with a live
+  floor-plan minimap, level switch and progress rail. It is the demo moment and
+  the spatial sanity check.
 
 ### 4.2 Screens
 

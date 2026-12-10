@@ -44,7 +44,7 @@ move something mid-shop and only the remainder re-solves.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/recap.jpg" alt="The receipt and route recap" width="100%" /><br /><sub><b>The recap.</b> The walk, the bags, the receipt and the time saved.</sub></td>
-    <td width="50%" valign="top"><img src="media/planner/twin.jpg" alt="The route rail inside the 3D Meridian Market mezzanine" width="100%" /><br /><sub><b>The 3D twin.</b> The same route, upstairs on the real terrazzo.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/twin-walk.jpg" alt="A guided walk from the entrance with the route painted on the floor and a floor-plan minimap" width="100%" /><br /><sub><b>The 3D twin.</b> It starts at the doors, walks the route, and the minimap follows.</sub></td>
   </tr>
 </table>
 
