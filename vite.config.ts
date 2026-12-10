@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         app: resolve(__dirname, 'index.html'),
         twin: resolve(__dirname, 'twin.html'),
+        studio: resolve(__dirname, 'studio.html'),
       },
     },
   },

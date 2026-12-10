@@ -14,6 +14,21 @@ const STEP = [CELL, CELL * Math.SQRT2, CELL, CELL * Math.SQRT2, CELL, CELL * Mat
 
 type Rect = { x0: number; x1: number; z0: number; z1: number };
 
+/**
+ * The building shell and vestibule cheeks for the demo market. Exported so a
+ * store bundle can rebuild the same walkable grid without the nav class
+ * knowing about Meridian.
+ */
+export const SHELL_BLOCKS: Rect[] = [
+  { x0: -20.4, x1: -19.82, z0: -14.2, z1: 14.2 },
+  { x0: 19.82, x1: 20.4, z0: -14.2, z1: 14.2 },
+  { x0: -20.4, x1: 20.4, z0: -14.2, z1: -13.98 },
+  { x0: -20.4, x1: -3.2, z0: 13.78, z1: 14.4 },
+  { x0: 3.2, x1: 20.4, z0: 13.78, z1: 14.4 },
+  { x0: -3.55, x1: -3.12, z0: 12.28, z1: 14.1 },
+  { x0: 3.12, x1: 3.55, z0: 12.28, z1: 14.1 },
+];
+
 export type NavGridOptions = {
   x0?: number;
   x1?: number;
@@ -112,13 +127,7 @@ export class NavGrid {
     }));
     if (options.shell !== false) {
       // Building shell and vestibule cheeks. The entrance doors stay open.
-      rects.push({ x0: -20.4, x1: -19.82, z0: -14.2, z1: 14.2 });
-      rects.push({ x0: 19.82, x1: 20.4, z0: -14.2, z1: 14.2 });
-      rects.push({ x0: -20.4, x1: 20.4, z0: -14.2, z1: -13.98 });
-      rects.push({ x0: -20.4, x1: -3.2, z0: 13.78, z1: 14.4 });
-      rects.push({ x0: 3.2, x1: 20.4, z0: 13.78, z1: 14.4 });
-      rects.push({ x0: -3.55, x1: -3.12, z0: 12.28, z1: 14.1 });
-      rects.push({ x0: 3.12, x1: 3.55, z0: 12.28, z1: 14.1 });
+      rects.push(...SHELL_BLOCKS);
     }
     this.blocks = rects;
 

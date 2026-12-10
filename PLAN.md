@@ -7,15 +7,16 @@
 > thing, and a route that can change its mind when the store does.
 
 **Status:** product & engineering plan · December 2026  
-**Reference store:** Meridian Market, the 40 × 28 m demo in this repository  
+**Reference stores:** Meridian Market, the 40 × 28 m demo in this repository,
+and Lakeview Grocers, a 24 × 18 m two-level demo authored in Store Studio  
 **Next input:** real floor plans and planograms from partner stores
 
 ---
 
 ## Build status — December 2026
 
-The demo now runs the full solo loop and a live group room on the Meridian
-Market floor plan:
+The demo now runs the full solo loop and a live group room on either demo
+store, plus Studio authoring for new ones:
 
 - **Planner** at `/` — list, item resolution, route profiles, bag plan, 2D map,
   phase cards, shop mode, skip/swap/move/re-anchor, recap.
@@ -34,11 +35,19 @@ Market floor plan:
 - **3D twin** at `/twin.html` — a guided walk from the entrance: the route is a
   ribbon on the floor, the camera follows it, and a live minimap tracks the
   floor plan, level and progress. Embedded in the planner on demand.
+- **Store Studio** at `/studio.html` — trace a floor plan or start from a blank
+  floor, place fixtures, zones, stops, checkouts, stairs and a lift, map every
+  category to a shelf, validate reachability, preview a real route, then
+  publish to the planner. Versioned bundles import and export; stores live in
+  this browser.
+- **Two stores** — Meridian Market, generated from the 3D twin's layout, and
+  Lakeview Grocers, a 24 × 18 m two-level demo authored in Studio. The planner
+  switches stores and draws a 2D plan for any non-Meridian bundle.
 
-Still deliberately demo-shaped: Meridian Market is the only store, inventory is
-mock, and two shoppers claiming at the same instant settle by route revision.
-The mezzanine is a demo vertical, not a captured one. The next gate is a
-captured real two-floor store (`STORE-CAPTURE.md`) to replace it.
+Still deliberately demo-shaped: Meridian and Lakeview are authored demo data,
+not captured markets; inventory is mock; and two shoppers claiming at the same
+instant settle by route revision. The next gate is a captured real two-floor
+store (`STORE-CAPTURE.md`) to replace the demo geometry.
 
 ---
 
@@ -989,6 +998,16 @@ time, with one shopper deliberately slowed down.
 reconnect recovers the trip; group route remains legible.
 
 ### Phase 7 — Any store
+
+**Status:** the Studio slice shipped. A blank floor or an imported underlay can
+be traced with snap-to-grid fixtures, zones, stops, checkouts, stairs and a
+lift; every catalogue category maps to a shelf; the validator blocks
+unreachable shelves, missing checkouts and duplicate ids; the real solver
+previews a route before publish. Stores are versioned bundles in a local
+library and publish straight into the planner at `/`. Lakeview Grocers, a
+24 × 18 m two-level demo market, is authored end to end in Studio. Still open:
+PDF/SVG plan import and calibration at scale, planogram CSV, placement
+confidence, shopper drift reports and the moderation queue.
 
 **Goal:** upload a real floor plan and shop it.
 

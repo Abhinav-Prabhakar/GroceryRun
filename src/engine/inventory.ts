@@ -331,6 +331,11 @@ function buildDeptItems(): ItemDef[] {
 /** The complete demo inventory: 96 shelf products plus fresh counters. */
 export const INVENTORY: ItemDef[] = [...buildCatalogItems(), ...buildDeptItems()];
 
+/** The Meridian shelf each item ships on, kept so a bundle can restore it. */
+export const ORIGINAL_STOP_IDS: Record<string, string> = Object.fromEntries(
+  INVENTORY.map((item) => [item.id, item.stopId]),
+);
+
 export const ITEMS_BY_ID = new Map(INVENTORY.map((item) => [item.id, item]));
 
 export function itemsForStop(stopId: string): ItemDef[] {

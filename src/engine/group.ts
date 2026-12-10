@@ -1,12 +1,12 @@
 import { estimateTravel, levelOf, WALK_SPEED } from './floors';
 import { solveRoute, aggregateItems, needsCart } from './solver';
-import { CHECKOUT_STOPS, STOP_BY_ID } from './stops';
+import { activeStore } from './store-bundle';
 import { itemWeight } from './parse';
 import type { GroupPlan, LineItem, RoutePlan, ShopperPlan, ShopperProfile, StopDef } from './types';
 
 type Agg = ReturnType<typeof aggregateItems>[number];
 
-const RENDEZVOUS = 'checkout-2'; // lane 3
+const rendezvousStop = () => activeStore().rendezvous;
 
 function speedFor(profile: ShopperProfile): number {
   return profile.pace === 'brisk' ? 1.18 : profile.pace === 'gentle' ? 0.86 : 1;
@@ -21,10 +21,12 @@ function matchesFavourite(stop: StopDef, favourites: string[]): boolean {
 }
 
 function estimate(stops: Agg[], shopper: ShopperProfile, cart: boolean): number {
+  const store = activeStore();
   let t = cart ? 18 : 12;
-  let current: { x: number; z: number; level: number } = cart
-    ? { x: -4.7, z: 10.3, level: 0 }
-    : { x: 4.6, z: 11.25, level: 0 };
+  const entry = (cart ? store.cartStop : store.basketStop) ?? store.entrance;
+  let current: { x: number; z: number; level: number } = {
+    x: entry.x, z: entry.z, level: levelOf(entry.level),
+  };
   const left = [...stops];
   const speed = 1.15 * speedFor(shopper);
   while (left.length) {
@@ -52,7 +54,7 @@ function estimate(stops: Agg[], shopper: ShopperProfile, cart: boolean): number 
     current = { x: agg.def.x, z: agg.def.z, level: levelOf(agg.def.level) };
     left.splice(best, 1);
   }
-  const checkout = CHECKOUT_STOPS.find((c) => c.id === RENDEZVOUS)!;
+  const checkout = rendezvousStop();
   const last = estimateTravel(
     current, current.level,
     { x: checkout.x, z: checkout.z }, levelOf(checkout.level),
@@ -204,7 +206,7 @@ function solveShopper(shopper: ShopperProfile, aggs: Agg[]): RoutePlan {
   const container = shopper.hasCart || needsCart(items) ? 'cart' : 'basket';
   return solveRoute(items, 'quickest', {
     container,
-    checkoutId: RENDEZVOUS,
+    checkoutId: rendezvousStop().id,
     speed: speedFor(shopper),
     counterScale: 0.45,
     needsLift: shopper.needsLift,
@@ -265,7 +267,7 @@ export function planGroup(items: LineItem[], shoppers: ShopperProfile[]): GroupP
   const max = Math.max(...finishes);
   const min = Math.min(...finishes);
   const finishSpread = max > 0 ? (max - min) / max : 0;
-  const lane = CHECKOUT_STOPS.find((c) => c.id === RENDEZVOUS)!;
+  const lane = rendezvousStop();
 
   const shared: string[] = [];
   for (const shopper of shopperPlans) {
@@ -308,6 +310,6 @@ export function recommendedShoppers(names: string[] = ['Alex', 'Sam', 'Rae']): S
   }));
 }
 
-export const GROUP_RENDEZVOUS_ID = RENDEZVOUS;
+export const groupRendezvousId = () => rendezvousStop().id;
 
 export { itemWeight };

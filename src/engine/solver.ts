@@ -1,7 +1,7 @@
 import { estimateTravel, levelOf, navAt, routeBetween, travelSeconds, type TravelEstimate, type TravelOptions } from './floors';
 import { buildBagPlan } from './bag';
 import { itemVolume, itemWeight } from './parse';
-import { CHECKOUT_STOPS, STOPS, STOP_BY_ID } from './stops';
+import { activeStore } from './store-bundle';
 import type {
   BagPlan, CostBreakdown, Leg, LevelPoint, LineItem, PlanMetrics, RoutePhase, RoutePlan,
   RouteProfileId, StopDef, TripStop, Vec2, VerticalTransfer,
@@ -116,7 +116,7 @@ export function needsCart(items: LineItem[]): boolean {
 export function aggregateItems(items: LineItem[]): StopAgg[] {
   const map = new Map<string, StopAgg>();
   for (const item of items) {
-    const def = STOP_BY_ID.get(item.def.stopId);
+    const def = activeStore().stopById.get(item.def.stopId);
     if (!def) continue;
     let agg = map.get(def.id);
     if (!agg) {
@@ -146,9 +146,10 @@ export function aggregateItems(items: LineItem[]): StopAgg[] {
 
 function chooseCheckout(lastId: string, ctx: Pick<Ctx, 'dist' | 'speed' | 'weights' | 'travelOptions'>, fixed?: StopDef): StopDef {
   if (fixed) return fixed;
-  let best = CHECKOUT_STOPS[0];
+  const checkouts = activeStore().checkouts;
+  let best = checkouts[0];
   let bestScore = Infinity;
-  for (const lane of CHECKOUT_STOPS) {
+  for (const lane of checkouts) {
     const hop = ctx.dist(lastId, lane.id);
     const seconds = travelSeconds(hop, ctx.speed, { ...ctx.travelOptions, stairCost: ctx.weights.stairs });
     const score = seconds + (lane.serviceWait ?? CHECKOUT_WAIT) + lane.dwell * 0.2;
@@ -717,7 +718,7 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     zoneLabel: 'Entrance',
     level: levelOf(options.start?.level),
     x: options.start?.point.x ?? 0,
-    z: options.start?.point.z ?? 12.85,
+    z: options.start?.point.z ?? activeStore().entrance.z,
     kind: 'entrance',
     dwell: 0,
     items: [],
@@ -727,7 +728,8 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     visit: 0,
   };
 
-  const entryDef = options.start ? null : STOP_BY_ID.get(cart ? 'carts' : 'baskets')!;
+  const store = activeStore();
+  const entryDef = options.start ? null : (cart ? store.cartStop : store.basketStop) ?? store.cartStop ?? store.basketStop;
   const entry: TripStop | undefined = entryDef
     ? { ...entryDef, items: [], eta: 0, leave: 0, walked: 0, visit: 0 }
     : undefined;
@@ -736,7 +738,7 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
   points.set(startDef.id, { x: startDef.x, z: startDef.z, level: levelOf(startDef.level) });
   if (entryDef) points.set(entryDef.id, { x: entryDef.x, z: entryDef.z, level: levelOf(entryDef.level) });
   for (const agg of aggs) points.set(agg.def.id, { x: agg.def.x, z: agg.def.z, level: levelOf(agg.def.level) });
-  for (const lane of CHECKOUT_STOPS) points.set(lane.id, { x: lane.x, z: lane.z, level: levelOf(lane.level) });
+  for (const lane of store.checkouts) points.set(lane.id, { x: lane.x, z: lane.z, level: levelOf(lane.level) });
   const ids = [...points.keys()];
   const travelOptions: TravelOptions = { liftOnly: options.needsLift, stairCost: weights.stairs };
   const dist = buildMatrix(ids, points, travelOptions);
@@ -763,7 +765,7 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
 
   const searched = bestOrder(aggs, ctx);
   const best = searched.order;
-  const fixedCheckout = options.checkoutId ? CHECKOUT_STOPS.find((c) => c.id === options.checkoutId) : undefined;
+  const fixedCheckout = options.checkoutId ? store.checkouts.find((c) => c.id === options.checkoutId) : undefined;
   const finalEval = evaluateOrder(best, ctx, fixedCheckout);
 
   // ------------------------------------------------------------- trip stops
@@ -951,7 +953,8 @@ export function replanRemainder(
 }
 
 export function stopForItem(item: LineItem): StopDef | undefined {
-  return STOP_BY_ID.get(item.def.stopId);
+  return activeStore().stopById.get(item.def.stopId);
 }
 
-export const ALL_SHOPPING_STOPS = STOPS.filter((s) => s.kind !== 'entrance' && s.kind !== 'cart');
+export const allShoppingStops = (): StopDef[] =>
+  activeStore().stops.filter((s) => s.kind !== 'entrance' && s.kind !== 'cart');

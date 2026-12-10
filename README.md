@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://abhinav-prabhakar.github.io/GroceryRun/"><img src="https://img.shields.io/badge/PLAN_A_RUN-LIVE-10382C?style=for-the-badge&labelColor=0b241c" alt="Plan a run live" /></a>
   <a href="https://abhinav-prabhakar.github.io/GroceryRun/twin.html"><img src="https://img.shields.io/badge/WALK_THE_3D_TWIN-OPEN-C0603C?style=for-the-badge&labelColor=5a2a1c" alt="Walk the 3D twin" /></a>
+  <a href="https://abhinav-prabhakar.github.io/GroceryRun/studio.html"><img src="https://img.shields.io/badge/AUTHOR_A_STORE-STUDIO-D9A441?style=for-the-badge&labelColor=6b4c14" alt="Author a store in Store Studio" /></a>
 </p>
 
 <p align="center">
@@ -22,7 +23,7 @@
   <img src="https://img.shields.io/badge/license-MIT-3f3f46?style=flat-square" alt="MIT license" />
 </p>
 
-<p align="center"><b>Meridian Market</b> · 40 × 28 m · two levels · nine aisles · twelve departments · one calm route</p>
+<p align="center"><b>Meridian Market</b> · 40 × 28 m · two levels · nine aisles · twelve departments · one calm route<br /><sub>plus <b>Lakeview Grocers</b>, a 24 × 18 m demo market authored in Store Studio</sub></p>
 
 ---
 
@@ -51,7 +52,8 @@ move something mid-shop and only the remainder re-solves.
 <p align="center">
   <a href="PLAN.md">Product & engineering plan</a> ·
   <a href="STORE-CAPTURE.md">How to capture a real store</a> ·
-  <a href="services/sync/README.md">Group sync Worker</a>
+  <a href="services/sync/README.md">Group sync Worker</a> ·
+  <a href="studio.html">Store Studio</a>
 </p>
 
 ---
@@ -103,6 +105,26 @@ unvisited stop from where each person stands, with heavy lines kept with a cart.
     <td width="50%" valign="top"><img src="media/screens/group-resplit.jpg" alt="A live re-split after Sam was marked five minutes late" width="100%" /><br /><sub><b>Re-split the rest.</b> Sam is five minutes late; the unvisited stops move to Alex and Rae.</sub></td>
   </tr>
 </table>
+
+## Any store
+
+The planner is not hard-wired to Meridian. **Store Studio** at `/studio.html`
+turns a floor plan — or a blank floor — into the same versioned bundle the
+solver already walks: drop in an image and calibrate it, trace fixtures and
+walkable space with 25 cm snapping, mark zones, shelves, counters, checkouts,
+stairs and a lift, then map all 26 catalogue categories to a shelf. Validation
+runs before publish: unreachable shelves, missing tills and duplicate ids block
+the route. **Preview this route** runs the real solver on a sample list, and
+**Use in planner** publishes the store straight to `/`.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/studio/editor.jpg" alt="Store Studio editing Lakeview Grocers with a live route overlay" width="100%" /><br /><sub><b>The Studio.</b> Trace the floor, map every category, check the graph, preview the real route.</sub></td>
+    <td width="50%" valign="top"><img src="media/studio/lakeview-plan.jpg" alt="Lakeview Grocers planned in the main app — 10 minutes and 120 metres" width="100%" /><br /><sub><b>Lakeview Grocers.</b> A 24 × 18 m two-level demo store, authored end to end in Studio — 23 items, 11 stops, 120 m.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub><b>Demo data, labelled.</b> Both stores in the box are authored demo markets, not captured ones. Real 1:1 store captures follow the <a href="STORE-CAPTURE.md">capture guide</a>.</sub></p>
 
 ## The store
 
@@ -200,4 +222,4 @@ CC0 textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://am
 
 ---
 
-<sub><b>Next act:</b> <a href="STORE-CAPTURE.md">capture a real two-floor store</a> and replace the demo mezzanine with measured geometry. The plan is in <a href="PLAN.md">PLAN.md</a>.</sub>
+<sub><b>Next act:</b> <a href="STORE-CAPTURE.md">capture a real two-floor store</a> — measured geometry, planogram and all — and onboard it in <a href="studio.html">Store Studio</a>. The plan is in <a href="PLAN.md">PLAN.md</a>.</sub>

@@ -67,7 +67,7 @@ export const STOPS: StopDef[] = [
   },
   {
     id: 'meat', name: 'Meat & seafood', short: 'Meat', zone: 'meat',
-    zoneLabel: 'Meat & Seafood', side: 'north', shelf: 'North counter · service bell', x: 6.8, z: -11.0,
+    zoneLabel: 'Meat & Seafood', side: 'north', shelf: 'North counter · service bell', x: 8.8, z: -11.0,
     kind: 'service', dwell: 25, serviceWait: 150, service: 'Meat counter',
   },
   {

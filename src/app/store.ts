@@ -8,7 +8,7 @@ import {
   type ClaimResult, type GroupRun, type HandoffResult, type LeaveResult, type RebalanceResult, type RoomBrief,
 } from './group-run';
 import { solveRoute } from '../engine/solver';
-import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
+import { activeStore } from '../engine/store-bundle';
 import type {
   GroupPlan, LevelPoint, LineItem, RoutePlan, RouteProfileId, ShopperProfile, TripStop, Vec2,
 } from '../engine/types';
@@ -403,7 +403,7 @@ export function substituteLine(raw: string, def: LineItem['def']): LineItem {
 export function moveItem(key: string, stopId: string): LineItem | null {
   const index = S.items.findIndex((row) => row.key === key);
   if (index < 0) return null;
-  const stop = STOP_BY_ID.get(stopId);
+  const stop = activeStore().stopById.get(stopId);
   if (!stop) return null;
   arriveAtCurrent();
   S.items = S.items.map((row) =>
@@ -416,7 +416,7 @@ export function moveItem(key: string, stopId: string): LineItem | null {
 }
 
 export function reanchor(stopId: string) {
-  const stop = STOP_BY_ID.get(stopId);
+  const stop = activeStore().stopById.get(stopId);
   if (!stop) return;
   S.anchor = {
     id: stop.id,
@@ -699,7 +699,7 @@ export function cycleShopperPace(id: string) {
 }
 
 export const checkoutStop = () =>
-  S.plan?.checkout ?? S.initialPlan?.checkout ?? CHECKOUT_STOPS[0];
+  S.plan?.checkout ?? S.initialPlan?.checkout ?? activeStore().checkouts[0];
 
 export const suggestionRows = (raw: string): LineItem['def'][] => {
   const parsed = parseList(raw);

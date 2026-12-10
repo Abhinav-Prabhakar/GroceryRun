@@ -1,4 +1,4 @@
-import { PORTALS, levelElevation } from '../engine/floors';
+import { levelElevation, portals } from '../engine/floors';
 import { MAP_VIEWS, floorPlanForLevel } from '../app/map';
 
 type TwinPlanStop = {
@@ -800,7 +800,7 @@ export function mountTwinRoute() {
       placeAtStop(index);
       return;
     }
-    const portal = PORTALS.find((row) => row.toLevel === level) ?? PORTALS[0];
+    const portal = portals().find((row) => row.toLevel === level) ?? portals()[0];
     const at = level === portal.toLevel ? portal.upper : portal.lower;
     const api = mm();
     viewX = at.x;
@@ -836,7 +836,7 @@ export function mountTwinRoute() {
       const vertical = a.level !== b.level;
       let transfer: Segment['transfer'] = null;
       if (vertical) {
-        const portal = PORTALS.find((row) => {
+        const portal = portals().find((row) => {
           const lower = Math.hypot(row.lower.x - a.x, row.lower.z - a.z) < 0.8 && Math.hypot(row.upper.x - b.x, row.upper.z - b.z) < 0.8;
           const upper = Math.hypot(row.upper.x - a.x, row.upper.z - a.z) < 0.8 && Math.hypot(row.lower.x - b.x, row.lower.z - b.z) < 0.8;
           return lower || upper;

@@ -1,6 +1,7 @@
 import { buildObstacles, MEZZANINE, VERTICAL } from '../world/layout';
 import { STOP_BY_ID } from '../engine/stops';
 import { levelOf } from '../engine/floors';
+import { activeStore, type BundleFixture, type BundleStop, type BundleZone } from '../engine/store-bundle';
 import type { GroupPlan, LevelPoint, RoutePlan, TripStop } from '../engine/types';
 import { shopperPosition, type GroupRun } from './group-run';
 import { esc } from './ui';
@@ -263,7 +264,254 @@ function trailLayer(points: LevelPoint[], level: number, compact: boolean): stri
   return `<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".24" stroke-width="${compact ? 0.14 : 0.18}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.14 0.22"/>`;
 }
 
+/* ------------------------------------------------------------------ *
+ * Generic store plans. Meridian has a hand-drawn map above; any store
+ * authored in Studio is drawn from its bundle — same renderer, no
+ * bespoke geometry.
+ * ------------------------------------------------------------------ */
+
+const BUNDLE_KIND_FILL: Record<string, string> = {
+  gondola: '#eee5d3',
+  'wall-case': '#dfe7e4',
+  table: '#e3ead6',
+  counter: '#efe3cd',
+  checkout: '#dde4da',
+  block: '#eae2d2',
+  portal: '#d8c8ad',
+};
+
+const BUNDLE_TONE: Record<string, string> = {
+  leaf: '#dfe8cf', wheat: '#f0e3cc', frost: '#dbe7ea', milk: '#e4e9e7',
+  meat: '#ecdbd5', deli: '#f0dfd3', aisle: '#efe9da', checkout: '#e2e6da',
+};
+
+const BUNDLE_ZONE_FALLBACK = '#eee8da';
+
+function bundleLevelView(bundle: ReturnType<typeof activeStore>['bundle'], levelId: number) {
+  const row = bundle.levels.find((level) => level.id === levelId) ?? bundle.levels[0];
+  const pad = Math.max(1.2, (row.outline.x1 - row.outline.x0) * 0.07);
+  return {
+    x: row.outline.x0 - pad,
+    z: row.outline.z0 - pad,
+    w: row.outline.x1 - row.outline.x0 + pad * 2,
+    h: row.outline.z1 - row.outline.z0 + pad * 2,
+  };
+}
+
+function bundleViewString(view: { x: number; z: number; w: number; h: number }): string {
+  return `${view.x.toFixed(2)} ${view.z.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`;
+}
+
+function bundleFixtureSvg(fixture: BundleFixture, ghost = false): string {
+  const w = Math.max(0.04, fixture.x1 - fixture.x0);
+  const h = Math.max(0.04, fixture.z1 - fixture.z0);
+  const fill = BUNDLE_KIND_FILL[fixture.kind] ?? '#eae2d2';
+  const label = fixture.label ?? '';
+  const showLabel = !ghost && w > 2 && h > 0.7 && label;
+  const hatch = fixture.kind === 'gondola'
+    ? `<line x1="${(fixture.x0 + 0.35).toFixed(2)}" y1="${fixture.z0.toFixed(2)}" x2="${(fixture.x0 + 0.35).toFixed(2)}" y2="${fixture.z1.toFixed(2)}" stroke="rgba(16,56,44,.08)" stroke-width="0.035"/>`
+    : '';
+  return `<rect x="${fixture.x0.toFixed(2)}" y="${fixture.z0.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${fixture.kind === 'table' ? 0.18 : 0.05}" fill="${fill}" stroke="rgba(16,56,44,${ghost ? 0.08 : 0.14})" stroke-width="0.03"/>${hatch}${
+    showLabel
+      ? `<text x="${(fixture.x0 + 0.28).toFixed(2)}" y="${(fixture.z0 + Math.min(0.42, h - 0.12)).toFixed(2)}" font-family="Inter, sans-serif" font-size="0.26" font-weight="550" letter-spacing="0.03" fill="${ink}" fill-opacity=".42">${esc(label.slice(0, Math.max(4, Math.floor(w * 2.2))))}</text>`
+      : ''
+  }`;
+}
+
+function bundleZoneSvg(zone: BundleZone, ghost = false): string {
+  const fill = BUNDLE_TONE[zone.tone ?? 'aisle'] ?? BUNDLE_ZONE_FALLBACK;
+  return `<g${ghost ? ' opacity=".4"' : ''}>
+    <rect x="${zone.x0.toFixed(2)}" y="${zone.z0.toFixed(2)}" width="${(zone.x1 - zone.x0).toFixed(2)}" height="${(zone.z1 - zone.z0).toFixed(2)}" rx="0.4" fill="${fill}" fill-opacity="${ghost ? 0.4 : 0.72}"/>
+    ${!ghost ? `<text x="${(zone.x0 + 0.3).toFixed(2)}" y="${(zone.z0 + 0.5).toFixed(2)}" font-family="Inter, sans-serif" font-size="0.32" font-weight="650" letter-spacing="0.1" fill="${ink}" fill-opacity=".4">${esc(zone.label.toUpperCase())}</text>` : ''}
+  </g>`;
+}
+
+function bundlePortalSvg(compiled: ReturnType<typeof activeStore>, level: number, ghost = false): string {
+  return compiled.portals
+    .flatMap((portal) => {
+      const points: { point: { x: number; z: number }; label: string }[] = [];
+      if (portal.fromLevel === level) points.push({ point: portal.lower, label: portal.short });
+      if (portal.toLevel === level) points.push({ point: portal.upper, label: portal.short });
+      return points.map(({ point, label }) => `<g class="map-portal" opacity="${ghost ? 0.25 : 1}" aria-label="${esc(label)}">
+        <circle cx="${point.x.toFixed(2)}" cy="${point.z.toFixed(2)}" r="0.44" fill="none" stroke="${ink}" stroke-opacity=".34" stroke-width="0.05" stroke-dasharray="0.16 0.12"/>
+        <rect x="${(point.x - 0.38).toFixed(2)}" y="${(point.z - 0.15).toFixed(2)}" width="0.76" height="0.3" rx="0.15" fill="${ink}" fill-opacity=".78"/>
+        <text x="${point.x.toFixed(2)}" y="${(point.z + 0.08).toFixed(2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="0.18" font-weight="600" letter-spacing="0.06" fill="#f3eee3">${esc(label.toUpperCase())}</text>
+      </g>`);
+    })
+    .join('');
+}
+
+function renderStoreLevel(
+  compiled: ReturnType<typeof activeStore>,
+  levelId: number,
+  active: boolean,
+  options: MapOptions,
+): string {
+  const bundle = compiled.bundle;
+  const row = bundle.levels.find((level) => level.id === levelId) ?? bundle.levels[0];
+  const { plan, group, groupRun, current, doneStops = [], trail = [], anchor, compact } = options;
+  const opacity = active ? 1 : 0.13;
+  const outline = row.outline;
+  const plate = `<rect x="${outline.x0}" y="${outline.z0}" width="${outline.x1 - outline.x0}" height="${outline.z1 - outline.z0}" rx="0.5" fill="${floorFill}"/>`;
+
+  if (!active) {
+    return `<g class="map-level lvl-${levelId}" opacity="${opacity}" aria-hidden="true">
+      ${plate}
+      ${bundle.zones.filter((zone) => zone.level === levelId).map((zone) => bundleZoneSvg(zone, true)).join('')}
+      ${row.fixtures.map((fixture) => bundleFixtureSvg(fixture, true)).join('')}
+      ${bundlePortalSvg(compiled, levelId, true)}
+      <rect x="${outline.x0}" y="${outline.z0}" width="${outline.x1 - outline.x0}" height="${outline.z1 - outline.z0}" rx="0.5" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="0.12" stroke-dasharray="0.3 0.22"/>
+    </g>`;
+  }
+
+  let route = '';
+  let markers = '';
+  let extras = '';
+
+  if (group) {
+    for (const shopper of group.shoppers) {
+      route += routeLayer(shopper.plan.path, levelId, Boolean(compact), shopper.profile.colour);
+      markers += shopper.plan.stops
+        .filter((stop) => levelOf(stop.level) === levelId)
+        .map((stop) => `<circle cx="${stop.x}" cy="${stop.z}" r="${compact ? 0.26 : 0.31}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.07"/>`)
+        .join('');
+    }
+    if (groupRun) {
+      for (const shopper of group.shoppers) {
+        const live = groupRun.live[shopper.profile.id];
+        if (!live) continue;
+        const at = shopperPosition(shopper, live);
+        if (levelOf(at.level) !== levelId) continue;
+        const done = live.status === 'done';
+        markers += `<g class="map-shopper${done ? ' is-done' : ''}" aria-label="${esc(shopper.profile.name)} at ${esc(at.label)}">
+          <circle cx="${at.x}" cy="${at.z}" r="${done ? 0.5 : 0.86}" fill="${shopper.profile.colour}" fill-opacity="${done ? 0.12 : 0.2}"/>
+          <circle cx="${at.x}" cy="${at.z}" r="${compact ? 0.34 : 0.44}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.1"/>
+          <text x="${at.x}" y="${at.z + 0.12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${compact ? 0.28 : 0.33}" font-weight="700" fill="#fff8ec">${esc(shopper.profile.initials)}</text>
+        </g>`;
+      }
+    }
+    const checkout = group.shoppers[0]?.plan.checkout;
+    if (checkout && levelOf(checkout.level) === levelId) extras += bundleCheckoutMarker(checkout);
+  } else if (plan) {
+    route += routeLayer(trail, levelId, Boolean(compact));
+    route += routeLayer(plan.path, levelId, Boolean(compact));
+    const stops = plan.stops;
+    markers += stops
+      .filter((stop) => levelOf(stop.level) === levelId)
+      .map((stop) => stopMarker(stop, (options.numberOffset ?? 0) + stops.indexOf(stop) + 1, {
+        current: stop.id === current,
+        muted: doneStops.includes(stop.id),
+        title: `${(options.numberOffset ?? 0) + stops.indexOf(stop) + 1}. ${stop.name} — ${stop.shelf ?? ''}`,
+      }))
+      .join('');
+    markers += doneStops
+      .map((doneId) => compiled.stopById.get(doneId))
+      .filter((stop): stop is BundleStop => Boolean(stop) && levelOf(stop!.level) === levelId)
+      .map((stop) => `<g opacity=".42"><circle cx="${stop.x}" cy="${stop.z}" r="0.3" fill="${ink}"/><path d="M${(stop.x - 0.13).toFixed(2)} ${stop.z} l.09 .09 .18 -.2" fill="none" stroke="${floorFill}" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g>`)
+      .join('');
+    if (levelOf(plan.checkout.level) === levelId) extras += checkoutMarker(plan);
+    if (anchor && levelOf(anchor.level) === levelId) {
+      extras += `<g class="map-you" aria-label="You are here">
+        <circle cx="${anchor.x}" cy="${anchor.z}" r="0.9" fill="#d9a441" fill-opacity=".18"/>
+        <circle cx="${anchor.x}" cy="${anchor.z}" r="0.44" fill="#d9a441" stroke="${floorFill}" stroke-width="0.13"/>
+        <circle cx="${anchor.x}" cy="${anchor.z}" r="0.15" fill="${ink}"/>
+      </g>`;
+    }
+  }
+
+  return `<g class="map-level lvl-${levelId}">
+    ${plate}
+    ${bundle.zones.filter((zone) => zone.level === levelId).map((zone) => bundleZoneSvg(zone)).join('')}
+    ${row.walls.map((wall) => `<rect x="${wall.x0.toFixed(2)}" y="${wall.z0.toFixed(2)}" width="${(wall.x1 - wall.x0).toFixed(2)}" height="${(wall.z1 - wall.z0).toFixed(2)}" fill="${ink}" fill-opacity=".16" stroke="${ink}" stroke-opacity=".3" stroke-width="0.03"/>`).join('')}
+    ${row.fixtures.map((fixture) => bundleFixtureSvg(fixture)).join('')}
+    ${bundlePortalSvg(compiled, levelId)}
+    ${route}
+    ${markers}
+    ${extras}
+    <rect x="${outline.x0}" y="${outline.z0}" width="${outline.x1 - outline.x0}" height="${outline.z1 - outline.z0}" rx="0.5" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="0.12"/>
+    <text x="${(outline.x0 + 0.35).toFixed(2)}" y="${(outline.z1 - 0.3).toFixed(2)}" font-family="Inter, sans-serif" font-size="0.28" letter-spacing="0.1" fill="${ink}" fill-opacity=".34">${esc(row.short.toUpperCase())} · LEVEL ${row.id + 1}</text>
+  </g>`;
+}
+
+function bundleCheckoutMarker(checkout: TripStop | RoutePlan['checkout']): string {
+  return `<g class="map-checkout" aria-label="Checkout: ${esc(checkout.short)}">
+    <circle cx="${checkout.x}" cy="${checkout.z}" r="0.62" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="0.07" stroke-dasharray="0.18 0.14"/>
+    <circle cx="${checkout.x}" cy="${checkout.z}" r="0.2" fill="${ink}" fill-opacity=".7"/>
+    <title>${esc(checkout.name)}</title>
+  </g>`;
+}
+
+function renderStorePlan(compiled: ReturnType<typeof activeStore>, options: MapOptions): string {
+  const bundle = compiled.bundle;
+  const id = `gm${++uid}`;
+  const { plan, current, anchor } = options;
+  const focus = current && plan ? plan.stops.find((stop) => stop.id === current) : null;
+  const defaultLevel = options.level ?? levelOf(focus?.level ?? (anchor?.level ?? bundle.levels[0].id));
+  const views = new Map(bundle.levels.map((row) => [row.id, bundleLevelView(bundle, row.id)]));
+  const view = views.get(defaultLevel) ?? bundleLevelView(bundle, bundle.levels[0].id);
+  const twoLevels = bundle.levels.length > 1;
+  return `<div class="map-canvas" data-map-default="${defaultLevel}" data-ground-view="${bundleViewString(views.get(0) ?? view)}" data-mezz-view="${bundleViewString(views.get(1) ?? view)}">
+    ${twoLevels ? `<div class="map-levels" role="group" aria-label="Sales floor">
+      ${bundle.levels.map((row) => `<button type="button" class="map-level-btn ${row.id === defaultLevel ? 'is-active' : ''}" data-map-level="${row.id}" aria-pressed="${row.id === defaultLevel}">${esc(row.short)}${row.id > 0 ? ' <span>↑</span>' : ''}</button>`).join('')}
+    </div>` : ''}
+    <svg class="map-svg${options.compact ? ' is-compact' : ''} ${options.className ?? ''}" data-level="${defaultLevel}" viewBox="${bundleViewString(view)}" role="img" aria-label="${esc(options.ariaLabel ?? `${bundle.name} floor plan with the shopping route`)}" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="${id}-grid" width="2" height="2" patternUnits="userSpaceOnUse">
+          <path d="M2 0H0V2" fill="none" stroke="${ink}" stroke-opacity=".045" stroke-width=".03"/>
+        </pattern>
+        <linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdfaf2"/>
+          <stop offset="1" stop-color="#f6f0e2"/>
+        </linearGradient>
+      </defs>
+      <rect x="${view.x}" y="${view.z}" width="${view.w}" height="${view.h}" fill="${floorFill}"/>
+      ${bundle.levels.map((row) => renderStoreLevel(compiled, row.id, row.id === defaultLevel, options)).join('')}
+      <g class="map-chrome" fill="${ink}" fill-opacity=".36" font-family="Inter, sans-serif">
+        <text x="${(view.x + 0.4).toFixed(2)}" y="${(view.z + 0.75).toFixed(2)}" font-size="0.38" letter-spacing="0.1">N ↑</text>
+        <text x="${(view.x + 0.4).toFixed(2)}" y="${(view.z + view.h - 0.45).toFixed(2)}" font-size="0.3" letter-spacing="0.06">${esc(bundle.name.toUpperCase())} · ${esc(bundle.size.toUpperCase())}</text>
+      </g>
+    </svg>
+    <span class="map-level-note">${twoLevels ? 'Lift & stairs · tap a level' : 'Authored in Store Studio'}</span>
+  </div>`;
+}
+
+function renderStoreMiniMap(compiled: ReturnType<typeof activeStore>): string {
+  const bundle = compiled.bundle;
+  const view = bundleLevelView(bundle, bundle.levels[0].id);
+  const ground = bundle.levels[0];
+  return `<div class="map-canvas is-mini">
+    <svg class="mini-map" viewBox="${bundleViewString(view)}" role="img" aria-label="A drawing of ${esc(bundle.name)}'s floor plan" preserveAspectRatio="xMidYMid meet">
+      <rect x="${view.x}" y="${view.z}" width="${view.w}" height="${view.h}" fill="${floorFill}"/>
+      <rect x="${ground.outline.x0}" y="${ground.outline.z0}" width="${ground.outline.x1 - ground.outline.x0}" height="${ground.outline.z1 - ground.outline.z0}" rx="0.5" fill="${floorFill}" stroke="${ink}" stroke-opacity=".4" stroke-width="0.12"/>
+      ${bundle.zones.filter((zone) => zone.level === ground.id).map((zone) => bundleZoneSvg(zone)).join('')}
+      ${ground.fixtures.map((fixture) => bundleFixtureSvg(fixture)).join('')}
+      ${bundle.portals.map((portal) => `<g class="map-portal"><circle cx="${portal.lower.x}" cy="${portal.lower.z}" r="0.36" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="0.05"/><rect x="${(portal.lower.x - 0.3).toFixed(2)}" y="${(portal.lower.z - 0.12).toFixed(2)}" width="0.6" height="0.24" rx="0.12" fill="${ink}" fill-opacity=".7"/></g>`).join('')}
+      ${bundle.levels.slice(1).map((row) => `<rect x="${row.outline.x0}" y="${row.outline.z0}" width="${row.outline.x1 - row.outline.x0}" height="${row.outline.z1 - row.outline.z0}" rx="0.12" fill="none" stroke="${ink}" stroke-opacity=".38" stroke-width="0.08" stroke-dasharray="0.26 0.18"/>`).join('')}
+    </svg>
+  </div>`;
+}
+
+function renderStoreTrailMap(compiled: ReturnType<typeof activeStore>, trail: LevelPoint[], doneStops: string[], ariaLabel: string): string {
+  const bundle = compiled.bundle;
+  const view = bundleLevelView(bundle, bundle.levels[0].id);
+  const ground = bundle.levels[0];
+  return `<div class="map-canvas is-trail">
+    <svg class="map-svg" viewBox="${bundleViewString(view)}" role="img" aria-label="${esc(ariaLabel)}" preserveAspectRatio="xMidYMid meet">
+      <rect x="${view.x}" y="${view.z}" width="${view.w}" height="${view.h}" fill="${floorFill}"/>
+      <rect x="${ground.outline.x0}" y="${ground.outline.z0}" width="${ground.outline.x1 - ground.outline.x0}" height="${ground.outline.z1 - ground.outline.z0}" rx="0.5" fill="${floorFill}" stroke="${ink}" stroke-opacity=".4" stroke-width="0.12"/>
+      ${ground.fixtures.map((fixture) => bundleFixtureSvg(fixture)).join('')}
+      ${bundle.levels.slice(1).map((row) => `<g opacity=".5">${row.fixtures.map((fixture) => bundleFixtureSvg(fixture, true)).join('')}<rect x="${row.outline.x0}" y="${row.outline.z0}" width="${row.outline.x1 - row.outline.x0}" height="${row.outline.z1 - row.outline.z0}" rx="0.12" fill="none" stroke="${ink}" stroke-opacity=".3" stroke-width="0.08" stroke-dasharray="0.26 0.18"/></g>`).join('')}
+      ${trailLayer(trail, 0, false)}
+      ${trailLayer(trail, 1, false)}
+      ${doneStops.map((doneId) => compiled.stopById.get(doneId)).filter((stop): stop is BundleStop => Boolean(stop) && levelOf(stop!.level) === 0).map((stop) => `<circle cx="${stop.x}" cy="${stop.z}" r="0.36" fill="${ink}" stroke="${floorFill}" stroke-width="0.08"/>`).join('')}
+    </svg>
+  </div>`;
+}
+
+
 export function renderMap(options: MapOptions = {}): string {
+  const compiled = activeStore();
+  if (compiled.bundle.id !== 'meridian-market') return renderStorePlan(compiled, options);
   const id = `gm${++uid}`;
   const { plan, group, groupRun, current, doneStops = [], trail = [], anchor, compact } = options;
   const offset = options.numberOffset ?? 0;
@@ -382,6 +630,8 @@ export function renderMap(options: MapOptions = {}): string {
 }
 
 export function renderMiniMap(): string {
+  const compiled = activeStore();
+  if (compiled.bundle.id !== 'meridian-market') return renderStoreMiniMap(compiled);
   return `<div class="map-canvas is-mini">
     <svg class="mini-map" viewBox="-21.2 -15.1 42.4 30.2" role="img" aria-label="A drawing of Meridian Market's floor plan" preserveAspectRatio="xMidYMid meet">
       ${groundFloorSvg()}
@@ -396,6 +646,8 @@ export function renderMiniMap(): string {
 }
 
 export function renderTrailMap(trail: LevelPoint[], doneStops: string[], ariaLabel = 'The path you walked'): string {
+  const compiled = activeStore();
+  if (compiled.bundle.id !== 'meridian-market') return renderStoreTrailMap(compiled, trail, doneStops, ariaLabel);
   const done0 = doneStops
     .map((doneId) => {
       const stop = STOP_BY_ID.get(doneId);

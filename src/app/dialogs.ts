@@ -1,6 +1,6 @@
 import { INVENTORY } from '../engine/inventory';
-import { STOP_BY_ID } from '../engine/stops';
-import { ALL_SHOPPING_STOPS } from '../engine/solver';
+import { activeStore } from '../engine/store-bundle';
+import { allShoppingStops } from '../engine/solver';
 import type { LineItem } from '../engine/types';
 import { activeItems, currentStop, S } from './store';
 import { nextTripStop, remainingSeconds } from './group-run';
@@ -33,7 +33,7 @@ export function openDialog(html: string, opts: { wide?: boolean } = {}): HTMLDia
 const cloneTags = (def: LineItem['def']) => itemTags({ def });
 
 function optionCard(def: LineItem['def'], action: string, key: string): string {
-  const stop = STOP_BY_ID.get(def.stopId);
+  const stop = activeStore().stopById.get(def.stopId);
   const tags = cloneTags(def)
     .map((tag) => `<span class="tag tag-${tag.kind}">${esc(tag.label)}</span>`)
     .join('');
@@ -84,7 +84,7 @@ export function openSwapDialog(key: string) {
 export function openMoveDialog(key: string) {
   const item = S.items.find((row) => row.key === key);
   if (!item) return;
-  const stops = ALL_SHOPPING_STOPS.filter((stop) => stop.kind !== 'service' || stop.zone !== 'checkout');
+  const stops = allShoppingStops().filter((stop) => stop.kind !== 'service' || stop.zone !== 'checkout');
   const grouped = new Map<string, typeof stops>();
   for (const stop of stops) {
     const list = grouped.get(stop.zoneLabel) ?? [];
@@ -139,28 +139,29 @@ export function openSkipDialog(key: string) {
   `);
 }
 
-const SIGNS: { id: string; label: string; detail: string }[] = [
-  { id: 'entrance', label: 'The doors', detail: 'Entrance · promos' },
-  { id: 'produce-fruit', label: 'Produce', detail: 'Fruit tables · west front' },
-  { id: 'produce-veg', label: 'Produce', detail: 'West veg tables' },
-  { id: 'bakery', label: 'Bakery', detail: 'Bread wall · east front' },
-  { id: 'checkout-2', label: 'Checkout', detail: 'Tills · lane 3' },
-  { id: 'aisle-coffee', label: 'Aisle 2', detail: 'Cereal · coffee' },
-  { id: 'aisle-snacks', label: 'Aisle 3', detail: 'Snacks · candy' },
-  { id: 'aisle-sauces', label: 'Aisle 4', detail: 'Pasta · sauces' },
-  { id: 'aisle-condiments', label: 'Aisle 5', detail: 'Baking · international' },
-  { id: 'aisle-paper', label: 'Aisle 6', detail: 'Home · paper' },
-  { id: 'aisle-personal', label: 'Aisle 7', detail: 'Health · baby' },
-  { id: 'aisle-pet', label: 'Aisle 8', detail: 'Pet food' },
-  { id: 'beer-wine', label: 'Beer & Wine', detail: 'West wall' },
-  { id: 'dairy', label: 'Dairy', detail: 'North wall' },
-  { id: 'frozen', label: 'Frozen', detail: 'North wall · west' },
-  { id: 'meat', label: 'Meat & Fish', detail: 'North counter' },
-  { id: 'deli', label: 'Deli & Cheese', detail: 'East counter' },
-  { id: 'pharmacy', label: 'Pharmacy', detail: 'East desk' },
-];
+function signs(): { id: string; label: string; detail: string }[] {
+  const store = activeStore();
+  const rows = store.stops
+    .filter((stop) => stop.kind !== 'cart')
+    .map((stop) => ({
+      id: stop.id,
+      label: stop.kind === 'entrance' ? 'The doors' : stop.zoneLabel,
+      detail: stop.shelf ?? stop.short,
+    }));
+  for (const lane of store.checkouts) {
+    rows.push({ id: lane.id, label: 'Checkout', detail: lane.service ?? lane.short });
+  }
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = `${row.label}|${row.detail}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 export function openLostDialog() {
+  const list = signs();
   openDialog(`
     <div class="dialog-head">
       <p class="kicker"><span class="rule"></span> Where am I?</p>
@@ -168,7 +169,7 @@ export function openLostDialog() {
       <p class="dialog-lede">Tap what you can see. We'll move the “you are here” pin, then re-solve the rest of the run from that point.</p>
     </div>
     <div class="sign-grid">
-      ${SIGNS.map((sign) => `<button class="sign-option" data-action="reanchor" data-stop="${esc(sign.id)}">
+      ${list.map((sign) => `<button class="sign-option" data-action="reanchor" data-stop="${esc(sign.id)}">
         <span>${esc(sign.label)}</span><small>${esc(sign.detail)}</small>
       </button>`).join('')}
     </div>

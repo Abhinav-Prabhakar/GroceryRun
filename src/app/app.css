@@ -228,6 +228,7 @@ h4 {
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: color 0.2s, background 0.2s;
 }
 
@@ -282,6 +283,7 @@ h4 {
   background: var(--sage);
   box-shadow: 0 0 0 3px rgba(111, 139, 60, 0.13);
 }
+.store-pill b { font-weight: 600; }
 
 .store-pill span {
   color: var(--muted);
@@ -5328,6 +5330,12 @@ textarea:focus-visible {
   }
 
   .checkout-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 1240px) {
+  .store-pill b {
     display: none;
   }
 }

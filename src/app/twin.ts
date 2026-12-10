@@ -1,4 +1,6 @@
 import type { RoutePlan } from '../engine/types';
+import { activeStore } from '../engine/store-bundle';
+import { openDialog } from './dialogs';
 import { esc, icon, dist, compactDuration } from './ui';
 
 let currentOverlay: HTMLElement | null = null;
@@ -27,6 +29,21 @@ type TwinPlan = {
 };
 
 export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in three dimensions') {
+  const compiled = activeStore();
+  if (compiled.bundle.id !== 'meridian-market') {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> The 3D twin</p>
+        <h2>This store lives in <em>two dimensions</em>.</h2>
+        <p class="dialog-lede">${esc(compiled.bundle.name)} was authored in Store Studio. Its route is solved on the same walkable floor, but the 3D twin is still Meridian-only — it would otherwise show you the wrong shop.</p>
+      </div>
+      <div class="dialog-actions">
+        <a class="btn primary" href="./studio.html">${icon('store', 15)} Open Store Studio</a>
+        <button class="btn ghost" data-close>Back to the plan</button>
+      </div>
+    `);
+    return;
+  }
   if (currentOverlay) closeTwinOverlay();
   const payload: TwinPlan | null = plan
     ? {

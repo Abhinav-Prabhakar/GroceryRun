@@ -2,13 +2,19 @@
  * Local engine smoke check. No CI — run this before committing app changes:
  *   npm run check:engine
  */
-import { estimateTravel, levelOf, PORTALS, routeBetween } from '../src/engine/floors';
+import { estimateTravel, levelOf, portals, routeBetween } from '../src/engine/floors';
+import { NAV } from '../src/engine/nav';
 import { parseList } from '../src/engine/parse';
+import { ORIGINAL_STOP_IDS } from '../src/engine/inventory';
 import { paceSpeed, planGroup, recommendedShoppers } from '../src/engine/group';
 import { advanceShopper, claimNextItem, createGroupRun, handoffNextStop, leaveGroup, mergeRuns, rebalanceRemaining, recordClaim, recordHandoff, remainingSeconds, routesFromGroup } from '../src/app/group-run';
 import { applyClaimsToGroup } from '../src/engine/rebuild';
 import { solveAllProfiles, solveRoute } from '../src/engine/solver';
 import { ALL_STOPS, STOP_BY_ID } from '../src/engine/stops';
+import {
+  SAMPLE_STUDIO_LIST, activeStore, categoryCoverage, compileStore, lakeviewBundle, meridianBundle,
+  useMeridian, useStore, validateStore, type StoreBundle,
+} from '../src/engine/store-bundle';
 
 const LIST = `milk, eggs, sourdough, 2 onions, garlic, 4 bananas,
 avocados, cherry tomatoes, chicken breast, salmon,
@@ -70,7 +76,7 @@ const levelChanges = stairHop.path.filter((p, i) => i > 0 && levelOf(p.level) !=
 check('a vertical path changes floor exactly once', levelChanges.length === 1, `${stairHop.path.length} points`);
 check(
   'the stairs are quicker than the lift',
-  (PORTALS.find((p) => p.kind === 'stairs')?.seconds ?? 0) < (PORTALS.find((p) => p.kind === 'lift')?.seconds ?? 0),
+  (portals().find((p) => p.kind === 'stairs')?.seconds ?? 0) < (portals().find((p) => p.kind === 'lift')?.seconds ?? 0),
 );
 
 section('Solver');
@@ -326,6 +332,96 @@ if (left) {
     }
   }
 }
+
+section('Store bundles');
+const demo = meridianBundle();
+const demoIssues = validateStore(demo);
+check('Meridian is a valid bundle', demoIssues.every((issue) => issue.severity !== 'error'), `${demoIssues.length} issues`);
+check(
+  'the Meridian bundle is the same store',
+  demo.id === activeStore().bundle.id && demo.stops.length + demo.checkouts.length === ALL_STOPS.length,
+  `${demo.stops.length} stops + ${demo.checkouts.length} lanes`,
+);
+const demoCompiled = compileStore(demo);
+check(
+  'the bundle rebuilds the walkable floor',
+  Math.abs(demoCompiled.nav[0].distance({ x: 0, z: 12.85 }, { x: 18, z: -7 }) - NAV.distance({ x: 0, z: 12.85 }, { x: 18, z: -7 })) < 0.01,
+  'ground distances match',
+);
+check(
+  'the bundle carries a walkable mezzanine',
+  demoCompiled.nav[1].distance({ x: 5.2, z: -8.1 }, { x: 11.7, z: -10.2 }) > 0,
+  `${demoCompiled.nav[1].distance({ x: 5.2, z: -8.1 }, { x: 11.7, z: -10.2 }).toFixed(1)} m`,
+);
+
+const studio = lakeviewBundle();
+const studioIssues = validateStore(studio);
+check(
+  'Lakeview passes validation with no errors',
+  studioIssues.every((issue) => issue.severity !== 'error'),
+  `${studioIssues.filter((issue) => issue.severity === 'error').length} errors · ${studioIssues.filter((issue) => issue.severity === 'warning').length} warnings`,
+);
+check('Lakeview has every catalogue category mapped', categoryCoverage(studio).every((row) => row.stopId), `${categoryCoverage(studio).length} categories`);
+check('Lakeview has two floors and both ways up', studio.levels.length === 2 && studio.portals.some((p) => p.kind === 'lift') && studio.portals.some((p) => p.kind === 'stairs'));
+
+const studioStore = useStore(studio);
+const studioParsed = parseList(SAMPLE_STUDIO_LIST);
+const studioPlan = solveRoute(studioParsed.items, 'quickest');
+check('a studio store parses the weekly shop', studioParsed.items.length === 23 && studioParsed.unresolved.length === 0, `${studioParsed.items.length} lines`);
+check('the studio route covers every line once', studioPlan.items.length === 23 && studioPlan.stops.length > 6, `${studioPlan.stops.length} stops`);
+check('the studio route starts at its own doors', Math.hypot(studioPlan.path[0].x - studioStore.entrance.x, studioPlan.path[0].z - studioStore.entrance.z) < 0.1);
+check('the studio route uses its mezzanine', studioPlan.levels.includes(1), studioPlan.levels.join(', '));
+check('the studio route is a real route, not list order', studioPlan.distance < studioPlan.listOrderDistance, `${studioPlan.distance.toFixed(0)} m vs ${studioPlan.listOrderDistance.toFixed(0)} m`);
+const studioHop = routeBetween(studioStore.entrance, 0, studioStore.stopById.get('mezz-paper')!, 1);
+check('the studio stair is the quick way up', studioHop.transfer?.kind === 'stairs', `${studioHop.distance.toFixed(1)} m`);
+
+const studioGroup = planGroup(studioParsed.items, recommendedShoppers());
+check('the studio group meets at its own lane', studioGroup.lane === studioStore.rendezvous.name, studioGroup.lane);
+check(
+  'every studio shopper walks to the same till',
+  studioGroup.shoppers.every((shopper) => shopper.plan.checkout.id === studioStore.rendezvous.id),
+  studioStore.rendezvous.id,
+);
+check(
+  'every studio shopper starts at the doors',
+  studioGroup.shoppers.every((shopper) => Math.hypot(shopper.plan.path[0].x - studioStore.entrance.x, shopper.plan.path[0].z - studioStore.entrance.z) < 0.1),
+);
+check('the studio group assigns every line', studioGroup.shoppers.reduce((sum, shopper) => sum + shopper.items, 0) === studioParsed.items.length, `${studioGroup.shared.length} shared`);
+
+useMeridian();
+check('the demo store is restored after a studio preview', activeStore().bundle.id === 'meridian-market');
+check(
+  'the demo bundle keeps every item on its old shelf',
+  Object.entries(ORIGINAL_STOP_IDS).every(([itemId, stopId]) => meridianBundle().itemStops[itemId] === stopId),
+  `${Object.keys(ORIGINAL_STOP_IDS).length} items`,
+);
+
+const broken: StoreBundle = { ...studio, checkouts: [] };
+check('validation blocks a store with no checkout', validateStore(broken).some((issue) => issue.code === 'checkout'));
+const duplicated: StoreBundle = {
+  ...studio,
+  stops: [...studio.stops, { ...studio.stops.find((stop) => stop.id === 'produce-fruit')! }],
+};
+check('validation blocks duplicate stop ids', validateStore(duplicated).some((issue) => issue.code === 'stop-id'));
+const walled: StoreBundle = {
+  ...studio,
+  levels: studio.levels.map((level) =>
+    level.id === 0
+      ? {
+          ...level,
+          walls: [
+            ...level.walls,
+            { x0: -10.3, x1: -8.3, z0: 6.1, z1: 6.3 },
+            { x0: -10.3, x1: -8.3, z0: 8.0, z1: 8.2 },
+            { x0: -10.3, x1: -10.1, z0: 6.1, z1: 8.2 },
+            { x0: -8.5, x1: -8.3, z0: 6.1, z1: 8.2 },
+          ],
+        }
+      : level,
+  ),
+};
+check('validation blocks a walled-off shelf', validateStore(walled).some((issue) => issue.code === 'stop-unreachable'), 'unreachable stop found');
+check('validation rejects a future schema', validateStore({ ...studio, schema: 99 }).some((issue) => issue.code === 'schema'));
 
 section('Store data');
 const dupes = new Set<string>();

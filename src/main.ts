@@ -1,7 +1,7 @@
 import './app/app.css';
 import { INVENTORY } from './engine/inventory';
 import { PROFILES, solveRoute } from './engine/solver';
-import { STOP_BY_ID } from './engine/stops';
+import { activeStore } from './engine/store-bundle';
 import type { RouteProfileId } from './engine/types';
 import { describeLeg } from './app/directions';
 import {
@@ -9,6 +9,7 @@ import {
   openDialog, openHandoffDialog, openClaimDialog, openLeaveDialog, openRebalanceDialog, openDelayDialog,
 } from './app/dialogs';
 import { closeTwinOverlay, openTwinOverlay } from './app/twin';
+import { installPublishedStore } from './app/store-library';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
   isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
@@ -914,6 +915,9 @@ function handleAction(action: string, el: HTMLElement) {
       openTwinOverlay(S.plan, S.startedAt ? 'The rest of your route' : 'The route, in three dimensions');
       return;
     }
+    case 'open-studio':
+      window.location.href = './studio.html';
+      return;
     case 'open-twin-plan': {
       const id = el.dataset.shopper ?? '';
       const shopper = S.group?.shoppers.find((row) => row.profile.id === id);
@@ -955,7 +959,7 @@ function handleAction(action: string, el: HTMLElement) {
       const stopId = el.dataset.stop ?? '';
       if (!stopId) return;
       reanchor(stopId);
-      const label = STOP_BY_ID.get(stopId)?.short ?? 'there';
+      const label = activeStore().stopById.get(stopId)?.short ?? 'there';
       closeDialogs();
       render();
       toast(`Re-anchored at ${label}. Route updated.`);
@@ -984,7 +988,7 @@ function handleAction(action: string, el: HTMLElement) {
       if (!stopId) return;
       const next = moveItem(key, stopId);
       if (!next) return;
-      const label = STOP_BY_ID.get(stopId)?.short ?? 'its new shelf';
+      const label = activeStore().stopById.get(stopId)?.short ?? 'its new shelf';
       closeDialogs();
       render();
       toast(`${next.def.name} pinned to ${label}. Route updated.`);
@@ -1177,7 +1181,7 @@ function buildVeil() {
   veil.innerHTML = `
     <div class="veil-card">
       <span class="veil-mark">${icon('route', 26)}</span>
-      <p class="kicker">Walking Meridian Market</p>
+      <p class="kicker">Walking ${esc(activeStore().bundle.name)}</p>
       <h2>Finding the calmest<br>way round.</h2>
       <div class="veil-route" aria-hidden="true">
         <svg viewBox="0 0 260 74">
@@ -1229,6 +1233,7 @@ window.addEventListener('beforeunload', () => room?.close());
 
 function boot() {
   setupPwa();
+  installPublishedStore();
   if (!S.rawList) {
     // The demo is more inviting with a list already on the page, but we keep
     // the field editable and do not silently plan anything.

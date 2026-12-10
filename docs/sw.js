@@ -1,5 +1,5 @@
 /* GroceryRun service worker — PWA-first, offline shell, runtime asset cache. */
-const VERSION = 'gr-v3';
+const VERSION = 'gr-v4';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const BASE = self.registration.scope;
@@ -7,6 +7,7 @@ const SHELL_URLS = [
   BASE,
   `${BASE}index.html`,
   `${BASE}twin.html`,
+  `${BASE}studio.html`,
   `${BASE}manifest.webmanifest`,
   `${BASE}icons/icon-192.png`,
   `${BASE}icons/icon-512.png`,
@@ -98,7 +99,9 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     const twin = /twin(\.html)?\/?$/.test(url.pathname);
-    event.respondWith(networkFirst(request, twin ? `${BASE}twin.html` : `${BASE}index.html`));
+    const studio = /studio(\.html)?\/?$/.test(url.pathname);
+    const fallback = twin ? `${BASE}twin.html` : studio ? `${BASE}studio.html` : `${BASE}index.html`;
+    event.respondWith(networkFirst(request, fallback));
     return;
   }
 

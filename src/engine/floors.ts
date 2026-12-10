@@ -1,5 +1,5 @@
-import { MEZZANINE, VERTICAL, buildMezzObstacles } from '../world/layout';
-import { NAV, NavGrid } from './nav';
+import { NavGrid } from './nav';
+import { activeStore, type BundlePortal } from './store-bundle';
 import type { LevelPoint, PortalKind, Vec2, VerticalTransfer } from './types';
 
 export const WALK_SPEED = 1.15;
@@ -7,82 +7,27 @@ export const WALK_SPEED = 1.15;
 export const GROUND = 0;
 export const MEZZANINE_LEVEL = 1;
 
-export const LEVELS = [
-  { id: 0, label: 'Ground floor', short: 'Ground', elevation: 0 },
-  { id: 1, label: 'Mezzanine', short: 'Mezzanine', elevation: MEZZANINE.deckY },
-] as const;
+export type PortalDef = BundlePortal;
+
+/** Levels, nav grids and portals come from whichever store is installed. */
+export const levels = () => activeStore().levels;
+export const portals = (): PortalDef[] => activeStore().portals;
 
 export const levelOf = (level?: number): number => level ?? 0;
 
 export const levelLabel = (level?: number): string =>
-  LEVELS.find((row) => row.id === levelOf(level))?.label ?? 'Ground floor';
+  levels().find((row) => row.id === levelOf(level))?.label ?? 'Ground floor';
 
 export const levelShort = (level?: number): string =>
-  LEVELS.find((row) => row.id === levelOf(level))?.short ?? 'Ground';
+  levels().find((row) => row.id === levelOf(level))?.short ?? 'Ground';
 
 export const levelElevation = (level?: number): number =>
-  LEVELS.find((row) => row.id === levelOf(level))?.elevation ?? 0;
+  levels().find((row) => row.id === levelOf(level))?.elevation ?? 0;
 
-/** The upper sales floor is its own walkable grid; the stair and lift shafts are voids. */
-export const FLOOR_NAV: Record<number, NavGrid> = {
-  [GROUND]: NAV,
-  [MEZZANINE_LEVEL]: new NavGrid({
-    x0: MEZZANINE.x0,
-    x1: MEZZANINE.x1,
-    z0: MEZZANINE.z0,
-    z1: MEZZANINE.z1,
-    obstacles: buildMezzObstacles(),
-    inset: 0.22,
-    shell: false,
-  }),
+export const navAt = (level?: number): NavGrid => {
+  const store = activeStore();
+  return store.nav[levelOf(level)] ?? store.nav[store.levels[0]?.id ?? 0];
 };
-
-export const navAt = (level?: number): NavGrid => FLOOR_NAV[levelOf(level)] ?? NAV;
-
-export type PortalDef = {
-  id: string;
-  label: string;
-  short: string;
-  kind: PortalKind;
-  fromLevel: number;
-  toLevel: number;
-  lower: Vec2;
-  upper: Vec2;
-  seconds: number;
-  accessible: boolean;
-};
-
-/**
- * Two ways up. The lift is slower in a quiet store but works with a trolley,
- * a buggy or a walking aid. The stairs are quicker on foot and become the
- * default for the quickest route.
- */
-export const PORTALS: PortalDef[] = [
-  {
-    id: 'lift',
-    label: 'Passenger lift',
-    short: 'Lift',
-    kind: 'lift',
-    fromLevel: GROUND,
-    toLevel: MEZZANINE_LEVEL,
-    lower: { ...VERTICAL.lift.lower },
-    upper: { ...VERTICAL.lift.upper },
-    seconds: VERTICAL.lift.seconds,
-    accessible: true,
-  },
-  {
-    id: 'stairs',
-    label: 'Mezzanine stairs',
-    short: 'Stairs',
-    kind: 'stairs',
-    fromLevel: GROUND,
-    toLevel: MEZZANINE_LEVEL,
-    lower: { ...VERTICAL.stairs.lower },
-    upper: { ...VERTICAL.stairs.upper },
-    seconds: VERTICAL.stairs.seconds,
-    accessible: false,
-  },
-];
 
 const portalAccess = (portal: PortalDef, level: number): Vec2 =>
   level === portal.fromLevel ? portal.lower : portal.upper;
@@ -127,7 +72,7 @@ export function estimateTravel(
 
   let best = INFINITE;
   let bestScore = Infinity;
-  for (const portal of PORTALS) {
+  for (const portal of portals()) {
     if (options.liftOnly && !portal.accessible) continue;
     const forward = from === portal.fromLevel && to === portal.toLevel;
     const backward = from === portal.toLevel && to === portal.fromLevel;
@@ -197,7 +142,7 @@ export function routeBetween(
   }
 
   const estimate = estimateTravel(a, from, b, to, options);
-  const portal = PORTALS.find((row) => row.id === estimate.portalId);
+  const portal = portals().find((row) => row.id === estimate.portalId);
   if (!portal) {
     return {
       path: [{ ...a, level: from }, { ...b, level: to }],

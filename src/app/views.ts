@@ -1,6 +1,8 @@
 import { aggregateItems, needsCart, PROFILES } from '../engine/solver';
 import { itemWeight } from '../engine/parse';
 import type { Bag, BagPlan, GroupPlan, Leg, LineItem, RoutePlan, ShopperPlan, TripStop } from '../engine/types';
+import { activeStore } from '../engine/store-bundle';
+import { publishedStoreId } from './store-library';
 import {
   S, SAMPLES, checkoutStop, currentIndex, currentStop, initialStopCount, isAtCheckout,
   listForPreview, progress, type Screen,
@@ -23,6 +25,13 @@ const logoSvg = `
   <path d="M10 26.5h20" stroke="#f3eee3" stroke-opacity=".28" stroke-width="1"/>
 </svg>`;
 
+/** The installed store's identity, used across the planner chrome. */
+const store = () => activeStore().bundle;
+const isDemoStore = () => store().id === 'meridian-market';
+const storeName = () => store().name;
+const storeSize = () => store().size;
+const storeIsStudio = () => publishedStoreId() !== 'meridian-market';
+
 export function topbar(screen: Screen): string {
   const nav = (id: Screen, label: string, action: string, disabled = false) => {
     const active = screen === id || (id === 'group' && screen === 'group-live');
@@ -37,7 +46,7 @@ export function topbar(screen: Screen): string {
       <button class="brand" data-action="home" aria-label="GroceryRun — go to the list">
         <span class="brand-mark">${logoSvg}</span>
         <span class="brand-word">GroceryRun</span>
-        <span class="brand-sub">Meridian Market</span>
+        <span class="brand-sub">${esc(storeName())}</span>
       </button>
       <nav class="topnav" aria-label="Main">
         ${nav('home', 'The list', 'home')}
@@ -46,12 +55,15 @@ export function topbar(screen: Screen): string {
         ${nav('group', 'Group', 'open-group', !S.items.length)}
       </nav>
       <div class="topbar-right">
-        <span class="store-pill"><i></i> Meridian Market <span>40 × 28 m</span></span>
+        <span class="store-pill"><i></i> <b>${esc(storeName())}</b> <span>${esc(storeSize())}</span></span>
         <button class="icon-btn install-btn" data-action="install" title="Install GroceryRun" aria-label="Install GroceryRun" hidden>
           ${icon('download', 17)}
         </button>
         <button class="icon-btn" data-action="open-twin" title="Open the 3D twin" aria-label="Open the 3D twin">
           ${icon('cube', 18)}
+        </button>
+        <button class="icon-btn" data-action="open-studio" title="Author a store in Store Studio" aria-label="Author a store in Store Studio">
+          ${icon('store', 18)}
         </button>
       </div>
     </div>`;
@@ -70,7 +82,7 @@ export function homeView(): string {
   <section class="home-page">
     <div class="home-hero">
       <div class="home-copy">
-        <p class="kicker reveal"><span class="rule"></span> The shopping optimizer · Meridian Market</p>
+        <p class="kicker reveal"><span class="rule"></span> The shopping optimizer · ${esc(storeName())}</p>
         <h1 class="reveal d1">The grocery run,<br><em>solved.</em></h1>
         <p class="lede reveal d2">
           Paste a list. GroceryRun walks the store before you do — heavy things
@@ -105,7 +117,7 @@ export function homeView(): string {
             <span>Plan my run</span><span class="btn-arrow">${icon('arrow', 18)}</span>
           </button>
         </form>
-        <p class="fine">${icon('store', 13)} Meridian Market, tonight · 12 departments · 9 aisles</p>
+        <p class="fine">${icon('store', 13)} ${esc(storeName())}, tonight · ${store().stops.length + store().checkouts.length} stops · ${store().levels.length} ${store().levels.length === 1 ? 'level' : 'levels'}</p>
       </div>
     </div>
 
@@ -127,7 +139,7 @@ export function homeView(): string {
     <section class="home-fieldnote">
       <div class="fieldnote-map">
         <div class="map-frame">${renderMiniMap()}</div>
-        <span class="map-tag">Meridian Market · the demo floor</span>
+        <span class="map-tag">${esc(storeName())} · ${isDemoStore() ? 'the demo floor' : 'authored in Studio'}</span>
       </div>
       <div class="fieldnote-copy">
         <p class="kicker"><span class="rule"></span> Under the hood</p>
@@ -214,11 +226,12 @@ export function siteFoot(): string {
       <div><strong>GroceryRun</strong><span>A calmer way round the supermarket.</span></div>
     </div>
     <div class="foot-meta">
-      <span>Meridian Market is fictional. The solver is not.</span>
+      <span>${isDemoStore() ? 'Meridian Market is fictional. The solver is not.' : `${esc(storeName())} was authored in Store Studio. The solver is not fictional.`}</span>
       <span>Built with TypeScript · works offline · local-first</span>
     </div>
     <div class="foot-links">
       <button data-action="open-twin">${icon('cube', 14)} The 3D twin</button>
+      <button data-action="open-studio">${icon('store', 14)} Store Studio</button>
       <span>v1.0 · 2026</span>
     </div>
   </footer>`;
@@ -376,7 +389,7 @@ export function planView(): string {
     </div>` : ''}
     <header class="plan-head">
       <div class="plan-intro">
-        <p class="kicker"><span class="rule"></span> ${midRun ? 'Live route · Meridian Market' : 'Your run · Meridian Market'}</p>
+        <p class="kicker"><span class="rule"></span> ${midRun ? `Live route · ${esc(storeName())}` : `Your run · ${esc(storeName())}`}</p>
         <h1>${esc(title)}</h1>
         <p class="lede">${esc(sub)}</p>
       </div>
@@ -438,7 +451,7 @@ export function planView(): string {
             doneStops: S.doneStops,
             trail: S.trail,
             anchor: midRun && S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, level: S.anchor.level, label: S.anchor.label } : null,
-            ariaLabel: 'Meridian Market floor plan with the optimised shopping route',
+            ariaLabel: `${storeName()} floor plan with the optimised shopping route`,
           })}</div>
           <figcaption class="map-foot">
             <span><i class="legend-line"></i> Route</span>
@@ -551,7 +564,7 @@ export function shopView(): string {
     focus = `<div class="shop-kicker"><span class="stop-pip">${currentNumber}</span> Stop ${currentNumber} of ${initialStopCount()} · ${esc(stop.zoneLabel)}</div>
       <h1>${esc(stop.short)}.</h1>
       <p class="shop-direction">${esc(direction ? describeLeg(direction) : 'It is only a few steps away.')}</p>
-      <p class="shop-note">${icon('pin', 13)} ${esc(stop.shelf ?? 'Ask a colleague — the shelf may have moved.')} ${stop.aisle ? `<span>· Aisle ${stop.aisle}</span>` : ''}</p>`;
+      <p class="shop-note">${icon('pin', 13)} ${esc(stop.shelf ?? 'Ask a colleague — the shelf may have moved.')} ${stop.aisle && !(stop.shelf ?? '').toLowerCase().includes(`aisle ${stop.aisle}`) ? `<span>· Aisle ${stop.aisle}</span>` : ''}</p>`;
   }
 
   return `
@@ -634,7 +647,7 @@ export function shopView(): string {
             anchor: S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, level: S.anchor.level, label: S.anchor.label } : null,
             numberOffset: visited,
             compact: false,
-            ariaLabel: 'The remaining route through Meridian Market',
+            ariaLabel: `The remaining route through ${storeName()}`,
           })}</div>
           <figcaption class="map-foot">
             <span><i class="legend-you"></i> You</span>
@@ -781,7 +794,7 @@ export function groupView(): string {
           ${group.shoppers.map((s) => `<span><i style="background:${s.profile.colour}"></i>${esc(s.profile.name)}</span>`).join('')}
         </div>
       </div>
-      <div class="group-map-stage">${renderMap({ group, ariaLabel: 'Three shopper routes across the Meridian Market floor plan' })}</div>
+      <div class="group-map-stage">${renderMap({ group, ariaLabel: `Three shopper routes across the ${storeName()} floor plan` })}</div>
       <figcaption class="map-foot">
         <span><i class="legend-dot"></i> Each shopper's stops</span>
         <span><i class="legend-flag">${icon('flag', 12)}</i> Shared checkout · ${esc(group.lane)}</span>
@@ -989,7 +1002,7 @@ export function groupLiveView(): string {
           ${group.shoppers.map((s) => `<span><i style="background:${s.profile.colour}"></i>${esc(s.profile.name)}</span>`).join('')}
         </div>
       </div>
-      <div class="group-map-stage">${renderMap({ group, groupRun: run, ariaLabel: 'Live positions of every shopper in Meridian Market' })}</div>
+      <div class="group-map-stage">${renderMap({ group, groupRun: run, ariaLabel: `Live positions of every shopper in ${storeName()}` })}</div>
       <figcaption class="map-foot">
         <span><i class="legend-dot"></i> Next stop</span>
         <span>${icon('flag', 12)} Everyone checks out at ${esc(group.lane)}</span>
@@ -1031,7 +1044,7 @@ export function recapView(): string {
   const now = new Date();
   const receiptItems = pickedItems.map((item) => `<li>
     <span class="receipt-qty">${item.qty}×</span>
-    <span class="receipt-name">${esc(item.def.name)}<small>${esc(item.def.brand ?? 'Meridian')}</small></span>
+    <span class="receipt-name">${esc(item.def.name)}<small>${esc(item.def.brand ?? storeName())}</small></span>
     <span class="receipt-price">${item.def.price ? `£${(priceOf(item)).toFixed(2)}` : '—'}</span>
   </li>`).join('');
 
@@ -1070,7 +1083,7 @@ export function recapView(): string {
           <header>
             <span class="receipt-mark">${logoSvg}</span>
             <h2>GroceryRun</h2>
-            <p>Meridian Market · 40 × 28 m</p>
+            <p>${esc(storeName())} · ${esc(storeSize())}</p>
             <p>${now.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
           </header>
           <div class="receipt-rule"></div>
