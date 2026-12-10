@@ -12,12 +12,13 @@ import { closeTwinOverlay, openTwinOverlay } from './app/twin';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
   isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
-  savePrefs, S, setProfile, setVoice, skipItem, startShop, swapItem, takeCart, toggleItem,
+  savePrefs, S, setProfile, setPtt, setVoice, skipItem, startShop, swapItem, takeCart, toggleItem,
   toggleShopperCart, checkoutStop, type SkippedReason,
 } from './app/store';
 import { homePreviewHtml, screenView, topbar } from './app/views';
 import { esc, icon, plural, preciseDuration } from './app/ui';
 import { primeVoice, speak, speechAvailable, stopSpeaking } from './app/voice';
+import { PTT_HELP, parseVoiceCommand, pttSupported, startPushToTalk, type PttSession, type VoiceIntent } from './app/ptt';
 
 const view = document.getElementById('view')!;
 const topbarEl = document.getElementById('topbar')!;
@@ -27,6 +28,13 @@ const overlayRoot = document.getElementById('overlay-root')!;
 let toastTimer = 0;
 let lastScreen: string | null = null;
 let previewTimer = 0;
+let deferredInstall: { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null = null;
+
+function syncInstallButtons() {
+  document.querySelectorAll<HTMLButtonElement>('.install-btn').forEach((button) => {
+    button.hidden = !deferredInstall;
+  });
+}
 
 function toast(message: string, ms = 3400) {
   if (!toastEl) return;
@@ -38,6 +46,7 @@ function toast(message: string, ms = 3400) {
 
 function render() {
   topbarEl.innerHTML = topbar(S.screen);
+  syncInstallButtons();
   const changed = lastScreen !== S.screen;
   view.innerHTML = screenView[S.screen]();
   document.body.dataset.screen = S.screen;
@@ -151,8 +160,233 @@ function shopSpeech(): string | null {
 
 function announce() {
   if (!S.voiceOn) return;
+  primeVoice();
   const text = shopSpeech();
   if (text) speak(text);
+}
+
+let pttSession: PttSession | null = null;
+let pttStartedAt = 0;
+
+const PTT_HINT = '“Next stop” · “Repeat” · “Skip” · “Where am I?”';
+
+function setPttVisual(state: 'idle' | 'listening') {
+  document.querySelectorAll<HTMLElement>('[data-ptt]').forEach((button) => {
+    button.classList.toggle('is-listening', state === 'listening');
+    const strong = button.querySelector('.ptt-copy strong');
+    const small = button.querySelector('.ptt-copy small');
+    if (strong) strong.textContent = state === 'listening' ? 'Listening…' : 'Hold to talk';
+    if (small) small.textContent = state === 'listening' ? 'Speak now, then let go' : PTT_HINT;
+    button.setAttribute('aria-pressed', String(state === 'listening'));
+  });
+}
+
+function firstOpenItem() {
+  const stop = currentStop();
+  const preferred = stop?.items.find((item) => !S.doneItems.has(item.key));
+  return preferred ?? S.items.find((item) => !S.doneItems.has(item.key)) ?? null;
+}
+
+function executeVoiceIntent(intent: VoiceIntent, raw: string) {
+  const plan = S.plan;
+  if (!plan) {
+    toast('There is no route open yet.');
+    return;
+  }
+  switch (intent) {
+    case 'next': {
+      if (!S.entryDone && plan.cartStop) {
+        takeCart();
+        render();
+        toast('Cart in hand.');
+        speak('Cart in hand. First stop is up.');
+        return;
+      }
+      if (isAtCheckout()) {
+        finishRun();
+        stopSpeaking();
+        render();
+        speak("That's the shop. Nicely done.");
+        return;
+      }
+      if (currentStop()) {
+        const nextStop = currentStop();
+        doneAtCurrent();
+        render();
+        toast(`${nextStop?.short ?? 'Stop'} done. Route re-solved.`);
+        announce();
+      } else {
+        toast('The route is complete. Head to the checkout.');
+      }
+      return;
+    }
+    case 'repeat': {
+      const text = shopSpeech();
+      if (text) speak(text);
+      else toast('Nothing to read yet. Add a list or start the run.');
+      return;
+    }
+    case 'lost':
+      openLostDialog();
+      speak('Find the nearest sign or shelf tag on screen, then tap it.');
+      return;
+    case 'skip': {
+      const item = firstOpenItem();
+      if (!item) {
+        toast('Nothing left to skip.');
+        return;
+      }
+      openSkipDialog(item.key);
+      speak(`Leave the ${item.def.name} behind? Say yes to confirm.`);
+      return;
+    }
+    case 'swap': {
+      const item = firstOpenItem();
+      if (!item) {
+        toast('Nothing left to substitute.');
+        return;
+      }
+      openSwapDialog(item.key);
+      speak(`Here are substitutes for ${item.def.name}. Tap one, or say no.`);
+      return;
+    }
+    case 'found': {
+      const item = firstOpenItem();
+      if (!item) {
+        toast('Everything on this route is already checked off.');
+        return;
+      }
+      toggleItem(item.key);
+      render();
+      toast(`Marked ${item.def.name}.`);
+      speak(`${item.def.name} marked as found.`);
+      return;
+    }
+    case 'pause':
+      S.screen = 'plan';
+      stopSpeaking();
+      render();
+      toast('Run paused. Everything is where you left it.');
+      return;
+    case 'checkout': {
+      if (isAtCheckout()) {
+        const lane = checkoutStop();
+        speak(`Head to ${lane.name}. The queue is about ${Math.round((lane.serviceWait ?? 60) / 60)} minutes.`);
+      } else {
+        const left = S.items.filter((item) => !S.doneItems.has(item.key)).length;
+        speak(`${left} ${left === 1 ? 'item' : 'items'} left before checkout.`);
+      }
+      return;
+    }
+    case 'bag': {
+      const bags = S.initialPlan?.bagPlan ?? plan.bagPlan;
+      speak(`${bags.summary}. ${bags.tips[0] ?? ''}`);
+      return;
+    }
+    case 'start':
+      if (!S.plan) {
+        toast('Add a list first.');
+        return;
+      }
+      startShop();
+      render();
+      announce();
+      return;
+    case 'mute':
+      setVoice(false);
+      stopSpeaking();
+      render();
+      toast('Voice guidance off. Push to talk still listens when held.');
+      return;
+    case 'unmute':
+      setVoice(true);
+      primeVoice();
+      render();
+      speak('Voice on.');
+      return;
+    case 'help':
+      speak(PTT_HELP);
+      toast(PTT_HELP, 5200);
+      return;
+    case 'yes': {
+      const dialog = document.querySelector<HTMLDialogElement>('dialog.gr-dialog[open]');
+      if (!dialog) {
+        toast('Nothing to confirm.');
+        return;
+      }
+      const primary = dialog.querySelector<HTMLElement>(
+        '[data-action="skip-item"], [data-action="voice-enable"], [data-action="confirm-group"], [data-action="open-group"]',
+      );
+      if (primary) primary.click();
+      else toast('Tap the option you want. A substitute needs one tap.');
+      return;
+    }
+    case 'no': {
+      const dialog = document.querySelector<HTMLDialogElement>('dialog.gr-dialog[open]');
+      if (dialog) closeDialogs();
+      else toast('Nothing open to cancel.');
+      return;
+    }
+    default:
+      toast(`I didn't catch that. ${PTT_HELP}`, 5200);
+      return;
+  }
+  void raw;
+}
+
+function beginPtt() {
+  if (S.screen !== 'shop') {
+    toast('Open a run first, then hold to talk.');
+    return;
+  }
+  if (!S.pttOn) {
+    toast('Push to talk is off. Turn it on in the hands-free card.');
+    return;
+  }
+  if (!pttSupported()) {
+    toast('Push to talk is not available in this browser. Use the buttons instead.');
+    return;
+  }
+  if (pttSession) return;
+  primeVoice();
+  pttStartedAt = performance.now();
+  pttSession = startPushToTalk({
+    onStart: () => setPttVisual('listening'),
+    onInterim: (text) => {
+      const small = document.querySelector('[data-ptt] .ptt-copy small');
+      if (small) small.textContent = `“${text}”`;
+    },
+    onResult: (text) => {
+      pttSession = null;
+      setPttVisual('idle');
+      toast(`Heard “${text}”`);
+      executeVoiceIntent(parseVoiceCommand(text), text);
+    },
+    onError: (error) => {
+      pttSession = null;
+      setPttVisual('idle');
+      if (error === 'not-allowed' || error === 'service-not-allowed') {
+        toast('Microphone permission was declined. Allow it in the browser, or use the buttons.');
+      } else if (error === 'no-speech') {
+        toast('I did not hear anything. Hold the mic and speak.');
+      } else if (error !== 'aborted') {
+        toast('Voice input needs a moment. Try again, or use the buttons.');
+      }
+    },
+    onEnd: () => {
+      pttSession = null;
+      setPttVisual('idle');
+    },
+  });
+  if (!pttSession) toast('The microphone could not start. Use the buttons instead.');
+}
+
+function endPtt() {
+  if (!pttSession) return;
+  const remaining = Math.max(0, 420 - (performance.now() - pttStartedAt));
+  const session = pttSession;
+  if (remaining) window.setTimeout(() => session.stop(), remaining);
+  else session.stop();
 }
 
 function requirePlan(): boolean {
@@ -305,6 +539,20 @@ function handleAction(action: string, el: HTMLElement) {
       render();
       return;
     }
+    case 'install': {
+      if (!deferredInstall) {
+        toast('On iPhone: Share → Add to Home Screen. On desktop: use the install icon in the address bar.');
+        return;
+      }
+      const prompt = deferredInstall;
+      deferredInstall = null;
+      syncInstallButtons();
+      void prompt.prompt();
+      void prompt.userChoice?.then((choice) => {
+        if (choice.outcome === 'accepted') toast('GroceryRun is on your home screen.');
+      });
+      return;
+    }
     case 'open-twin': {
       if (S.screen === 'group' && S.group?.shoppers.length) {
         openTwinOverlay(S.group.shoppers[0].plan, `${S.group.shoppers[0].profile.name}'s route`);
@@ -417,6 +665,17 @@ function handleAction(action: string, el: HTMLElement) {
         openVoiceDialog();
       }
       return;
+    case 'toggle-ptt': {
+      const next = !S.pttOn;
+      setPtt(next);
+      if (!next) {
+        pttSession?.abort();
+        pttSession = null;
+      }
+      render();
+      toast(next ? 'Push to talk on. Hold the mic in the aisles.' : 'Push to talk off.');
+      return;
+    }
     case 'voice-enable':
       primeVoice();
       setVoice(true);
@@ -501,7 +760,34 @@ document.addEventListener('click', (event) => {
   window.setTimeout(() => row.classList.remove('is-flash'), 1500);
 });
 
+document.addEventListener('pointerdown', (event) => {
+  const button = (event.target as Element).closest?.('[data-ptt]');
+  if (!button) return;
+  event.preventDefault();
+  beginPtt();
+});
+
+document.addEventListener('pointerup', () => endPtt());
+document.addEventListener('pointercancel', () => endPtt());
+window.addEventListener('blur', () => {
+  pttSession?.abort();
+  pttSession = null;
+  setPttVisual('idle');
+});
+
+document.addEventListener('keyup', (event) => {
+  if (event.key === ' ' || event.key === 'Enter') {
+    const active = document.activeElement as Element;
+    if (active?.matches?.('[data-ptt]')) endPtt();
+  }
+});
+
 document.addEventListener('keydown', (event) => {
+  if ((event.key === ' ' || event.key === 'Enter') && (document.activeElement as Element)?.matches?.('[data-ptt]')) {
+    event.preventDefault();
+    if (!event.repeat) beginPtt();
+    return;
+  }
   if ((event.key === 'Enter' || event.key === ' ') && (document.activeElement as Element)?.matches?.('.map-stop')) {
     event.preventDefault();
     (document.activeElement as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -536,7 +822,32 @@ function buildVeil() {
   document.body.appendChild(veil);
 }
 
+function setupPwa() {
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+        .catch(() => {
+          /* the app still works without an offline shell */
+        });
+    });
+  }
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstall = event as unknown as typeof deferredInstall;
+    syncInstallButtons();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    syncInstallButtons();
+    toast('Installed. The list travels with you.');
+  });
+  window.addEventListener('offline', () => toast('Offline. The last route and list still work.'));
+  window.addEventListener('online', () => toast('Back online. The aisles are up to date.'));
+}
+
 function boot() {
+  setupPwa();
   if (!S.rawList) {
     // The demo is more inviting with a list already on the page, but we keep
     // the field editable and do not silently plan anything.

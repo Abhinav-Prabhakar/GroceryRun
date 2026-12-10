@@ -6,6 +6,7 @@ import {
   listForPreview, progress, type Screen,
 } from './store';
 import { describeLeg } from './directions';
+import { pttSupported } from './ptt';
 import { renderMap, renderMiniMap, renderTrailMap } from './map';
 import {
   compactDuration, deptColour, dist, duration, esc, icon, minutes, pct, plural, preciseDuration, qty,
@@ -41,6 +42,9 @@ export function topbar(screen: Screen): string {
       </nav>
       <div class="topbar-right">
         <span class="store-pill"><i></i> Meridian Market <span>40 × 28 m</span></span>
+        <button class="icon-btn install-btn" data-action="install" title="Install GroceryRun" aria-label="Install GroceryRun" hidden>
+          ${icon('download', 17)}
+        </button>
         <button class="icon-btn" data-action="open-twin" title="Open the 3D twin" aria-label="Open the 3D twin">
           ${icon('cube', 18)}
         </button>
@@ -598,8 +602,14 @@ export function shopView(): string {
           <button class="btn primary" data-action="finish-run">Finish run</button>
         `}
 
+        <div class="shop-voice-row">
+          ${pttBlock()}
+          <button class="btn ghost small" data-action="speak-stop">${icon('sound', 14)} Read this stop</button>
+        </div>
+
         <div class="shop-tools-mobile">
           ${voiceButton()}
+          <button class="tool-row" data-action="toggle-ptt">${icon('mic', 16)}<span><strong>Push to talk</strong><small>${S.pttOn ? 'On · hold to speak' : 'Off · tap to enable'}</small></span></button>
         </div>
       </section>
 
@@ -629,6 +639,7 @@ export function shopView(): string {
         <div class="shop-tool-card">
           <p class="eyebrow">Hands-free</p>
           ${voiceButton()}
+          <button class="tool-row" data-action="toggle-ptt">${icon('mic', 16)}<span><strong>Push to talk</strong><small>${S.pttOn ? 'On · hold the mic' : 'Off · tap to enable'}</small></span></button>
           <button class="tool-row" data-action="speak-stop">${icon('sound', 16)}<span><strong>Read this stop</strong><small>One instruction, out loud</small></span></button>
           <button class="tool-row" data-action="lost">${icon('compass', 16)}<span><strong>Where am I?</strong><small>Re-anchor from the nearest sign</small></span></button>
           <button class="tool-row is-quiet" data-action="pause-run">${icon('back', 16)}<span><strong>Pause the run</strong><small>Keep everything as it is</small></span></button>
@@ -636,6 +647,27 @@ export function shopView(): string {
       </aside>
     </div>
   </div>`;
+}
+
+function pttBlock(): string {
+  if (!pttSupported()) {
+    return `<div class="ptt-block is-unsupported">
+      <span class="ptt-mic">${icon('mute', 18)}</span>
+      <span class="ptt-copy"><strong>Push to talk isn't available here</strong><small>Chrome, Edge and Safari support it. The buttons below still work.</small></span>
+    </div>`;
+  }
+  if (!S.pttOn) {
+    return `<button class="ptt-block is-off" data-action="toggle-ptt" type="button">
+      <span class="ptt-mic">${icon('mic', 18)}</span>
+      <span class="ptt-copy"><strong>Push to talk is off</strong><small>Tap to turn the microphone back on</small></span>
+      <span class="ptt-key">Off</span>
+    </button>`;
+  }
+  return `<button class="ptt-block" data-ptt type="button" aria-label="Hold to talk. Try next stop, repeat, skip, or where am I.">
+    <span class="ptt-mic">${icon('mic', 18)}</span>
+    <span class="ptt-copy"><strong>Hold to talk</strong><small>“Next stop” · “Repeat” · “Skip” · “Where am I?”</small></span>
+    <span class="ptt-key">Hold</span>
+  </button>`;
 }
 
 function voiceButton(): string {

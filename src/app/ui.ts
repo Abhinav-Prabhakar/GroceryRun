@@ -38,6 +38,7 @@ const PATHS: Record<string, string> = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
   door: '<path d="M4 21V4h10v17M14 21h6V10M10 12h.01"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
 };
 
 export function icon(name: keyof typeof PATHS | string, size = 18, extra = ''): string {

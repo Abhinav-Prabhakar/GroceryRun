@@ -184,11 +184,11 @@ export function openVoiceDialog() {
       <span class="voice-dialog-mark">${icon('sound', 30)}</span>
       <p class="kicker">Hands-free</p>
       <h2>Read each stop <br><em>out loud?</em></h2>
-      <p class="dialog-lede">GroceryRun can read the next shelf, the direction and the item count as you move. You can switch it off at any time. Nothing is sent anywhere — it uses the voice built into your browser.</p>
+      <p class="dialog-lede">Voice guidance and push to talk are on by default. GroceryRun reads the next shelf, the direction and the item count as you move, and listens only while you hold the mic. You can switch either off at any time. Nothing is sent anywhere — it uses the voice built into your browser.</p>
       <div class="voice-points">
         <span>${icon('pin', 14)} One instruction per stop</span>
         <span>${icon('refresh', 14)} Updated when the route changes</span>
-        <span>${icon('lock', 14)} No account, no microphone</span>
+        <span>${icon('lock', 14)} Mic only while held</span>
       </div>
       <div class="dialog-actions centered">
         <button class="btn ghost" data-close>Not now</button>

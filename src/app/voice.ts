@@ -6,6 +6,8 @@ function pickVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
   const preferred =
+    voices.find((v) => /en-IN/i.test(v.lang) && /veena|ravi|heera|india/i.test(v.name)) ??
+    voices.find((v) => /en-IN/i.test(v.lang)) ??
     voices.find((v) => /en-GB/i.test(v.lang) && /serena|kate|daniel|sonia|libby/i.test(v.name)) ??
     voices.find((v) => /en-GB/i.test(v.lang)) ??
     voices.find((v) => /en-US/i.test(v.lang) && /samantha|ava|allison/i.test(v.name)) ??
@@ -44,7 +46,7 @@ export function speak(text: string) {
     const utterance = new SpeechSynthesisUtterance(text);
     voice = voice ?? pickVoice();
     if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang ?? 'en-GB';
+    utterance.lang = voice?.lang ?? 'en-IN';
     utterance.rate = 0.98;
     utterance.pitch = 1.02;
     utterance.volume = 1;

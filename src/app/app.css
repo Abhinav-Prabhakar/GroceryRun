@@ -2568,6 +2568,139 @@ h4 {
   background: rgba(16, 56, 44, 0.06);
 }
 
+.shop-voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ptt-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 300px;
+  min-height: 48px;
+  padding: 8px 12px 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(251, 248, 240, 0.5);
+  color: var(--forest);
+  text-align: left;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.12s;
+}
+
+.ptt-block:hover {
+  border-color: rgba(16, 56, 44, 0.34);
+  background: var(--paper);
+}
+
+.ptt-block.is-listening {
+  border-color: var(--terracotta);
+  background: rgba(192, 96, 60, 0.08);
+  transform: scale(0.995);
+}
+
+.ptt-block.is-off,
+.ptt-block.is-unsupported {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.ptt-block.is-unsupported {
+  border-style: dashed;
+}
+
+.ptt-mic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--ochre);
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.ptt-block.is-listening .ptt-mic {
+  background: var(--terracotta);
+  color: var(--cream);
+}
+
+.ptt-block.is-listening .ptt-mic::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(192, 96, 60, 0.5);
+  border-radius: 50%;
+  animation: ptt-pulse 1.3s ease-out infinite;
+}
+
+@keyframes ptt-pulse {
+  0% { transform: scale(0.86); opacity: 0.8; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+.ptt-block.is-off .ptt-mic,
+.ptt-block.is-unsupported .ptt-mic {
+  background: rgba(16, 56, 44, 0.09);
+  color: var(--muted);
+}
+
+.ptt-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.ptt-copy strong {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.ptt-copy small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ptt-key {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 7.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .shop-voice-row .btn {
+    flex: 1 1 auto;
+  }
+
+  .ptt-block {
+    flex-basis: 100%;
+  }
+
+  .ptt-copy small {
+    white-space: normal;
+  }
+}
+
 .shop-primary-row {
   display: flex;
   flex-wrap: wrap;

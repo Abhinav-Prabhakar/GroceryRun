@@ -46,6 +46,7 @@ type Prefs = {
   rawList?: string;
   profile?: RouteProfileId;
   voiceOn?: boolean;
+  pttOn?: boolean;
 };
 
 export type AppState = {
@@ -70,6 +71,7 @@ export type AppState = {
   trail: Vec2[];
   anchor: Anchor | null;
   voiceOn: boolean;
+  pttOn: boolean;
   // group
   shoppers: ShopperProfile[];
   group: GroupPlan | null;
@@ -98,7 +100,8 @@ export const S: AppState = {
   skipped: [],
   trail: [],
   anchor: null,
-  voiceOn: prefs.voiceOn ?? false,
+  voiceOn: prefs.voiceOn ?? true,
+  pttOn: prefs.pttOn ?? true,
   shoppers: [],
   group: null,
   notice: null,
@@ -118,7 +121,7 @@ export function savePrefs() {
   try {
     localStorage.setItem(
       PREFS_KEY,
-      JSON.stringify({ rawList: S.rawList, profile: S.profile, voiceOn: S.voiceOn }),
+      JSON.stringify({ rawList: S.rawList, profile: S.profile, voiceOn: S.voiceOn, pttOn: S.pttOn }),
     );
   } catch {
     /* private mode — the demo still runs */
@@ -396,6 +399,11 @@ export function setScreen(screen: Screen) {
 
 export function setVoice(on: boolean) {
   S.voiceOn = on;
+  savePrefs();
+}
+
+export function setPtt(on: boolean) {
+  S.pttOn = on;
   savePrefs();
 }
 
