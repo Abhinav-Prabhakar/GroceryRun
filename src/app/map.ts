@@ -1,6 +1,7 @@
-import { buildObstacles, STORE } from '../world/layout';
+import { buildObstacles, MEZZANINE, VERTICAL } from '../world/layout';
 import { STOP_BY_ID } from '../engine/stops';
-import type { GroupPlan, RoutePlan, TripStop, Vec2 } from '../engine/types';
+import { levelOf } from '../engine/floors';
+import type { GroupPlan, LevelPoint, RoutePlan, TripStop } from '../engine/types';
 import { shopperPosition, type GroupRun } from './group-run';
 import { esc } from './ui';
 
@@ -10,18 +11,22 @@ export type MapOptions = {
   groupRun?: GroupRun | null;
   current?: string | null;
   doneStops?: string[];
-  trail?: Vec2[];
-  anchor?: { x: number; z: number; label?: string } | null;
+  trail?: LevelPoint[];
+  anchor?: { x: number; z: number; level?: number; label?: string } | null;
   compact?: boolean;
   numberOffset?: number;
   className?: string;
   ariaLabel?: string;
+  /** which floor to show first */
+  level?: number;
 };
 
 const X0 = -21.3;
 const Y0 = -15.15;
 const W = 42.6;
 const H = 30.3;
+const GROUND_VIEW = `${X0} ${Y0} ${W} ${H}`;
+const MEZZ_VIEW = '0.1 -18.06 20 14.22';
 
 let uid = 0;
 
@@ -40,6 +45,13 @@ const LABELS: { x: number; z: number; text: string; size?: number; rotate?: numb
   { x: 0, z: -8.15, text: 'THE AISLES', size: 0.56, soft: true },
 ];
 
+const MEZZ_LABELS = [
+  { x: 7.55, z: -11.45, text: 'HOME & CLEANING', size: 0.33 },
+  { x: 11.75, z: -11.45, text: 'PAPER & BULK', size: 0.33 },
+  { x: 15.85, z: -11.45, text: 'PET & GARDEN', size: 0.33 },
+  { x: (5.7 + 17.55) / 2, z: -13.16, text: 'BULK & HOUSEHOLD', size: 0.3 },
+];
+
 const floorFill = '#fbf8f0';
 const ink = '#10382c';
 
@@ -55,22 +67,30 @@ function obstacleFill(tag: string): { fill: string; stroke: string; rx?: number 
   if (tag.startsWith('checkout') || tag === 'service-desk' || tag === 'service-back') {
     return { fill: '#e2e6da', stroke: 'rgba(16,56,44,0.16)' };
   }
+  if (tag === 'stair-core' || tag === 'stair-void' || tag === 'lift-core' || tag === 'lift-void') {
+    return { fill: '#d8c8ad', stroke: 'rgba(16,56,44,0.24)' };
+  }
   if (tag === 'carts' || tag === 'baskets' || tag.includes('promo') || tag === 'a-frame') {
     return { fill: '#e9dec9', stroke: 'rgba(16,56,44,0.14)' };
   }
   return { fill: '#eae2d2', stroke: 'rgba(16,56,44,0.11)' };
 }
 
-function pathD(points: Vec2[]): string {
-  if (!points.length) return '';
-  let out = `M${points[0].x.toFixed(2)} ${points[0].z.toFixed(2)}`;
-  for (let i = 1; i < points.length; i++) {
-    out += `L${points[i].x.toFixed(2)} ${points[i].z.toFixed(2)}`;
+function pathDForLevel(points: LevelPoint[], level: number): string {
+  let out = '';
+  let drawing = false;
+  for (const p of points) {
+    if (levelOf(p.level) !== level) {
+      drawing = false;
+      continue;
+    }
+    out += drawing ? `L${p.x.toFixed(2)} ${p.z.toFixed(2)}` : `M${p.x.toFixed(2)} ${p.z.toFixed(2)}`;
+    drawing = true;
   }
   return out;
 }
 
-function floorSvg(): string {
+function groundFloorSvg(): string {
   const zones = `
     <rect x="-19.9" y="6.2" width="14.5" height="7.6" rx="0.5" fill="#eef2e4"/>
     <rect x="5.35" y="7.55" width="7.35" height="6.25" rx="0.5" fill="#f4ebdb"/>
@@ -80,6 +100,7 @@ function floorSvg(): string {
     <rect x="-19.95" y="-14" width="39.9" height="2.1" fill="#eef1e9"/>
   `;
   const obstacles = buildObstacles()
+    .filter((o) => !o.tag.startsWith('mezz'))
     .map((o) => {
       const style = obstacleFill(o.tag);
       const w = Math.max(0.04, o.x1 - o.x0);
@@ -90,6 +111,12 @@ function floorSvg(): string {
       }
       if (o.tag.startsWith('checkout-') && !o.tag.includes('candy')) {
         extra = `<line x1="${o.x0.toFixed(2)}" y1="${(o.z0 + 0.35).toFixed(2)}" x2="${o.x1.toFixed(2)}" y2="${(o.z0 + 0.35).toFixed(2)}" stroke="rgba(16,56,44,.18)" stroke-width="0.05"/>`;
+      }
+      if (o.tag === 'stair-core') {
+        extra = `<path d="M${(o.x0 + 0.36).toFixed(2)} ${o.z1 - 0.4}h1.8v-1.1h-1.8v-1.1h1.8" fill="none" stroke="#10382c" stroke-opacity=".55" stroke-width=".06"/>`;
+      }
+      if (o.tag === 'lift-core') {
+        extra = `<rect x="${(o.x0 + 0.32).toFixed(2)}" y="${(o.z0 + 0.3).toFixed(2)}" width="1.05" height="1.4" fill="none" stroke="#10382c" stroke-opacity=".45" stroke-width=".06"/><path d="M${(o.x0 + 0.62).toFixed(2)} ${(o.z0 + 1.28).toFixed(2)}v-.82M${(o.x0 + 0.84).toFixed(2)} ${(o.z1 - 0.38).toFixed(2)}v.82" stroke="#10382c" stroke-opacity=".5" stroke-width=".055"/>`;
       }
       return `<rect x="${o.x0.toFixed(2)}" y="${o.z0.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${style.rx ?? 0.07}" fill="${style.fill}" stroke="${style.stroke}" stroke-width="0.03"/>${extra}`;
     })
@@ -107,6 +134,51 @@ function floorSvg(): string {
       (label) => `<text x="${label.x}" y="${label.z}" font-family="Inter, sans-serif" font-size="${label.size ?? 0.56}" letter-spacing="${(label.size ?? 0.56) * 0.15}" fill="${ink}" fill-opacity="${label.soft ? 0.34 : 0.55}" text-anchor="middle" transform="${label.rotate ? `rotate(${label.rotate} ${label.x} ${label.z})` : ''}">${esc(label.text)}</text>`,
     ).join('')}
   `;
+}
+
+function mezzFloorSvg(): string {
+  const m = MEZZANINE;
+  const shelves = [
+    { x0: 5.7, x1: 17.55, z0: -13.5, z1: -12.72 },
+    { x0: 6.05, x1: 9.05, z0: -11.86, z1: -10.92 },
+    { x0: 10.25, x1: 13.25, z0: -11.86, z1: -10.92 },
+    { x0: 14.45, x1: 17.25, z0: -11.86, z1: -10.92 },
+  ];
+  const shelfSvg = shelves
+    .map((s) => `<rect x="${s.x0}" y="${s.z0}" width="${(s.x1 - s.x0).toFixed(2)}" height="${(s.z1 - s.z0).toFixed(2)}" rx="0.06" fill="#eee0c8" stroke="rgba(16,56,44,.16)" stroke-width="0.035"/>`)
+    .join('');
+  const holes = [VERTICAL.stairs, VERTICAL.lift]
+    .map((hole) => `<rect x="${hole.x0}" y="${hole.z0}" width="${(hole.x1 - hole.x0).toFixed(2)}" height="${(hole.z1 - hole.z0).toFixed(2)}" rx="0.05" fill="#e3d4ba" stroke="rgba(16,56,44,.3)" stroke-width="0.045" stroke-dasharray=".18 .12"/>`)
+    .join('');
+  return `
+    <rect x="${m.x0}" y="${m.z0}" width="${(m.x1 - m.x0).toFixed(2)}" height="${(m.z1 - m.z0).toFixed(2)}" rx="0.12" fill="#f7ecda" stroke="${ink}" stroke-opacity=".55" stroke-width="0.13"/>
+    <rect x="${m.x0 + 0.22}" y="${m.z0 + 0.22}" width="${(m.x1 - m.x0 - 0.44).toFixed(2)}" height="${(m.z1 - m.z0 - 0.44).toFixed(2)}" rx="0.08" fill="none" stroke="${ink}" stroke-opacity=".14" stroke-width="0.04"/>
+    ${shelfSvg}
+    ${holes}
+    <path d="M${m.x0 + 0.35} ${m.z1 - 0.02}h${(m.x1 - m.x0 - 0.7).toFixed(2)}" stroke="#c0603c" stroke-width="0.08" stroke-linecap="round"/>
+    ${MEZZ_LABELS.map(
+      (label) => `<text x="${label.x}" y="${label.z}" font-family="Inter, sans-serif" font-size="${label.size}" letter-spacing="${label.size * 0.14}" fill="${ink}" fill-opacity=".55" text-anchor="middle">${esc(label.text)}</text>`,
+    ).join('')}
+    <text x="${(m.x0 + m.x1) / 2}" y="${m.z1 - 0.18}" font-family="Inter, sans-serif" font-size="0.34" letter-spacing="0.12" fill="${ink}" fill-opacity=".42" text-anchor="middle">MEZZANINE · LEVEL 1</text>
+  `;
+}
+
+function portalMarker(level: number): string {
+  const points = level === 0
+    ? [
+        { x: VERTICAL.stairs.lower.x, z: VERTICAL.stairs.lower.z, label: 'STAIRS' },
+        { x: VERTICAL.lift.lower.x, z: VERTICAL.lift.lower.z, label: 'LIFT' },
+      ]
+    : [
+        { x: VERTICAL.stairs.upper.x, z: VERTICAL.stairs.upper.z, label: 'STAIRS' },
+        { x: VERTICAL.lift.upper.x, z: VERTICAL.lift.upper.z, label: 'LIFT' },
+      ];
+  return points
+    .map((p) => `<g class="map-portal" aria-label="${p.label}">
+      <rect x="${(p.x - 0.49).toFixed(2)}" y="${(p.z - 0.2).toFixed(2)}" width="0.98" height="0.4" rx="0.2" fill="#10382c" fill-opacity=".82"/>
+      <text x="${p.x}" y="${(p.z + 0.105).toFixed(2)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="0.24" font-weight="600" letter-spacing="0.09" fill="#f3eee3">${p.label}</text>
+    </g>`)
+    .join('');
 }
 
 function stopMarker(
@@ -149,9 +221,31 @@ function chrome(): string {
         <line x1="2" y1="-0.12" x2="2" y2="0.12" stroke="${ink}" stroke-opacity=".45" stroke-width="0.07"/>
         <text x="1" y="0.42" font-size="0.34" letter-spacing="0.04" text-anchor="middle">2 m</text>
       </g>
-      <text x="19.1" y="13.3" font-size="0.34" letter-spacing="0.05" text-anchor="end">MERIDIAN MARKET · 40 × 28 M</text>
+      <text x="19.1" y="13.3" font-size="0.34" letter-spacing="0.05" text-anchor="end">MERIDIAN MARKET · 40 × 28 M · 2 LEVELS</text>
     </g>
   `;
+}
+
+function levelSwitcher(defaultLevel: number): string {
+  return `<div class="map-levels" role="group" aria-label="Sales floor">
+    <button type="button" class="map-level-btn ${defaultLevel === 0 ? 'is-active' : ''}" data-map-level="0" aria-pressed="${defaultLevel === 0}">Ground</button>
+    <button type="button" class="map-level-btn ${defaultLevel === 1 ? 'is-active' : ''}" data-map-level="1" aria-pressed="${defaultLevel === 1}">Mezzanine <span>↑</span></button>
+  </div>`;
+}
+
+function routeLayer(points: LevelPoint[], level: number, compact: boolean, colour = '#c0603c'): string {
+  const d = pathDForLevel(points, level);
+  if (!d) return '';
+  return `
+    <path d="${d}" fill="none" stroke="${floorFill}" stroke-width="${compact ? 0.4 : 0.56}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/>
+    <path class="map-route-line" d="${d}" fill="none" stroke="${colour}" stroke-width="${compact ? 0.15 : 0.21}" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="map-route-flow" d="${d}" fill="none" stroke="#fff8ec" stroke-opacity=".62" stroke-width="0.045" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.38 0.9"/>`;
+}
+
+function trailLayer(points: LevelPoint[], level: number, compact: boolean): string {
+  const d = pathDForLevel(points, level);
+  if (!d) return '';
+  return `<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".24" stroke-width="${compact ? 0.14 : 0.18}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.14 0.22"/>`;
 }
 
 export function renderMap(options: MapOptions = {}): string {
@@ -159,126 +253,159 @@ export function renderMap(options: MapOptions = {}): string {
   const { plan, group, groupRun, current, doneStops = [], trail = [], anchor, compact } = options;
   const offset = options.numberOffset ?? 0;
 
-  let routes = '';
-  let markers = '';
-  let extra = '';
+  let routes0 = '';
+  let routes1 = '';
+  let markers0 = '';
+  let markers1 = '';
+  let extra0 = '';
+  let extra1 = '';
 
   if (group) {
-    const routeLayer = group.shoppers
-      .map((shopper) => {
-        const path = pathD(shopper.plan.path);
-        if (!path) return '';
-        return `<path d="${path}" fill="none" stroke="${shopper.profile.colour}" stroke-width="${compact ? 0.15 : 0.19}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".9"/>`;
-      })
-      .join('');
-    const stopLayer = group.shoppers
-      .map((shopper) =>
-        shopper.plan.stops
-          .map(
-            (stop) =>
-              `<circle cx="${stop.x}" cy="${stop.z}" r="${compact ? 0.26 : 0.31}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.07"/>`,
-          )
-          .join(''),
-      )
-      .join('');
+    for (const shopper of group.shoppers) {
+      routes0 += routeLayer(shopper.plan.path, 0, Boolean(compact), shopper.profile.colour);
+      routes1 += routeLayer(shopper.plan.path, 1, Boolean(compact), shopper.profile.colour);
+      for (const stop of shopper.plan.stops) {
+        const marker = `<circle cx="${stop.x}" cy="${stop.z}" r="${compact ? 0.26 : 0.31}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.07"/>`;
+        if (levelOf(stop.level) === 0) markers0 += marker;
+        else markers1 += marker;
+      }
+    }
     const checkout = group.shoppers[0]?.plan.checkout;
-    routes = `${routeLayer}${stopLayer}`;
     if (groupRun) {
-      routes += group.shoppers
-        .map((shopper) => {
-          const live = groupRun.live[shopper.profile.id];
-          if (!live) return '';
-          const at = shopperPosition(shopper, live);
-          const done = live.status === 'done';
-          const halo = done ? 0.5 : 0.86;
-          return `<g class="map-shopper${done ? ' is-done' : ''}" aria-label="${esc(shopper.profile.name)} at ${esc(at.label)}">
-            <circle cx="${at.x}" cy="${at.z}" r="${halo}" fill="${shopper.profile.colour}" fill-opacity="${done ? 0.12 : 0.2}"/>
-            <circle cx="${at.x}" cy="${at.z}" r="${compact ? 0.34 : 0.44}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.1"/>
-            <text x="${at.x}" y="${at.z + 0.12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${compact ? 0.28 : 0.33}" font-weight="700" fill="#fff8ec">${esc(shopper.profile.initials)}</text>
-          </g>`;
-        })
-        .join('');
+      for (const shopper of group.shoppers) {
+        const live = groupRun.live[shopper.profile.id];
+        if (!live) continue;
+        const at = shopperPosition(shopper, live);
+        const done = live.status === 'done';
+        const halo = done ? 0.5 : 0.86;
+        const marker = `<g class="map-shopper${done ? ' is-done' : ''}" aria-label="${esc(shopper.profile.name)} at ${esc(at.label)}">
+          <circle cx="${at.x}" cy="${at.z}" r="${halo}" fill="${shopper.profile.colour}" fill-opacity="${done ? 0.12 : 0.2}"/>
+          <circle cx="${at.x}" cy="${at.z}" r="${compact ? 0.34 : 0.44}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.1"/>
+          <text x="${at.x}" y="${at.z + 0.12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${compact ? 0.28 : 0.33}" font-weight="700" fill="#fff8ec">${esc(shopper.profile.initials)}</text>
+        </g>`;
+        if (levelOf(at.level) === 0) extra0 += marker;
+        else extra1 += marker;
+      }
     }
     if (checkout) {
-      extra += `<g><circle cx="${checkout.x}" cy="${checkout.z}" r="0.82" fill="none" stroke="${ink}" stroke-width="0.09"/><circle cx="${checkout.x}" cy="${checkout.z}" r="0.3" fill="${ink}"/><text x="${checkout.x}" y="${checkout.z - 1.1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="0.36" letter-spacing="0.1" fill="${ink}">RENDEZVOUS</text></g>`;
+      extra0 += `<g><circle cx="${checkout.x}" cy="${checkout.z}" r="0.82" fill="none" stroke="${ink}" stroke-width="0.09"/><circle cx="${checkout.x}" cy="${checkout.z}" r="0.3" fill="${ink}"/><text x="${checkout.x}" y="${checkout.z - 1.1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="0.36" letter-spacing="0.1" fill="${ink}">RENDEZVOUS</text></g>`;
     }
   } else if (plan) {
-    const d = pathD(plan.path);
-    if (trail.length > 1) {
-      extra += `<path d="${pathD(trail)}" fill="none" stroke="${ink}" stroke-opacity=".24" stroke-width="${compact ? 0.14 : 0.18}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.14 0.22"/>`;
+    routes0 += routeLayer(plan.path, 0, Boolean(compact));
+    routes1 += routeLayer(plan.path, 1, Boolean(compact));
+    routes0 += trailLayer(trail, 0, Boolean(compact));
+    routes1 += trailLayer(trail, 1, Boolean(compact));
+
+    const stops = plan.stops;
+    for (const stop of stops) {
+      const index = stops.indexOf(stop);
+      const marker = stopMarker(stop, offset + index + 1, {
+        current: stop.id === current,
+        muted: doneStops.includes(stop.id),
+        title: `${offset + index + 1}. ${stop.name} — ${stop.shelf ?? ''}`,
+      });
+      if (levelOf(stop.level) === 0) markers0 += marker;
+      else markers1 += marker;
     }
-    if (d) {
-      routes += `<path d="${d}" fill="none" stroke="${floorFill}" stroke-width="${compact ? 0.4 : 0.56}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95"/>
-      <path class="map-route-line" d="${d}" fill="none" stroke="#c0603c" stroke-width="${compact ? 0.15 : 0.21}" stroke-linecap="round" stroke-linejoin="round"/>
-      <path class="map-route-flow" d="${d}" fill="none" stroke="#fff8ec" stroke-opacity=".62" stroke-width="0.045" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.38 0.9"/>`;
+    for (const doneId of doneStops) {
+      const stop = STOP_BY_ID.get(doneId);
+      if (!stop) continue;
+      const marker = `<g opacity=".42"><circle cx="${stop.x}" cy="${stop.z}" r="0.3" fill="${ink}"/><path d="M${(stop.x - 0.13).toFixed(2)} ${stop.z} l.09 .09 .18 -.2" fill="none" stroke="${floorFill}" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      if (levelOf(stop.level) === 0) markers0 += marker;
+      else markers1 += marker;
     }
-    markers = plan.stops
-      .map((stop, index) =>
-        stopMarker(stop, offset + index + 1, {
-          current: stop.id === current,
-          muted: doneStops.includes(stop.id),
-          title: `${offset + index + 1}. ${stop.name} — ${stop.shelf ?? ''}`,
-        }),
-      )
-      .join('');
-    markers += doneStops
-      .map((doneId) => {
-        const stop = STOP_BY_ID.get(doneId);
-        if (!stop) return '';
-        return `<g opacity=".42"><circle cx="${stop.x}" cy="${stop.z}" r="0.3" fill="${ink}"/><path d="M${(stop.x - 0.13).toFixed(2)} ${stop.z} l.09 .09 .18 -.2" fill="none" stroke="${floorFill}" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-      })
-      .join('');
-    extra += checkoutMarker(plan);
+    if (levelOf(plan.checkout.level) === 0) extra0 += checkoutMarker(plan);
     if (anchor) {
-      extra += `<g class="map-you" aria-label="You are here">
+      const marker = `<g class="map-you" aria-label="You are here">
         <circle cx="${anchor.x}" cy="${anchor.z}" r="0.9" fill="#d9a441" fill-opacity=".18"/>
         <circle cx="${anchor.x}" cy="${anchor.z}" r="0.44" fill="#d9a441" stroke="${floorFill}" stroke-width="0.13"/>
         <circle cx="${anchor.x}" cy="${anchor.z}" r="0.15" fill="${ink}"/>
       </g>`;
+      if (levelOf(anchor.level) === 0) extra0 += marker;
+      else extra1 += marker;
     }
   }
 
-  return `<svg class="map-svg${compact ? ' is-compact' : ''} ${options.className ?? ''}" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${esc(options.ariaLabel ?? 'Meridian Market floor plan with the shopping route')}" preserveAspectRatio="xMidYMid meet">
-    <defs>
-      <pattern id="${id}-grid" width="2" height="2" patternUnits="userSpaceOnUse">
-        <path d="M2 0H0V2" fill="none" stroke="${ink}" stroke-opacity=".045" stroke-width=".03"/>
-      </pattern>
-      <linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fdfaf2"/>
-        <stop offset="1" stop-color="#f6f0e2"/>
-      </linearGradient>
-    </defs>
-    <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
-    <rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="url(#${id}-floor)"/>
-    <rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="url(#${id}-grid)"/>
-    ${floorSvg().replace(`<rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="${floorFill}"/>`, '')}
-    ${routes}
-    ${markers}
-    ${extra}
-    ${chrome()}
-  </svg>`;
+  const focusStop = current && plan ? plan.stops.find((stop) => stop.id === current) : null;
+  const defaultLevel = options.level ?? levelOf(focusStop?.level ?? (anchor?.level ?? 0));
+  const view = defaultLevel === 1 ? MEZZ_VIEW : GROUND_VIEW;
+
+  return `<div class="map-canvas" data-map-default="${defaultLevel}" data-ground-view="${GROUND_VIEW}" data-mezz-view="${MEZZ_VIEW}">
+    ${levelSwitcher(defaultLevel)}
+    <svg class="map-svg${compact ? ' is-compact' : ''} ${options.className ?? ''}" data-level="${defaultLevel}" viewBox="${view}" role="img" aria-label="${esc(options.ariaLabel ?? 'Meridian Market floor plan with the shopping route')}" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="${id}-grid" width="2" height="2" patternUnits="userSpaceOnUse">
+          <path d="M2 0H0V2" fill="none" stroke="${ink}" stroke-opacity=".045" stroke-width=".03"/>
+        </pattern>
+        <linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdfaf2"/>
+          <stop offset="1" stop-color="#f6f0e2"/>
+        </linearGradient>
+      </defs>
+      <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
+      <g class="map-level lvl-0">
+        <rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="url(#${id}-floor)"/>
+        <rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="url(#${id}-grid)"/>
+        ${groundFloorSvg().replace(`<rect x="-20" y="-14" width="40" height="28" rx="0.55" fill="${floorFill}"/>`, '')}
+        ${portalMarker(0)}
+        ${routes0}
+        ${markers0}
+        ${extra0}
+      </g>
+      <g class="map-level lvl-1">
+        <g opacity=".14" class="map-ghost">${groundFloorSvg()}</g>
+        ${mezzFloorSvg()}
+        ${portalMarker(1)}
+        ${routes1}
+        ${markers1}
+        ${extra1}
+      </g>
+      ${chrome()}
+    </svg>
+    <span class="map-level-note">Lift & stairs · tap a level</span>
+  </div>`;
 }
 
 export function renderMiniMap(): string {
-  return `<svg class="mini-map" viewBox="-21.2 -15.1 42.4 30.2" role="img" aria-label="A drawing of Meridian Market's floor plan" preserveAspectRatio="xMidYMid meet">
-    ${floorSvg()}
-    ${chrome()}
-  </svg>`;
+  return `<div class="map-canvas is-mini">
+    <svg class="mini-map" viewBox="-21.2 -15.1 42.4 30.2" role="img" aria-label="A drawing of Meridian Market's floor plan" preserveAspectRatio="xMidYMid meet">
+      ${groundFloorSvg()}
+      <g opacity=".72">
+        <rect x="${MEZZANINE.x0}" y="${MEZZANINE.z0}" width="${MEZZANINE.x1 - MEZZANINE.x0}" height="${MEZZANINE.z1 - MEZZANINE.z0}" rx="0.1" fill="none" stroke="${ink}" stroke-opacity=".45" stroke-width=".09" stroke-dasharray=".28 .2"/>
+        <text x="${(MEZZANINE.x0 + MEZZANINE.x1) / 2}" y="${MEZZANINE.z0 + 0.55}" font-family="Inter, sans-serif" font-size=".4" letter-spacing=".14" fill="${ink}" fill-opacity=".55" text-anchor="middle">MEZZANINE ↑</text>
+      </g>
+      ${portalMarker(0)}
+      ${chrome()}
+    </svg>
+  </div>`;
 }
 
-export function renderTrailMap(trail: Vec2[], doneStops: string[], ariaLabel = 'The path you walked'): string {
-  const done = doneStops
+export function renderTrailMap(trail: LevelPoint[], doneStops: string[], ariaLabel = 'The path you walked'): string {
+  const done0 = doneStops
     .map((doneId) => {
       const stop = STOP_BY_ID.get(doneId);
-      if (!stop) return '';
+      if (!stop || levelOf(stop.level) !== 0) return '';
       return `<circle cx="${stop.x}" cy="${stop.z}" r="0.36" fill="#10382c" stroke="#fbf8f0" stroke-width="0.08"/>`;
     })
     .join('');
-  return `<svg class="map-svg" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${esc(ariaLabel)}" preserveAspectRatio="xMidYMid meet">
-    <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
-    ${floorSvg()}
-    ${trail.length > 1 ? `<path d="${pathD(trail)}" fill="none" stroke="#c0603c" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` : ''}
-    ${done}
-    ${chrome()}
-  </svg>`;
+  const done1 = doneStops
+    .map((doneId) => {
+      const stop = STOP_BY_ID.get(doneId);
+      if (!stop || levelOf(stop.level) !== 1) return '';
+      return `<circle cx="${stop.x}" cy="${stop.z}" r="0.36" fill="#10382c" stroke="#fbf8f0" stroke-width="0.08"/>`;
+    })
+    .join('');
+  return `<div class="map-canvas is-trail">
+    <svg class="map-svg" viewBox="${X0} ${Y0} ${W} ${H}" role="img" aria-label="${esc(ariaLabel)}" preserveAspectRatio="xMidYMid meet">
+      <rect x="${X0}" y="${Y0}" width="${W}" height="${H}" fill="${floorFill}"/>
+      ${groundFloorSvg()}
+      <g opacity=".55">${mezzFloorSvg()}</g>
+      ${trailLayer(trail, 0, false)}
+      ${trailLayer(trail, 1, false)}
+      ${done0}
+      ${done1}
+      ${portalMarker(0)}
+      ${chrome()}
+    </svg>
+  </div>`;
 }

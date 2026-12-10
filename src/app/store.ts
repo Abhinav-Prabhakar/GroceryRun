@@ -1,11 +1,11 @@
-import { NAV } from '../engine/nav';
+import { levelOf, routeBetween } from '../engine/floors';
 import { parseList, lineFromChoice, type ParsedList, type Unresolved } from '../engine/parse';
 import { planGroup, recommendedShoppers } from '../engine/group';
 import { advanceShopper, createGroupRun, mergeRuns, type GroupRun } from './group-run';
 import { solveRoute } from '../engine/solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
 import type {
-  GroupPlan, LineItem, RoutePlan, RouteProfileId, ShopperProfile, TripStop, Vec2,
+  GroupPlan, LevelPoint, LineItem, RoutePlan, RouteProfileId, ShopperProfile, TripStop, Vec2,
 } from '../engine/types';
 
 export type Screen = 'home' | 'plan' | 'shop' | 'group' | 'group-live' | 'recap';
@@ -14,7 +14,7 @@ export type SkippedReason = 'skipped' | 'unavailable' | 'moved' | 'swapped';
 
 export type SkippedRow = { item: LineItem; reason: SkippedReason };
 
-export type Anchor = { id: string; label: string; point: Vec2 };
+export type Anchor = { id: string; label: string; point: Vec2; level: number };
 
 export const DEMO_LIST = `milk, eggs, sourdough, 2 onions, garlic, 4 bananas,
 avocados, cherry tomatoes, chicken breast, salmon,
@@ -69,7 +69,7 @@ export type AppState = {
   doneItems: Set<string>;
   doneStops: string[];
   skipped: SkippedRow[];
-  trail: Vec2[];
+  trail: LevelPoint[];
   anchor: Anchor | null;
   voiceOn: boolean;
   pttOn: boolean;
@@ -253,6 +253,7 @@ export function startShop() {
       id: start.id,
       label: start.short,
       point: { x: start.x, z: start.z },
+      level: levelOf(start.level),
     };
     S.current = S.plan.stops[0]?.id ?? null;
     S.trail = [];
@@ -266,7 +267,12 @@ export function takeCart() {
   const entry = S.plan.cartStop;
   S.entryDone = true;
   if (entry) {
-    S.anchor = { id: entry.id, label: entry.short, point: { x: entry.x, z: entry.z } };
+    S.anchor = {
+      id: entry.id,
+      label: entry.short,
+      point: { x: entry.x, z: entry.z },
+      level: levelOf(entry.level),
+    };
   }
   if (!S.current) S.current = S.plan.stops[0]?.id ?? null;
 }
@@ -276,25 +282,34 @@ export function arriveAtCurrent() {
   const stop = currentStop();
   if (!stop || !S.anchor) return;
   if (S.anchor.id === stop.id) return;
-  const leg = NAV.findPath(S.anchor.point, { x: stop.x, z: stop.z });
-  appendTrail(leg);
-  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+  const route = routeBetween(
+    S.anchor.point, S.anchor.level,
+    { x: stop.x, z: stop.z }, levelOf(stop.level),
+  );
+  appendTrail(route.path);
+  S.anchor = {
+    id: stop.id,
+    label: stop.short,
+    point: { x: stop.x, z: stop.z },
+    level: levelOf(stop.level),
+  };
 }
 
-function appendTrail(path: Vec2[]) {
+function appendTrail(path: LevelPoint[]) {
   for (const p of path) {
     const last = S.trail[S.trail.length - 1];
-    if (!last || Math.hypot(last.x - p.x, last.z - p.z) > 0.05) S.trail.push(p);
+    if (!last || last.level !== p.level || Math.hypot(last.x - p.x, last.z - p.z) > 0.05) S.trail.push(p);
   }
 }
 
 function anchorForSolve(): Anchor {
   if (S.anchor) return S.anchor;
-  const fallback = S.plan?.start ?? { id: 'entrance', x: 0, z: 12.85, short: 'Entrance' };
+  const fallback = S.plan?.start ?? { id: 'entrance', x: 0, z: 12.85, short: 'Entrance', level: 0 };
   return {
     id: fallback.id,
     label: 'The doors',
     point: { x: fallback.x, z: fallback.z },
+    level: levelOf(fallback.level),
   };
 }
 
@@ -312,7 +327,7 @@ export function solveRemainder(): RoutePlan | null {
   const chosen = S.initialPlan?.bagPlan;
   const container = chosen ? (chosen.cart ? 'cart' : 'basket') : undefined;
   const plan = solveRoute(items, S.profile, {
-    start: { point: anchor.point, id: anchor.id, label: anchor.label },
+    start: { point: anchor.point, id: anchor.id, label: anchor.label, level: anchor.level },
     previous: S.plan,
     container,
   });
@@ -332,7 +347,12 @@ export function doneAtCurrent() {
   arriveAtCurrent();
   for (const item of stop.items) S.doneItems.add(item.key);
   if (!S.doneStops.includes(stop.id)) S.doneStops.push(stop.id);
-  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+  S.anchor = {
+    id: stop.id,
+    label: stop.short,
+    point: { x: stop.x, z: stop.z },
+    level: levelOf(stop.level),
+  };
   solveRemainder();
   if (S.current) {
     S.current = S.plan?.stops[0]?.id ?? null;
@@ -389,7 +409,12 @@ export function moveItem(key: string, stopId: string): LineItem | null {
 export function reanchor(stopId: string) {
   const stop = STOP_BY_ID.get(stopId);
   if (!stop) return;
-  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+  S.anchor = {
+    id: stop.id,
+    label: stop.short,
+    point: { x: stop.x, z: stop.z },
+    level: levelOf(stop.level),
+  };
   S.entryDone = true;
   solveRemainder();
 }

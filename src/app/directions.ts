@@ -1,4 +1,5 @@
-import type { Leg } from '../engine/types';
+import { levelLabel, levelOf } from '../engine/floors';
+import type { Leg, LevelPoint } from '../engine/types';
 
 const COMPASS = [
   'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west',
@@ -18,11 +19,12 @@ export function compassFor(dx: number, dz: number): string {
 
 type Segment = { bucket: number; distance: number };
 
-function segmentsOf(leg: Leg): Segment[] {
+function segmentsOf(path: LevelPoint[]): Segment[] {
   const out: Segment[] = [];
-  for (let i = 1; i < leg.path.length; i++) {
-    const a = leg.path[i - 1];
-    const b = leg.path[i];
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1];
+    const b = path[i];
+    if (levelOf(a.level) !== levelOf(b.level)) continue;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const d = Math.hypot(dx, dz);
@@ -62,10 +64,9 @@ function turnPhrase(delta: number): string {
   return `bear ${side}`;
 }
 
-/** One calm, human instruction for a leg of the route. */
-export function describeLeg(leg: Leg): string {
-  const measures = segmentsOf(leg);
-  if (!measures.length || leg.distance < 4) return 'It is only a few steps away.';
+function runPhrase(path: LevelPoint[]): string | null {
+  const measures = segmentsOf(path);
+  if (!measures.length) return null;
 
   const first = measures[0];
   let out = `Head ${COMPASS[first.bucket]} for ${niceMetres(first.distance)}`;
@@ -87,4 +88,57 @@ export function describeLeg(leg: Leg): string {
     extra++;
   }
   return `${out}.`;
+}
+
+function splitRuns(path: LevelPoint[]): LevelPoint[][] {
+  const runs: LevelPoint[][] = [];
+  let run: LevelPoint[] = [];
+  let runLevel = path[0] ? levelOf(path[0].level) : 0;
+  for (const point of path) {
+    if (levelOf(point.level) !== runLevel) {
+      if (run.length) runs.push(run);
+      run = [];
+      runLevel = levelOf(point.level);
+    }
+    const last = run[run.length - 1];
+    if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 0.02) run.push(point);
+  }
+  if (run.length) runs.push(run);
+  return runs;
+}
+
+function runLength(path: LevelPoint[]): number {
+  let d = 0;
+  for (let i = 1; i < path.length; i++) d += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z);
+  return d;
+}
+
+/** One calm, human instruction for a leg of the route. */
+export function describeLeg(leg: Leg): string {
+  if (!leg.transfer) {
+    if (runLength(leg.path) < 4) return 'It is only a few steps away.';
+    return runPhrase(leg.path) ?? 'It is only a few steps away.';
+  }
+
+  const runs = splitRuns(leg.path);
+  const parts: string[] = [];
+  let before: string | null = null;
+  let after: string | null = null;
+  for (const run of runs) {
+    const level = levelOf(run[0]?.level);
+    const phrase = runLength(run) >= 1.4 ? runPhrase(run) : null;
+    if (!phrase) continue;
+    if (level === levelOf(leg.transfer.fromLevel) && !before) before = phrase;
+    else if (level === levelOf(leg.transfer.toLevel) && !after) after = phrase;
+  }
+  if (before) parts.push(before);
+
+  const up = leg.transfer.toLevel > leg.transfer.fromLevel;
+  const verb = leg.transfer.kind === 'lift' ? 'Take the lift' : 'Take the stairs';
+  const direction = up ? 'up' : 'down';
+  const seconds = Math.round(leg.transfer.seconds);
+  parts.push(`${verb} ${direction} to the ${levelLabel(leg.transfer.toLevel)} — about ${seconds} seconds.`);
+
+  if (after) parts.push(after);
+  return parts.join(' ');
 }

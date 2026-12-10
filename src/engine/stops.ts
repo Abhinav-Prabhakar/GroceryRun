@@ -112,6 +112,26 @@ export const STOPS: StopDef[] = [
   shelf('aisle-personal', 'Health & personal care', 'Personal Care', 'aisles', 'Aisle 7', 7, 'west', 'Aisle 7 · west face, eye level', 7.0, -2.8, 10),
   shelf('aisle-baby', 'Baby & toddler', 'Baby', 'aisles', 'Aisle 7', 7, 'east', 'Aisle 7 · east face, lower shelf', 9.0, 2.4, 10),
   shelf('aisle-pet', 'Pet food', 'Pet', 'aisles', 'Aisle 8', 8, 'west', 'Aisle 8 · west face, floor stack', 11.0, 0.0, 11),
+
+  // ---------------------------------------------------------------- mezzanine
+  {
+    id: 'mezz-home', name: 'Mezzanine · home & cleaning', short: 'Home & Cleaning',
+    zone: 'mezzanine', zoneLabel: 'Mezzanine', level: 1, side: 'north',
+    shelf: 'Mezzanine · north run, bulk household', x: 7.5, z: -10.2,
+    kind: 'shelf', dwell: 11,
+  },
+  {
+    id: 'mezz-paper', name: 'Mezzanine · paper & bulk', short: 'Paper & Bulk',
+    zone: 'mezzanine', zoneLabel: 'Mezzanine', level: 1, side: 'north',
+    shelf: 'Mezzanine · middle island, bulk packs', x: 11.7, z: -10.2,
+    kind: 'shelf', dwell: 10,
+  },
+  {
+    id: 'mezz-pet', name: 'Mezzanine · pet & garden', short: 'Pet & Garden',
+    zone: 'mezzanine', zoneLabel: 'Mezzanine', level: 1, side: 'north',
+    shelf: 'Mezzanine · east island, large bags', x: 15.9, z: -10.2,
+    kind: 'shelf', dwell: 11,
+  },
 ];
 
 const LANE_X = [-15.2, -12.4, -9.6, -6.8, -4.0, -1.2] as const;
@@ -156,7 +176,7 @@ export const STOP_BY_ID = new Map(ALL_STOPS.map((s) => [s.id, s]));
 
 export const STORE_NAME = 'Meridian Market';
 export const STORE_ID = 'meridian-market';
-export const STORE_SIZE = '40 × 28 m · one floor';
+export const STORE_SIZE = '40 × 28 m · two levels';
 export const STORE_VERSION = '2026.12.1';
 
 /** Category names that the interface shows on cards. */
@@ -171,6 +191,7 @@ export const DEPT_COLOUR: Record<string, string> = {
   beauty: '#9a7f9c',
   pharmacy: '#6f8f80',
   aisles: '#d9a441',
+  mezzanine: '#8a6a4f',
   checkout: '#10382c',
   entrance: '#10382c',
   cafe: '#a97c4a',

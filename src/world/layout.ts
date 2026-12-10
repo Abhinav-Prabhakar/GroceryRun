@@ -31,6 +31,65 @@ export type Obstacle = {
   tag: string;
 };
 
+/**
+ * Demo mezzanine. A compact upper sales floor tucked above the rear-east
+ * cases, reached by a switchback stair and a passenger lift. It gives the
+ * planner a real second level to solve against while a measured two-floor
+ * store is still being captured.
+ */
+export const MEZZANINE = {
+  x0: 2.2,
+  x1: 18.0,
+  z0: -13.9,
+  z1: -8.0,
+  deckY: 4.28,
+  ceilingY: 7.0,
+  wallHeight: 7.15,
+} as const;
+
+/** Stair and lift cores, in plan. The upper landings face south into the aisle. */
+export const VERTICAL = {
+  stairs: {
+    id: 'stairs',
+    x0: 2.62,
+    x1: 5.12,
+    z0: -12.18,
+    z1: -8.58,
+    lower: { x: 4.55, z: -7.92 },
+    upper: { x: 4.55, z: -8.34 },
+    seconds: 34,
+  },
+  lift: {
+    id: 'lift',
+    x0: 5.55,
+    x1: 7.25,
+    z0: -12.18,
+    z1: -10.28,
+    lower: { x: 6.4, z: -9.78 },
+    upper: { x: 6.4, z: -9.78 },
+    seconds: 50,
+  },
+} as const;
+
+export const MEZZ_SHELVES = [
+  { id: 'mezz-north', x0: 5.7, x1: 17.55, z0: -13.5, z1: -12.72, h: 1.9 },
+  { id: 'mezz-home', x0: 6.05, x1: 9.05, z0: -11.86, z1: -10.92, h: 1.55 },
+  { id: 'mezz-paper', x0: 10.25, x1: 13.25, z0: -11.86, z1: -10.92, h: 1.75 },
+  { id: 'mezz-pet', x0: 14.45, x1: 17.25, z0: -11.86, z1: -10.92, h: 1.5 },
+] as const;
+
+/** Obstacles specific to the upper level. */
+export function buildMezzObstacles(): Obstacle[] {
+  const out: Obstacle[] = [
+    { ...VERTICAL.stairs, h: 1.05, tag: 'stair-void' },
+    { ...VERTICAL.lift, h: 1.05, tag: 'lift-void' },
+    ...MEZZ_SHELVES.map((shelf) => ({
+      x0: shelf.x0, x1: shelf.x1, z0: shelf.z0, z1: shelf.z1, h: shelf.h, tag: shelf.id,
+    })),
+  ];
+  return out;
+}
+
 export const GONDOLA_XS = [-14, -10, -6, -2, 2, 6, 10, 14] as const;
 export const GONDOLA = {
   z0: -7.5,
@@ -202,6 +261,11 @@ export function buildObstacles(): Obstacle[] {
   out.push({ x0: 3.7, x1: 6.3, z0: 8.8, z1: 10.0, h: 0.9, tag: 'market-table' });
   out.push({ x0: 0.5, x1: 1.2, z0: -1.8, z1: -1.0, h: 1.0, tag: 'cart-aisle' });
 
+  // The stair and lift enclosures at the back-east. They read as two solid
+  // cores on the floor plan, with shopper access points on their south side.
+  out.push({ ...VERTICAL.stairs, h: MEZZANINE.deckY, tag: 'stair-core' });
+  out.push({ ...VERTICAL.lift, h: MEZZANINE.deckY, tag: 'lift-core' });
+
   return out;
 }
 
@@ -235,7 +299,7 @@ export const CAFE_TABLES = [
 ] as const;
 
 /** Player spawn and screenshot poses. yaw 0 looks north (into the store). */
-export const POSES: Record<string, { x: number; z: number; yaw: number; pitch?: number }> = {
+export const POSES: Record<string, { x: number; z: number; yaw: number; pitch?: number; level?: number }> = {
   entrance: { x: 0, z: 11.2, yaw: 0, pitch: -0.02 },
   hero: { x: 0.2, z: 13.25, yaw: 0.04, pitch: 0.015 },
   produce: { x: -9.5, z: 10.5, yaw: 1.15, pitch: -0.05 },
@@ -247,6 +311,9 @@ export const POSES: Record<string, { x: number; z: number; yaw: number; pitch?: 
   deli: { x: 10.8, z: -7.0, yaw: -0.35, pitch: 0.03 },
   cafe: { x: 13.3, z: 11.0, yaw: -1.35, pitch: 0 },
   exterior: { x: 0, z: 25.0, yaw: 0, pitch: 0.03 },
+  mezzanine: { x: 8.3, z: -8.55, yaw: 0.12, pitch: 0, level: 1 },
+  // kept for the existing walkthrough routes
+  'mezzanine-lift': { x: 6.4, z: -9.3, yaw: 0.08, pitch: 0, level: 1 },
 };
 
 export type ZoneId =

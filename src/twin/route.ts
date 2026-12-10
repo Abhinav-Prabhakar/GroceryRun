@@ -1,9 +1,12 @@
+import { PORTALS } from '../engine/floors';
+
 type TwinPlanStop = {
   id: string;
   short: string;
   name: string;
   x: number;
   z: number;
+  level: number;
   items: number;
   number: number;
 };
@@ -11,14 +14,15 @@ type TwinPlanStop = {
 type TwinPlan = {
   title: string;
   stops: TwinPlanStop[];
-  checkout: { short: string; name: string; x: number; z: number } | null;
+  checkout: { short: string; name: string; x: number; z: number; level: number } | null;
   distance: number;
   duration: number;
   profile: string;
+  levels: number[];
 };
 
 type TwinApi = {
-  teleport: (x: number, z: number, yaw?: number, pitch?: number) => void;
+  teleport: (x: number, z: number, yaw?: number, pitch?: number, level?: number) => void;
   ready?: boolean;
 };
 
@@ -40,6 +44,7 @@ body.embed { background: #081d16; }
   left: clamp(14px, 2.4vw, 28px);
   max-width: min(420px, calc(100vw - 32px));
   padding: 16px 18px;
+  pointer-events: auto;
   border: 1px solid rgba(243, 238, 227, 0.16);
   border-radius: 16px;
   background: rgba(8, 30, 23, 0.68);
@@ -95,6 +100,44 @@ body.embed { background: #081d16; }
 }
 #gr-route .gr-live strong { font-weight: 600; color: #f3eee3; }
 #gr-route .gr-live small { margin-left: auto; color: rgba(243,238,227,.42); font-size: 8px; }
+#gr-route .gr-levels {
+  display: flex;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 3px;
+  border: 1px solid rgba(243,238,227,.14);
+  border-radius: 999px;
+  background: rgba(243,238,227,.05);
+  width: fit-content;
+}
+#gr-route .gr-level-btn {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(243,238,227,.55);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#gr-route .gr-level-btn:hover { color: #f3eee3; }
+#gr-route .gr-level-btn.is-active { background: #d9a441; color: #10382c; }
+#gr-route .gr-level-btn span { font-size: 9px; }
+#gr-route .gr-stop-level {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(217,164,65,.18);
+  color: #d9a441;
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#gr-route .gr-stop.is-active .gr-stop-level { background: rgba(16,56,44,.12); color: #10382c; }
 #gr-route .gr-rail-wrap {
   position: absolute;
   left: clamp(12px, 2vw, 24px);
@@ -201,6 +244,10 @@ export function mountTwinRoute() {
       <p class="gr-kicker"><i></i> The 3D twin · route preview</p>
       <h1 id="gr-title">Meridian Market</h1>
       <p class="gr-meta" id="gr-meta">Waiting for a route from the planner…</p>
+      <div class="gr-levels" id="gr-levels" role="group" aria-label="Sales floor">
+        <button class="gr-level-btn is-active" data-level="0" type="button">Ground</button>
+        <button class="gr-level-btn" data-level="1" type="button">Mezzanine <span>↑</span></button>
+      </div>
       <div class="gr-live">
         <span class="dot"></span>
         <span id="gr-live-text">Click a stop to stand there</span>
@@ -222,6 +269,7 @@ export function mountTwinRoute() {
   const play = document.getElementById('gr-play') as HTMLButtonElement;
   const liveText = document.getElementById('gr-live-text')!;
   const liveMeta = document.getElementById('gr-live-meta')!;
+  const levelsEl = document.getElementById('gr-levels')!;
 
   let plan: TwinPlan | null = null;
   let active = -1;
@@ -230,6 +278,29 @@ export function mountTwinRoute() {
   const mm = () => (window as any).__MM as TwinApi | undefined;
   let pending: number | null = null;
   let retry = 0;
+
+  function setLevelActive(level: number) {
+    levelsEl.querySelectorAll<HTMLElement>('[data-level]').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.level) === level);
+    });
+  }
+
+  function goToLevel(level: number) {
+    if (!plan) return;
+    const index = plan.stops.findIndex((stop) => stop.level === level);
+    if (index >= 0) {
+      focus(index);
+      return;
+    }
+    const portal = PORTALS.find((row) => row.toLevel === level) ?? PORTALS[0];
+    const at = level === portal.fromLevel ? portal.lower : portal.upper;
+    mm()?.teleport?.(at.x, at.z, 0.05, 0, level);
+    active = -1;
+    setLevelActive(level);
+    renderRail();
+    liveText.innerHTML = `<strong>${level === 1 ? 'Mezzanine' : 'Ground floor'}</strong> · take the lift or stairs`;
+    liveMeta.textContent = '';
+  }
 
   function focus(index: number, scroll = true) {
     if (!plan || !plan.stops.length) return;
@@ -253,9 +324,10 @@ export function mountTwinRoute() {
       const dx = next ? next.x - stop.x : 0;
       const dz = next ? next.z - stop.z : 0;
       const yaw = Math.hypot(dx, dz) > 0.35 ? Math.atan2(-dx, -dz) : 0;
-      api.teleport(stop.x, stop.z, yaw, 0.015);
+      api.teleport(stop.x, stop.z, yaw, 0.015, stop.level);
     }
     active = index;
+    setLevelActive(stop.level);
     renderRail();
     if (scroll) {
       const chip = rail.querySelector<HTMLElement>(`[data-stop-index="${index}"]`);
@@ -263,7 +335,7 @@ export function mountTwinRoute() {
     }
     host.classList.add('has-plan');
     liveText.innerHTML = `<strong>${escapeHtml(stop.short)}</strong> · ${stop.items} ${stop.items === 1 ? 'item' : 'items'}`;
-    liveMeta.textContent = `${index + 1} / ${plan.stops.length}`;
+    liveMeta.textContent = `${index + 1} / ${plan.stops.length}${stop.level ? ' · mezzanine' : ''}`;
   }
 
   function renderRail() {
@@ -273,7 +345,7 @@ export function mountTwinRoute() {
         .map(
           (stop, index) => `<button class="gr-stop" data-stop-index="${index}">
             <span class="gr-stop-num">${stop.number}</span>
-            <span><span class="gr-stop-name">${escapeHtml(stop.short)}</span><span class="gr-stop-items">${stop.items} ${stop.items === 1 ? 'item' : 'items'}</span></span>
+            <span><span class="gr-stop-name">${escapeHtml(stop.short)}${stop.level ? ' <span class="gr-stop-level">↑</span>' : ''}</span><span class="gr-stop-items">${stop.items} ${stop.items === 1 ? 'item' : 'items'}</span></span>
           </button>`,
         )
         .join('');
@@ -316,10 +388,12 @@ export function mountTwinRoute() {
     active = -1;
     stopPlayback();
     titleEl.textContent = next.title || 'The route';
-    metaEl.innerHTML = `<span>${next.stops.length} stops</span><span>${Math.round(next.distance)} m</span><span>${Math.max(1, Math.round(next.duration / 60))} min</span><span>${escapeHtml(next.profile)}</span>`;
+    const levelCount = next.levels?.length ?? (new Set(next.stops.map((stop) => stop.level)).size);
+    metaEl.innerHTML = `<span>${next.stops.length} stops</span><span>${Math.round(next.distance)} m</span><span>${Math.max(1, Math.round(next.duration / 60))} min</span><span>${escapeHtml(next.profile)}</span>${levelCount > 1 ? '<span>2 levels</span>' : ''}`;
     host.classList.add('has-plan');
     liveText.textContent = 'Click a stop to stand there';
     liveMeta.textContent = '';
+    setLevelActive(0);
     renderRail();
     rail.onclick = (event) => {
       const chip = (event.target as Element).closest<HTMLElement>('[data-stop-index]');
@@ -337,6 +411,12 @@ export function mountTwinRoute() {
   });
 
   play.addEventListener('click', startPlayback);
+  levelsEl.addEventListener('click', (event) => {
+    const btn = (event.target as Element).closest<HTMLElement>('[data-level]');
+    if (!btn) return;
+    stopPlayback();
+    goToLevel(Number(btn.dataset.level));
+  });
   // main.ts posts groceryrun:twin-ready once the scene is actually walkable.
 }
 

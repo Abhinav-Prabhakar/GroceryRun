@@ -25,14 +25,14 @@ const CATEGORY_STOP: Record<string, string> = {
   'coffee-tea': 'aisle-coffee',
   dairy: 'dairy',
   frozen: 'frozen',
-  household: 'aisle-household',
+  household: 'mezz-home',
   'personal-care': 'aisle-personal',
-  pet: 'aisle-pet',
+  pet: 'mezz-pet',
   baby: 'aisle-baby',
   international: 'aisle-international',
   candy: 'aisle-candy',
   condiments: 'aisle-condiments',
-  'paper-goods': 'aisle-paper',
+  'paper-goods': 'mezz-paper',
 };
 
 const CATEGORY_ALIASES: Record<string, string[]> = {
@@ -293,8 +293,8 @@ const DEPT: Dept[] = [
   { id: 'cider', name: 'Orchard Cider', stopId: 'beer-wine', category: 'beer', weight: 2.2, volume: 2.4, aliases: ['cider'], price: 10.0, unit: '6-pack', heavy: true },
 
   // ---------------------------------------------------------------- household / care
-  { id: 'household-bin-bags', name: 'Bin Bags', stopId: 'aisle-household', category: 'household', weight: 0.5, volume: 1.2, aliases: ['bin liners', 'trash bags', 'garbage bags'], price: 4.5, unit: 'roll', chemical: true },
-  { id: 'household-sponges', name: 'Scrub Sponges', stopId: 'aisle-household', category: 'household', weight: 0.08, volume: 0.3, aliases: ['sponge', 'sponges'], price: 2.5, unit: 'pack', chemical: true },
+  { id: 'household-bin-bags', name: 'Bin Bags', stopId: 'mezz-home', category: 'household', weight: 0.5, volume: 1.2, aliases: ['bin liners', 'trash bags', 'garbage bags'], price: 4.5, unit: 'roll', chemical: true },
+  { id: 'household-sponges', name: 'Scrub Sponges', stopId: 'mezz-home', category: 'household', weight: 0.08, volume: 0.3, aliases: ['sponge', 'sponges'], price: 2.5, unit: 'pack', chemical: true },
   { id: 'care-toothpaste', name: 'Peppermint Toothpaste', stopId: 'aisle-personal', category: 'personal-care', weight: 0.12, volume: 0.2, aliases: ['toothpaste'], price: 3.8, unit: 'tube' },
   { id: 'care-deodorant', name: 'Cedar Deodorant', stopId: 'aisle-personal', category: 'personal-care', weight: 0.1, volume: 0.18, aliases: ['deodorant', 'antiperspirant'], price: 5.2, unit: 'stick' },
   { id: 'care-floss', name: 'Dental Floss', stopId: 'aisle-personal', category: 'personal-care', weight: 0.03, volume: 0.08, aliases: ['floss'], price: 2.9, unit: 'each' },
@@ -302,8 +302,8 @@ const DEPT: Dept[] = [
   // ---------------------------------------------------------------- baby / pet / pharmacy
   { id: 'baby-nappies', name: 'Nappies Size 4', stopId: 'aisle-baby', category: 'baby', weight: 1.4, volume: 4.5, aliases: ['nappies', 'diapers', 'nappy'], price: 14.0, unit: 'pack', heavy: true, bulky: true },
   { id: 'baby-formula', name: 'Follow-On Formula', stopId: 'aisle-baby', category: 'baby', weight: 0.9, volume: 1.4, aliases: ['formula', 'baby milk'], price: 12.5, unit: 'tub' },
-  { id: 'pet-cat-litter', name: 'Cat Litter', stopId: 'aisle-pet', category: 'pet', weight: 4.5, volume: 8, aliases: ['litter', 'cat litter'], price: 9.5, unit: 'bag', heavy: true, bulky: true },
-  { id: 'pet-dog-treats', name: 'Dog Training Treats', stopId: 'aisle-pet', category: 'pet', weight: 0.2, volume: 0.35, aliases: ['dog treats', 'treats'], price: 4.8, unit: 'bag' },
+  { id: 'pet-cat-litter', name: 'Cat Litter', stopId: 'mezz-pet', category: 'pet', weight: 4.5, volume: 8, aliases: ['litter', 'cat litter'], price: 9.5, unit: 'bag', heavy: true, bulky: true },
+  { id: 'pet-dog-treats', name: 'Dog Training Treats', stopId: 'mezz-pet', category: 'pet', weight: 0.2, volume: 0.35, aliases: ['dog treats', 'treats'], price: 4.8, unit: 'bag' },
   { id: 'pharmacy-painkillers', name: 'Paracetamol', stopId: 'pharmacy', category: 'pharmacy', weight: 0.05, volume: 0.1, aliases: ['painkillers', 'paracetamol', 'acetaminophen', 'ibuprofen'], price: 2.5, unit: 'pack' },
   { id: 'pharmacy-plasters', name: 'Fabric Plasters', stopId: 'pharmacy', category: 'pharmacy', weight: 0.04, volume: 0.1, aliases: ['plasters', 'band aids', 'bandages'], price: 3.2, unit: 'pack' },
   { id: 'pharmacy-vitamins', name: 'Vitamin D Tablets', stopId: 'pharmacy', category: 'pharmacy', weight: 0.08, volume: 0.15, aliases: ['vitamins', 'vitamin d'], price: 7.5, unit: 'pack' },

@@ -1604,6 +1604,21 @@ h4 {
   font-size: 9.5px;
 }
 
+.stop-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(192, 96, 60, 0.1);
+  color: var(--terracotta-deep);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .stop-eta {
   margin-left: auto;
   color: var(--muted);
@@ -1937,6 +1952,97 @@ h4 {
     radial-gradient(400px 240px at 70% 20%, rgba(217, 164, 65, 0.07), transparent 65%),
     #f7f1e4;
   padding: clamp(8px, 1.2vw, 14px);
+}
+
+.map-levels {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(16, 56, 44, 0.14);
+  border-radius: 999px;
+  background: rgba(251, 248, 240, 0.94);
+  box-shadow: 0 4px 14px rgba(16, 56, 44, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.map-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.map-level-btn span {
+  font-size: 9px;
+  line-height: 1;
+}
+
+.map-level-btn:hover {
+  color: var(--forest);
+}
+
+.map-level-btn.is-active {
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.map-level-note {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(251, 248, 240, 0.9);
+  color: var(--muted);
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.map-svg[data-level="0"] .lvl-1,
+.map-svg[data-level="1"] .lvl-0 {
+  display: none;
+}
+
+/* the mezzanine sheet keeps the ghost plan for context, but not its labels
+   or the ground-floor compass and scale */
+.map-svg[data-level="1"] .map-ghost text,
+.map-svg[data-level="1"] .map-chrome {
+  display: none;
+}
+
+.map-level {
+  animation: map-level-in 0.22s ease-out both;
+}
+
+@keyframes map-level-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.map-stop-level {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  white-space: nowrap;
 }
 
 .map-svg {

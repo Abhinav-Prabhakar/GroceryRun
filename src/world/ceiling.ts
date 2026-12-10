@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AISLE_CENTRES, STORE } from './layout';
+import { AISLE_CENTRES, STORE, VERTICAL } from './layout';
 import { Materials } from './materials';
 import { Batcher } from './batch';
 import { canvasTexture } from './textures';
@@ -18,6 +18,30 @@ export function buildCeiling(mats: Materials): CeilingResult {
   const tileW = 40 / 33;
   const tileD = 28 / 23;
 
+  const shafts = [VERTICAL.stairs, VERTICAL.lift];
+  const inShaft = (x: number, z: number) =>
+    shafts.some((s) => x > s.x0 - 0.08 && x < s.x1 + 0.08 && z > s.z0 - 0.08 && z < s.z1 + 0.08);
+  const shaftAtX = (x: number) =>
+    shafts.find((s) => x > s.x0 - 0.04 && x < s.x1 + 0.04);
+  const inShaftZ = (z: number) =>
+    shafts.filter((s) => z > s.z0 - 0.04 && z < s.z1 + 0.04);
+  const freeX = (z: number): [number, number][] => {
+    const gaps = inShaftZ(z).map((s) => [s.x0, s.x1] as [number, number]).sort((a, b) => a[0] - b[0]);
+    let spans: [number, number][] = [[-20, 20]];
+    for (const gap of gaps) {
+      const next: [number, number][] = [];
+      for (const span of spans) {
+        if (gap[1] <= span[0] || gap[0] >= span[1]) next.push(span);
+        else {
+          if (gap[0] > span[0]) next.push([span[0], gap[0]]);
+          if (gap[1] < span[1]) next.push([gap[1], span[1]]);
+        }
+      }
+      spans = next;
+    }
+    return spans;
+  };
+
   const woodProduce = { x0: -19.6, x1: -5.0, z0: 6.7, z1: 13.75 };
   const woodBakeryCafe = { x0: 5.0, x1: 19.7, z0: 7.7, z1: 13.85 };
   const inWood = (x: number, z: number) =>
@@ -33,7 +57,7 @@ export function buildCeiling(mats: Materials): CeilingResult {
     for (let i = 0; i < 33; i++) {
       const x = -20 + tileW * (i + 0.5);
       const z = -14 + tileD * (j + 0.5);
-      if (inWood(x, z)) continue;
+      if (inWood(x, z) || inShaft(x, z)) continue;
       positions.push(new THREE.Vector3(x, 3.8, z));
     }
   }
@@ -58,11 +82,21 @@ export function buildCeiling(mats: Materials): CeilingResult {
   const barMat = mats.lightFrame;
   for (let i = 0; i <= 33; i++) {
     const x = -20 + i * tileW;
-    grid.box(barMat, x, 3.785, 0, 0.032, 0.045, 28, 0, 0xd9d5cc);
+    const shaft = shaftAtX(x);
+    if (!shaft) {
+      grid.box(barMat, x, 3.785, 0, 0.032, 0.045, 28, 0, 0xd9d5cc);
+    } else {
+      const south = shaft.z1 + 0.06;
+      const north = shaft.z0 - 0.06;
+      grid.box(barMat, x, 3.785, (south + 14) / 2, 0.032, 0.045, 14 - south, 0, 0xd9d5cc);
+      grid.box(barMat, x, 3.785, (-14 + north) / 2, 0.032, 0.045, north + 14, 0, 0xd9d5cc);
+    }
   }
   for (let j = 0; j <= 23; j++) {
     const z = -14 + j * tileD;
-    grid.box(barMat, 0, 3.79, z, 40, 0.04, 0.032, 0, 0xd9d5cc);
+    for (const [x0, x1] of freeX(z)) {
+      grid.box(barMat, (x0 + x1) / 2, 3.79, z, x1 - x0, 0.04, 0.032, 0, 0xd9d5cc);
+    }
   }
   grid.build(group, 'ceiling-grid');
 
@@ -72,6 +106,7 @@ export function buildCeiling(mats: Materials): CeilingResult {
   const fixtureZ = [-10.6, -8.8, -7.0, -5.2, -3.4, -1.6, 0.2, 2.0, 3.8, 6.6, 8.4, 10.2, 12.0];
   for (const x of AISLE_CENTRES) {
     for (const z of fixtureZ) {
+      if (inShaft(x, z)) continue;
       lightBatch.box(frameMat, x, 3.787, z, 0.4, 0.035, 1.34, 0, 0xe8e5de);
       lightBatch.plane(mats.lightPanel, x, 3.767, z, 0.31, 1.22, Math.PI / 2, 0, 0);
       // tiny end caps

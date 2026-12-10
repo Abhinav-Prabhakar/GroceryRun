@@ -148,6 +148,14 @@
 <text x="1212.6" y="580.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(90 1212.6 580.4)">PHARMACY</text>
 <line x1="75.8" y1="880.3" x2="557.2" y2="880.3" stroke="#A9C3BE" stroke-width="4"/>
 <line x1="742.8" y1="880.3" x2="1224.2" y2="880.3" stroke="#A9C3BE" stroke-width="4"/>
+<rect x="713.8" y="72.9" width="458.2" height="171.1" rx="3" fill="#D9A441" stroke="none" stroke-width="0" opacity="0.1"/>
+<rect x="713.8" y="72.9" width="458.2" height="171.1" rx="3" fill="none" stroke="#C0603C" stroke-width="2.2" stroke-dasharray="8 6" opacity="0.9"/>
+<text x="957.4" y="197.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="#8a4a34" text-anchor="middle" opacity="0.9">MEZZANINE ABOVE ↑</text>
+<text x="957.4" y="207.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="500" letter-spacing="0.8" fill="#8a4a34" text-anchor="middle" opacity="0.85">Household · Paper · Pet · bulk</text>
+<rect x="726.0" y="122.8" width="72.5" height="104.4" rx="2" fill="none" stroke="#10382C" stroke-width="1.2" opacity="0.85"/>
+<text x="762.2" y="237.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6.5" font-weight="700" letter-spacing="0.6" fill="#10382C" text-anchor="middle" opacity="0.9">STAIR ↑</text>
+<rect x="811.0" y="122.8" width="49.3" height="55.1" rx="2" fill="none" stroke="#10382C" stroke-width="1.2" opacity="0.85"/>
+<text x="835.6" y="188.9" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6.5" font-weight="700" letter-spacing="0.6" fill="#10382C" text-anchor="middle" opacity="0.9">LIFT ↑</text>
 <line x1="84" y1="922" x2="229" y2="922" stroke="#10382C" stroke-width="2"/>
 <line x1="84" y1="918" x2="84" y2="926" stroke="#10382C" stroke-width="1.4"/>
 <line x1="113" y1="918" x2="113" y2="926" stroke="#10382C" stroke-width="1.4"/>
@@ -159,6 +167,6 @@
 <text x="229" y="943" text-anchor="middle" font-family="Inter, Helvetica, sans-serif" font-size="9" letter-spacing="1.4" fill="#5e5a4c">5 M</text>
 <g transform="translate(1252 918)"><line x1="0" y1="26" x2="0" y2="0" stroke="#10382C" stroke-width="1.6"/><path d="M0,-6 L-5,6 L0,3 L5,6 Z" fill="#10382C"/><text x="0" y="42" text-anchor="middle" font-family="Inter, Helvetica, sans-serif" font-size="9" font-weight="600" letter-spacing="2" fill="#10382C">N</text></g>
 <text x="70" y="41" font-family="Inter, Helvetica, sans-serif" font-size="11" font-weight="600" letter-spacing="3" fill="#10382C">MERIDIAN MARKET</text>
-<text x="70" y="58" font-family="Fraunces, Georgia, serif" font-size="17" fill="#5e5a4c" font-style="italic">Floor plan · 1,120 m² of sales floor</text>
-<text x="1230" y="52" text-anchor="end" font-family="Inter, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#8a8676">40 × 28 M · 9 AISLES · 6 LANES</text>
+<text x="70" y="58" font-family="Fraunces, Georgia, serif" font-size="17" fill="#5e5a4c" font-style="italic">Floor plan · two levels · 1,213 m² of sales floor</text>
+<text x="1230" y="52" text-anchor="end" font-family="Inter, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#8a8676">40 × 28 M · 2 LEVELS · 9 AISLES · 6 LANES</text>
 </svg>

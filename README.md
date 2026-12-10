@@ -15,13 +15,14 @@
   <img src="https://img.shields.io/badge/PWA-offline_%26_installable-10382C?style=flat-square" alt="PWA, offline and installable" />
   <img src="https://img.shields.io/badge/push--to--talk-on_by_default-C0603C?style=flat-square" alt="Push to talk on by default" />
   <img src="https://img.shields.io/badge/group_sync-Cloudflare-D9A441?style=flat-square" alt="Group sync on Cloudflare" />
+  <img src="https://img.shields.io/badge/two_levels-lift_%26_stairs-10382C?style=flat-square" alt="Two levels with a lift and stairs" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white&style=flat-square" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white&style=flat-square" alt="Three.js" />
   <img src="https://img.shields.io/badge/WebGL2-60_fps_on_M2-10382C?style=flat-square" alt="60 fps on Apple M2" />
   <img src="https://img.shields.io/badge/license-MIT-3f3f46?style=flat-square" alt="MIT license" />
 </p>
 
-<p align="center"><b>Meridian Market</b> · 40 × 28 m · nine aisles · twelve departments · one calm route</p>
+<p align="center"><b>Meridian Market</b> · 40 × 28 m · two levels · nine aisles · twelve departments · one calm route</p>
 
 ---
 
@@ -35,7 +36,7 @@ move something mid-shop and only the remainder re-solves.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/home.jpg" alt="GroceryRun home — paste a list, see the store" width="100%" /><br /><sub><b>Paste a list.</b> 23 lines become 13 stops, one cart and a cold bag.</sub></td>
-    <td width="50%" valign="top"><img src="media/planner/plan.jpg" alt="The route plan — 11 minutes, 154 metres, six phases" width="100%" /><br /><sub><b>The plan.</b> A route with a reason, not a list with numbers.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/plan.jpg" alt="The route plan — 12 minutes, 172 metres, two levels" width="100%" /><br /><sub><b>The plan.</b> A route with a reason, a floor switcher, and not a list with numbers.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/shop.jpg" alt="Shop mode — Household, one instruction at a time" width="100%" /><br /><sub><b>Shop mode.</b> One stop, one direction, one calm card.</sub></td>
@@ -43,7 +44,7 @@ move something mid-shop and only the remainder re-solves.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/recap.jpg" alt="The receipt and route recap" width="100%" /><br /><sub><b>The recap.</b> The walk, the bags, the receipt and the time saved.</sub></td>
-    <td width="50%" valign="top"><img src="media/planner/twin.jpg" alt="The route rail inside the 3D Meridian Market" width="100%" /><br /><sub><b>The 3D twin.</b> The same route, on the real terrazzo.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/twin.jpg" alt="The route rail inside the 3D Meridian Market mezzanine" width="100%" /><br /><sub><b>The 3D twin.</b> The same route, upstairs on the real terrazzo.</sub></td>
   </tr>
 </table>
 
@@ -68,6 +69,18 @@ move something mid-shop and only the remainder re-solves.
     <td width="50%" valign="top"><img src="media/tour-dusk.gif" alt="Approaching the store from the street at dusk" width="100%" /><br /><sub><b>From the street.</b> The shop glows through the glazing at dusk.</sub></td>
   </tr>
 </table>
+
+## Two levels
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/screens/stairs.jpg" alt="The stair and lift to the mezzanine" width="100%" /><br /><sub><b>Up the switchback.</b> A 34-second stair, an adjacent 50-second lift, both open from the rear aisle.</sub></td>
+    <td width="50%" valign="top"><img src="media/screens/mezzanine.jpg" alt="The household and paper mezzanine" width="100%" /><br /><sub><b>The mezzanine.</b> Household, paper and pet, 4.28 m above the terrazzo.</sub></td>
+  </tr>
+</table>
+
+Every route knows the floors. Step-free profiles take the lift, the map flips
+between ground and mezzanine, and a replan from upstairs starts upstairs.
 
 ## The store
 
@@ -115,19 +128,20 @@ move something mid-shop and only the remainder re-solves.
 
 <img src="media/floorplan.png" alt="GroceryRun floor plan — Meridian Market" width="100%" />
 
-<p align="center"><sub>40 × 28 m · 8 gondolas · 6 lanes · 4 self-checkouts · 12 departments. <a href="media/floorplan.svg">Vector version</a>.</sub></p>
+<p align="center"><sub>40 × 28 m · two levels · 8 gondolas · 6 lanes · 4 self-checkouts · 12 departments. <a href="media/floorplan.svg">Vector version</a>.</sub></p>
 
 ## Performance
 
-Measured on a base **Apple M2 / 8 GB**, Chrome on macOS, at a 1600 × 900 window. Default is **Auto**: it spends resolution on detail and steps down before it ever drops the frame.
+Measured on a base **Apple M2 / 8 GB**, Chrome on macOS, at a 1600 × 1000 window. Default is **Auto**: it spends resolution on detail and steps down before it ever drops the frame.
 
 | Preset | Internal resolution | Median frame | Result | Draw calls | Triangles |
 |---|---|---|---|---|---|
-| **Auto** (default) | 1900 × 1068 | 16.7 ms | **60 fps** | 421 | 3.48 M |
-| Balanced | 1619 × 910 | 16.7 ms | **60 fps** | 421 | 3.48 M |
-| High (captures) | 2400 × 1350 | 21.9 ms | 46 fps | 421 | 3.48 M |
+| **Auto** (default) | 1303 × 814 | 16.7 ms | **60 fps** | 271–822 | 2.1–3.2 M |
+| High (captures) | 1600 × 1000 | 16.7 ms | **60 fps** | 822 | 3.2 M |
 
-No real-time shadow maps. All shadows are baked, all products instanced, all static geometry merged by material and zone.
+The range is the mezzanine and the whole-store view. No real-time shadow maps.
+All shadows are baked, all products instanced, all static geometry merged by
+material and zone.
 
 ## Controls
 
@@ -154,7 +168,7 @@ Screenshot URLs: `?pose=hero` · `?pose=aisles` · `?shot=1` hides the HUD · `?
 ## Under the hood
 
 - **Baked floor light.** An offline baker (`tools/bake-floor.ts`) casts shadow rays from every texel into a 2048 × 1434 lightmap; the floor shader samples it in `onBeforeCompile`.
-- **One scene, few calls.** Products are instanced from six label atlases; shelving, casing, produce and fittings are merged by material. Around **420 draw calls** and **3.5 M triangles**, including the GTAO prepass.
+- **One scene, few calls.** Products are instanced from six label atlases; shelving, casing, produce and fittings are merged by material. **271–822 draw calls** and **2.1–3.2 M triangles**, including the GTAO prepass.
 - **Small post stack.** Half-resolution GTAO, restrained bloom, SMAA, ACES and a filmic grade — paced by a wall-clock rAF median, never CPU render time.
 - **Procedural everything else.** Packaging, tags, 91 signs, chalkboards, the floor plan, room tone and footsteps are generated in the repo. No AI imagery, no sampled audio.
 
@@ -164,4 +178,4 @@ CC0 textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://am
 
 ---
 
-<sub><b>Next act:</b> <a href="STORE-CAPTURE.md">capture a real store</a> — then lift the demo floor plan into multi-floor, lift-and-stair routing. The plan is in <a href="PLAN.md">PLAN.md</a>.</sub>
+<sub><b>Next act:</b> <a href="STORE-CAPTURE.md">capture a real two-floor store</a> and replace the demo mezzanine with measured geometry. The plan is in <a href="PLAN.md">PLAN.md</a>.</sub>

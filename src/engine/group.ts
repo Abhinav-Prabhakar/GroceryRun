@@ -1,4 +1,4 @@
-import { NAV } from './nav';
+import { estimateTravel, levelOf } from './floors';
 import { solveRoute, aggregateItems, needsCart } from './solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from './stops';
 import { itemWeight } from './parse';
@@ -19,31 +19,47 @@ function matchesFavourite(stop: StopDef, favourites: string[]): boolean {
 
 function estimate(stops: Agg[], shopper: ShopperProfile, cart: boolean): number {
   let t = cart ? 18 : 12;
-  let current = cart ? { x: -4.7, z: 10.3 } : { x: 4.6, z: 11.25 };
+  let current: { x: number; z: number; level: number } = cart
+    ? { x: -4.7, z: 10.3, level: 0 }
+    : { x: 4.6, z: 11.25, level: 0 };
   const left = [...stops];
   const speed = 1.15 * speedFor(shopper);
   while (left.length) {
     let best = 0;
     let bestD = Infinity;
     for (let i = 0; i < left.length; i++) {
-      const d = NAV.distance(current, { x: left[i].def.x, z: left[i].def.z });
-      if (d < bestD) {
-        bestD = d;
+      const hop = estimateTravel(
+        current, current.level,
+        { x: left[i].def.x, z: left[i].def.z }, levelOf(left[i].def.level),
+        { liftOnly: shopper.needsLift },
+      );
+      if (hop.distance + hop.extraSeconds * 1.15 < bestD) {
+        bestD = hop.distance + hop.extraSeconds * 1.15;
         best = i;
       }
     }
     const agg = left[best];
-    t += bestD / speed;
+    const hop = estimateTravel(
+      current, current.level,
+      { x: agg.def.x, z: agg.def.z }, levelOf(agg.def.level),
+      { liftOnly: shopper.needsLift },
+    );
+    t += hop.distance / speed + hop.extraSeconds;
     t += agg.def.dwell + (agg.def.serviceWait ?? 0) + (agg.def.kind === 'service' ? 0 : 0);
-    current = { x: agg.def.x, z: agg.def.z };
+    current = { x: agg.def.x, z: agg.def.z, level: levelOf(agg.def.level) };
     left.splice(best, 1);
   }
   const checkout = CHECKOUT_STOPS.find((c) => c.id === RENDEZVOUS)!;
-  t += NAV.distance(current, { x: checkout.x, z: checkout.z }) / speed;
+  const last = estimateTravel(
+    current, current.level,
+    { x: checkout.x, z: checkout.z }, levelOf(checkout.level),
+    { liftOnly: shopper.needsLift },
+  );
+  t += last.distance / speed + last.extraSeconds;
   t += (checkout.serviceWait ?? 70) + checkout.dwell;
   const weight = stops.reduce((s, a) => s + a.weight, 0);
   if (weight > shopper.carryLimit) t += (weight - shopper.carryLimit) * 500;
-  if (shopper.lowSensory) t += stops.filter((s) => s.def.zone === 'aisles').length * 18;
+  if (shopper.lowSensory) t += stops.filter((s) => s.def.zone === 'aisles' || s.def.zone === 'mezzanine').length * 18;
   return t;
 }
 
@@ -57,7 +73,7 @@ function personalPenalty(stop: Agg, shopper: ShopperProfile, all: ShopperProfile
   for (const other of all) {
     if (other.id !== shopper.id && matchesFavourite(stop.def, other.favourites)) p += 30;
   }
-  if (shopper.lowSensory && stop.def.zone === 'aisles') p += 25;
+  if (shopper.lowSensory && (stop.def.zone === 'aisles' || stop.def.zone === 'mezzanine')) p += 25;
   if (!shopper.hasCart && stop.fragile >= 0.6) p += 30;
   if (!shopper.hasCart && stop.volume > 12) p += 20;
   return p;
@@ -188,6 +204,7 @@ function solveShopper(shopper: ShopperProfile, aggs: Agg[]): RoutePlan {
     checkoutId: RENDEZVOUS,
     speed: speedFor(shopper),
     counterScale: 0.45,
+    needsLift: shopper.needsLift,
   });
 }
 
@@ -256,7 +273,7 @@ export function planGroup(items: LineItem[], shoppers: ShopperProfile[]): GroupP
     shared.push('Heavy and fragile items stay with the cart.');
   }
   if (shopperPlans.some((s) => s.profile.needsLift)) {
-    shared.push('Lift-only route held for the north aisle.');
+    shared.push('Lift-only route held for the mezzanine.');
   }
   if (shopperPlans.some((s) => s.profile.lowSensory)) {
     shared.push('Quiet aisles preferred for the low-stimulation profile.');

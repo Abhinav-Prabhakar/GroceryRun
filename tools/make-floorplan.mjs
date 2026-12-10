@@ -149,6 +149,17 @@ out.push(txt(19.4, 3.6, 'PHARMACY', 6, '#10382C', 'middle', 600, 0.4, 0.9, 90));
 out.push(`<line x1="${X(-19.8).toFixed(1)}" y1="${Y(13.94).toFixed(1)}" x2="${X(-3.2).toFixed(1)}" y2="${Y(13.94).toFixed(1)}" stroke="#A9C3BE" stroke-width="4"/>`);
 out.push(`<line x1="${X(3.2).toFixed(1)}" y1="${Y(13.94).toFixed(1)}" x2="${X(19.8).toFixed(1)}" y2="${Y(13.94).toFixed(1)}" stroke="#A9C3BE" stroke-width="4"/>`);
 
+// mezzanine above: dashed deck over the rear-east quadrant, with both
+// vertical routes marked so the two levels read on one sheet
+out.push(rect(2.2, -13.9, 18.0, -8.0, '#D9A441', 'none', 0, 3, 0.10));
+out.push(`<rect x="${X(2.2).toFixed(1)}" y="${Y(-13.9).toFixed(1)}" width="${(15.8 * S).toFixed(1)}" height="${(5.9 * S).toFixed(1)}" rx="3" fill="none" stroke="#C0603C" stroke-width="2.2" stroke-dasharray="8 6" opacity="0.9"/>`);
+out.push(txt(10.6, -9.62, 'MEZZANINE ABOVE ↑', 10.5, '#8a4a34', 'middle', 700, 1.8));
+out.push(txt(10.6, -9.26, 'Household · Paper · Pet · bulk', 7.5, '#8a4a34', 'middle', 500, 0.8, 0.85));
+out.push(rect(2.62, -12.18, 5.12, -8.58, 'none', '#10382C', 1.2, 2, 0.85));
+out.push(txt(3.87, -8.24, 'STAIR ↑', 6.5, '#10382C', 'middle', 700, 0.6));
+out.push(rect(5.55, -12.18, 7.25, -10.28, 'none', '#10382C', 1.2, 2, 0.85));
+out.push(txt(6.4, -9.9, 'LIFT ↑', 6.5, '#10382C', 'middle', 700, 0.6));
+
 // scale bar
 const sx = 84;
 const sy = 922;
@@ -164,8 +175,8 @@ out.push(`<g transform="translate(1252 918)"><line x1="0" y1="26" x2="0" y2="0" 
 
 // captions
 out.push(`<text x="${OX}" y="41" font-family="Inter, Helvetica, sans-serif" font-size="11" font-weight="600" letter-spacing="3" fill="#10382C">MERIDIAN MARKET</text>`);
-out.push(`<text x="${OX}" y="58" font-family="Fraunces, Georgia, serif" font-size="17" fill="#5e5a4c" font-style="italic">Floor plan · 1,120 m² of sales floor</text>`);
-out.push(`<text x="${OX + 40 * S}" y="52" text-anchor="end" font-family="Inter, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#8a8676">40 × 28 M · 9 AISLES · 6 LANES</text>`);
+out.push(`<text x="${OX}" y="58" font-family="Fraunces, Georgia, serif" font-size="17" fill="#5e5a4c" font-style="italic">Floor plan · two levels · 1,213 m² of sales floor</text>`);
+out.push(`<text x="${OX + 40 * S}" y="52" text-anchor="end" font-family="Inter, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#8a8676">40 × 28 M · 2 LEVELS · 9 AISLES · 6 LANES</text>`);
 
 out.push('</svg>');
 

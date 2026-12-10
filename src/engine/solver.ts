@@ -1,10 +1,10 @@
-import { NAV } from './nav';
+import { estimateTravel, levelOf, navAt, routeBetween, travelSeconds, type TravelEstimate, type TravelOptions } from './floors';
 import { buildBagPlan } from './bag';
 import { itemVolume, itemWeight } from './parse';
 import { CHECKOUT_STOPS, STOPS, STOP_BY_ID } from './stops';
 import type {
-  BagPlan, CostBreakdown, Leg, LineItem, PlanMetrics, RoutePhase, RoutePlan,
-  RouteProfileId, StopDef, TripStop, Vec2,
+  BagPlan, CostBreakdown, Leg, LevelPoint, LineItem, PlanMetrics, RoutePhase, RoutePlan,
+  RouteProfileId, StopDef, TripStop, Vec2, VerticalTransfer,
 } from './types';
 
 export const WALK_SPEED = 1.15;
@@ -18,6 +18,10 @@ export type ProfileWeights = {
   fragile: number;
   bag: number;
   churn: number;
+  /** how much a flight of stairs matters to this profile */
+  vertical: number;
+  /** multiplier applied to stair seconds when choosing a portal */
+  stairs: number;
 };
 
 export const PROFILES: Record<RouteProfileId, ProfileWeights & { label: string; blurb: string }> = {
@@ -25,16 +29,19 @@ export const PROFILES: Record<RouteProfileId, ProfileWeights & { label: string; 
     label: 'Quickest',
     blurb: 'Shortest walk, fewest turns.',
     travel: 1, turn: 0.9, carry: 0.8, cold: 0.8, fragile: 0.7, bag: 0.9, churn: 1,
+    vertical: 1, stairs: 0.86,
   },
   gentlest: {
     label: 'Gentlest',
-    blurb: 'Heavy things later, fewer reversals.',
+    blurb: 'Heavy things later, lifts over stairs.',
     travel: 1.12, turn: 2.3, carry: 3.0, cold: 1.15, fragile: 1.4, bag: 1.2, churn: 1,
+    vertical: 2.2, stairs: 2.6,
   },
   bagging: {
     label: 'Best bagging',
     blurb: 'Cold clustered, soft on top.',
     travel: 1.05, turn: 1.1, carry: 1.25, cold: 1.9, fragile: 1.9, bag: 2.8, churn: 1,
+    vertical: 1.25, stairs: 1.4,
   },
 };
 
@@ -65,22 +72,26 @@ export type EvalResult = {
 };
 
 export type SolveOptions = {
-  start?: { point: Vec2; id?: string; label?: string };
+  start?: { point: Vec2; id?: string; label?: string; level?: number };
   previous?: RoutePlan;
   checkoutId?: string;
   speed?: number;
   container?: 'auto' | 'cart' | 'basket';
   counterScale?: number;
+  /** step-free route (lift only) */
+  needsLift?: boolean;
 };
 
 type Ctx = {
   startId: string;
   startPoint: Vec2;
+  startLevel: number;
   speed: number;
   counterScale: number;
   weights: ProfileWeights;
   aggById: Map<string, StopAgg>;
-  dist: (a: string, b: string) => number;
+  dist: (a: string, b: string) => TravelEstimate;
+  travelOptions: TravelOptions;
   churn: Set<string>;
 };
 
@@ -91,6 +102,9 @@ const angleDiff = (a: number, b: number) => {
 };
 
 const round = (n: number) => Math.round(n * 10) / 10;
+
+const portalWeight = (hop: TravelEstimate, weights: ProfileWeights): number =>
+  weights.vertical * (hop.kind === 'stairs' ? weights.stairs : 1);
 
 export function needsCart(items: LineItem[]): boolean {
   const volume = items.reduce((s, i) => s + itemVolume(i), 0);
@@ -130,12 +144,14 @@ export function aggregateItems(items: LineItem[]): StopAgg[] {
   return [...map.values()];
 }
 
-function chooseCheckout(lastId: string, dist: (a: string, b: string) => number, fixed?: StopDef, speed = WALK_SPEED): StopDef {
+function chooseCheckout(lastId: string, ctx: Pick<Ctx, 'dist' | 'speed' | 'weights' | 'travelOptions'>, fixed?: StopDef): StopDef {
   if (fixed) return fixed;
   let best = CHECKOUT_STOPS[0];
   let bestScore = Infinity;
   for (const lane of CHECKOUT_STOPS) {
-    const score = dist(lastId, lane.id) / speed + (lane.serviceWait ?? CHECKOUT_WAIT) + lane.dwell * 0.2;
+    const hop = ctx.dist(lastId, lane.id);
+    const seconds = travelSeconds(hop, ctx.speed, { ...ctx.travelOptions, stairCost: ctx.weights.stairs });
+    const score = seconds + (lane.serviceWait ?? CHECKOUT_WAIT) + lane.dwell * 0.2;
     if (score < bestScore) {
       bestScore = score;
       best = lane;
@@ -150,30 +166,41 @@ function evaluateOrder(order: StopAgg[], ctx: Ctx, fixedCheckout?: StopDef): Eva
   let distance = 0;
   let travelTime = 0;
   let serviceTime = 0;
+  let verticalCost = 0;
   let turn = 0;
   let reversals = 0;
   let prevId = ctx.startId;
   let prevHeading: number | null = null;
   let prevPoint: Vec2 = ctx.startPoint;
+  let prevLevel = ctx.startLevel;
   const pickup = new Map<string, number>();
   let firstFrozen = -1;
   let firstChilled = -1;
 
   for (const agg of order) {
-    const d = ctx.dist(prevId, agg.def.id);
+    const hop = ctx.dist(prevId, agg.def.id);
+    const d = hop.distance;
+    const level = levelOf(agg.def.level);
     distance += d;
     const tt = d / ctx.speed;
     t += tt;
     travelTime += tt;
+    t += hop.extraSeconds;
+    verticalCost += hop.extraSeconds * portalWeight(hop, W);
 
-    const h = Math.atan2(agg.def.z - prevPoint.z, agg.def.x - prevPoint.x);
-    if (prevHeading !== null) {
-      const diff = angleDiff(prevHeading, h);
-      turn += diff;
-      if (diff > 2.25) reversals++;
+    if (level === prevLevel) {
+      const h = Math.atan2(agg.def.z - prevPoint.z, agg.def.x - prevPoint.x);
+      if (prevHeading !== null) {
+        const diff = angleDiff(prevHeading, h);
+        turn += diff;
+        if (diff > 2.25) reversals++;
+      }
+      prevHeading = h;
+    } else {
+      prevHeading = null;
     }
-    prevHeading = h;
     prevPoint = { x: agg.def.x, z: agg.def.z };
+    prevLevel = level;
 
     const wait = agg.def.kind === 'service' ? (agg.def.serviceWait ?? 0) * ctx.counterScale : 0;
     t += wait;
@@ -187,12 +214,13 @@ function evaluateOrder(order: StopAgg[], ctx: Ctx, fixedCheckout?: StopDef): Eva
     prevId = agg.def.id;
   }
 
-  const checkout = chooseCheckout(prevId, ctx.dist, fixedCheckout, ctx.speed);
-  const checkoutDistance = ctx.dist(prevId, checkout.id);
-  distance += checkoutDistance;
-  const checkoutTravel = checkoutDistance / ctx.speed;
+  const checkout = chooseCheckout(prevId, ctx, fixedCheckout);
+  const checkoutHop = ctx.dist(prevId, checkout.id);
+  distance += checkoutHop.distance;
+  const checkoutTravel = checkoutHop.distance / ctx.speed + checkoutHop.extraSeconds;
   t += checkoutTravel;
-  travelTime += checkoutTravel;
+  travelTime += checkoutHop.distance / ctx.speed;
+  verticalCost += checkoutHop.extraSeconds * portalWeight(checkoutHop, W);
   const checkoutSec = (checkout.serviceWait ?? CHECKOUT_WAIT) + checkout.dwell;
   t += checkoutSec;
   serviceTime += checkoutSec;
@@ -249,13 +277,14 @@ function evaluateOrder(order: StopAgg[], ctx: Ctx, fixedCheckout?: StopDef): Eva
     bagging: round(bagging * W.bag),
     checkout: round(0),
     churn: round(churn * W.churn),
+    vertical: round(verticalCost),
     total: 0,
     distance: round(distance),
     reversals: round(turn),
     reversalsCount: reversals,
   };
   const total = breakdown.travel + breakdown.turns + breakdown.service + breakdown.carrying +
-    breakdown.cold + breakdown.fragile + breakdown.bagging + breakdown.churn;
+    breakdown.cold + breakdown.fragile + breakdown.bagging + breakdown.churn + (breakdown.vertical ?? 0);
   breakdown.total = round(total);
   return {
     cost: total, duration, breakdown, checkout, distance, reversals,
@@ -290,7 +319,7 @@ function nearestNeighbour(stops: StopAgg[], ctx: Ctx, seedFirst?: StopAgg): Stop
     let best = 0;
     let bestD = Infinity;
     for (let i = 0; i < left.length; i++) {
-      const d = ctx.dist(cur, left[i].def.id);
+      const d = ctx.dist(cur, left[i].def.id).distance;
       if (d < bestD) {
         bestD = d;
         best = i;
@@ -394,7 +423,7 @@ function seededOrder(stops: StopAgg[], ctx: Ctx, kind: string): StopAgg[] {
 
 function zonePriority(def: StopDef): number {
   const map: Record<string, number> = {
-    produce: 0, bakery: 1, deli: 2, meat: 3, aisles: 4, wine: 5, beauty: 6,
+    produce: 0, bakery: 1, deli: 2, meat: 3, aisles: 4, mezzanine: 4.5, wine: 5, beauty: 6,
     pharmacy: 7, dairy: 8, frozen: 9, checkout: 10, entrance: 11, cafe: 12,
   };
   return map[def.zone] ?? 5;
@@ -462,37 +491,73 @@ function bestOrder(stops: StopAgg[], ctx: SolverCtx): { order: StopAgg[]; eval: 
   return { order: best, eval: bestEval };
 }
 
-function buildMatrix(ids: string[], points: Map<string, Vec2>) {
-  const cache = new Map<string, number>();
+function buildMatrix(ids: string[], points: Map<string, LevelPoint>, options: TravelOptions) {
+  const cache = new Map<string, TravelEstimate>();
   for (const a of ids) {
     const pa = points.get(a)!;
     for (const b of ids) {
       if (a === b) {
-        cache.set(`${a}|${b}`, 0);
+        cache.set(`${a}|${b}`, {
+          distance: 0,
+          extraSeconds: 0,
+          fromLevel: pa.level,
+          toLevel: pa.level,
+        });
         continue;
       }
       const pb = points.get(b)!;
-      cache.set(`${a}|${b}`, NAV.distance(pa, pb));
+      cache.set(`${a}|${b}`, estimateTravel(pa, pa.level, pb, pb.level, options));
     }
   }
-  return (a: string, b: string) => cache.get(`${a}|${b}`) ?? 0;
+  return (a: string, b: string): TravelEstimate =>
+    cache.get(`${a}|${b}`) ?? { distance: 0, extraSeconds: 0, fromLevel: 0, toLevel: 0 };
 }
 
-function buildLeg(fromId: string, from: Vec2, toId: string, to: Vec2): Leg {
-  const path = NAV.findPath(from, to);
-  const analysis = NAV.turnAnalysis(path);
+function buildLeg(
+  fromId: string,
+  from: LevelPoint,
+  toId: string,
+  to: LevelPoint,
+  options: TravelOptions,
+): Leg {
+  const route = routeBetween(from, from.level, to, to.level, options);
+  let turn = 0;
+  let reversals = 0;
+  let run: Vec2[] = [];
+  let runLevel = route.path[0]?.level ?? from.level;
+  const flush = () => {
+    if (run.length > 1) {
+      const analysis = navAt(runLevel).turnAnalysis(run);
+      turn += analysis.turn;
+      reversals += analysis.reversals;
+    }
+    run = [];
+  };
+  for (const p of route.path) {
+    if (p.level !== runLevel) {
+      flush();
+      runLevel = p.level;
+    }
+    run.push({ x: p.x, z: p.z });
+  }
+  flush();
   return {
     from: fromId,
     to: toId,
-    distance: NAV.pathLength(path),
-    path,
-    turn: analysis.turn,
-    reversals: analysis.reversals,
+    distance: route.distance,
+    path: route.path,
+    turn,
+    reversals,
+    extraSeconds: route.extraSeconds,
+    transfer: route.transfer,
+    level: route.fromLevel,
+    toLevel: route.toLevel,
   };
 }
 
 function familyOf(def: StopDef): string {
   if (def.zone === 'aisles') return 'pantry';
+  if (def.zone === 'mezzanine') return 'upstairs';
   if (def.zone === 'produce' || def.zone === 'bakery') return 'fresh';
   if (def.zone === 'deli' || def.zone === 'meat' || def.zone === 'pharmacy') return 'counter';
   if (def.zone === 'dairy' || def.zone === 'frozen') return 'cold';
@@ -569,8 +634,12 @@ function makePhases(stops: TripStop[]): RoutePhase[] {
       title = shorts.slice(0, 2).join(' & ');
     }
     const family = familyOf(group[0]);
-    const kicker = family === 'fresh' ? 'Fresh first' : family === 'pantry' ? 'The pantry' :
-      family === 'counter' ? 'Counter pickup' : family === 'cold' ? 'The cold run' : 'Finishing up';
+    const kicker = family === 'fresh' ? 'Fresh first'
+      : family === 'pantry' ? 'The pantry'
+      : family === 'counter' ? 'Counter pickup'
+      : family === 'cold' ? 'The cold run'
+      : family === 'upstairs' ? 'Up to the mezzanine'
+      : 'Finishing up';
     return {
       index: index + 1,
       title,
@@ -598,6 +667,17 @@ function buildWhy(
     why.push(`${Math.round(plan.metrics.vsListDistance * 100)}% less walking — ${Math.round(plan.distance)} m, ${plan.breakdown.reversalsCount} reversals.`);
   } else {
     why.push(`${Math.round(plan.distance)} m and ${plan.breakdown.reversalsCount} reversals, with the cold run kept together.`);
+  }
+
+  if (plan.vertical.seconds > 0) {
+    const rides = plan.vertical.lift + plan.vertical.stairs;
+    why.push(
+      `${rides} ${rides === 1 ? 'level change' : 'level changes'} — ` +
+      `${plan.vertical.lift ? `${plan.vertical.lift} by lift` : ''}` +
+      `${plan.vertical.lift && plan.vertical.stairs ? ' and ' : ''}` +
+      `${plan.vertical.stairs ? `${plan.vertical.stairs} by stairs` : ''}, ` +
+      `${Math.round(plan.vertical.seconds / 60 * 10) / 10 || 1} min in transit.`,
+    );
   }
 
   const heavy = order.filter((a) => a.heavyMass > 0);
@@ -635,6 +715,7 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     short: options.start?.label ?? 'Entrance',
     zone: 'entrance',
     zoneLabel: 'Entrance',
+    level: levelOf(options.start?.level),
     x: options.start?.point.x ?? 0,
     z: options.start?.point.z ?? 12.85,
     kind: 'entrance',
@@ -651,13 +732,14 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     ? { ...entryDef, items: [], eta: 0, leave: 0, walked: 0, visit: 0 }
     : undefined;
 
-  const points = new Map<string, Vec2>();
-  points.set(startDef.id, { x: startDef.x, z: startDef.z });
-  if (entryDef) points.set(entryDef.id, { x: entryDef.x, z: entryDef.z });
-  for (const agg of aggs) points.set(agg.def.id, { x: agg.def.x, z: agg.def.z });
-  for (const lane of CHECKOUT_STOPS) points.set(lane.id, { x: lane.x, z: lane.z });
+  const points = new Map<string, LevelPoint>();
+  points.set(startDef.id, { x: startDef.x, z: startDef.z, level: levelOf(startDef.level) });
+  if (entryDef) points.set(entryDef.id, { x: entryDef.x, z: entryDef.z, level: levelOf(entryDef.level) });
+  for (const agg of aggs) points.set(agg.def.id, { x: agg.def.x, z: agg.def.z, level: levelOf(agg.def.level) });
+  for (const lane of CHECKOUT_STOPS) points.set(lane.id, { x: lane.x, z: lane.z, level: levelOf(lane.level) });
   const ids = [...points.keys()];
-  const dist = buildMatrix(ids, points);
+  const travelOptions: TravelOptions = { liftOnly: options.needsLift, stairCost: weights.stairs };
+  const dist = buildMatrix(ids, points, travelOptions);
 
   const aggById = new Map(aggs.map((a) => [a.def.id, a]));
   const churn = new Set<string>();
@@ -668,11 +750,13 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
   const ctx: SolverCtx = {
     startId: entryDef?.id ?? startDef.id,
     startPoint: entryDef ? { x: entryDef.x, z: entryDef.z } : { x: startDef.x, z: startDef.z },
+    startLevel: levelOf(entryDef?.level ?? startDef.level),
     speed: (options.speed ?? 1) * WALK_SPEED,
     counterScale: options.counterScale ?? 1,
     weights,
     aggById,
     dist,
+    travelOptions,
     churn,
     memo: new Map(),
   };
@@ -688,25 +772,39 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
   let walked = 0;
   let prevPoint = ctx.startPoint;
   let prevId = ctx.startId;
+  let prevLevel = ctx.startLevel;
   const legs: Leg[] = [];
   if (entryDef) {
-    const leg = buildLeg(startDef.id, { x: startDef.x, z: startDef.z }, entryDef.id, { x: entryDef.x, z: entryDef.z });
+    const leg = buildLeg(
+      startDef.id,
+      { x: startDef.x, z: startDef.z, level: levelOf(startDef.level) },
+      entryDef.id,
+      { x: entryDef.x, z: entryDef.z, level: levelOf(entryDef.level) },
+      travelOptions,
+    );
     legs.push(leg);
     walked += leg.distance;
-    t += leg.distance / speed + entryDef.dwell;
+    t += leg.distance / speed + (leg.extraSeconds ?? 0) + entryDef.dwell;
     entry!.eta = 0;
     entry!.leave = t;
     entry!.walked = walked;
     prevPoint = { x: entryDef.x, z: entryDef.z };
     prevId = entryDef.id;
+    prevLevel = levelOf(entryDef.level);
   }
 
   const tripStops: TripStop[] = [];
   for (const agg of best) {
-    const leg = buildLeg(prevId, prevPoint, agg.def.id, { x: agg.def.x, z: agg.def.z });
+    const leg = buildLeg(
+      prevId,
+      { ...prevPoint, level: prevLevel },
+      agg.def.id,
+      { x: agg.def.x, z: agg.def.z, level: levelOf(agg.def.level) },
+      travelOptions,
+    );
     legs.push(leg);
     walked += leg.distance;
-    t += leg.distance / speed;
+    t += leg.distance / speed + (leg.extraSeconds ?? 0);
     const eta = t;
     const wait = agg.def.kind === 'service' ? (agg.def.serviceWait ?? 0) * ctx.counterScale : 0;
     t += wait + agg.dwell;
@@ -720,15 +818,19 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     });
     prevPoint = { x: agg.def.x, z: agg.def.z };
     prevId = agg.def.id;
+    prevLevel = levelOf(agg.def.level);
   }
 
-  const checkoutLeg = buildLeg(prevId, prevPoint, finalEval.checkout.id, {
-    x: finalEval.checkout.x,
-    z: finalEval.checkout.z,
-  });
+  const checkoutLeg = buildLeg(
+    prevId,
+    { ...prevPoint, level: prevLevel },
+    finalEval.checkout.id,
+    { x: finalEval.checkout.x, z: finalEval.checkout.z, level: levelOf(finalEval.checkout.level) },
+    travelOptions,
+  );
   legs.push(checkoutLeg);
   walked += checkoutLeg.distance;
-  t += checkoutLeg.distance / speed;
+  t += checkoutLeg.distance / speed + (checkoutLeg.extraSeconds ?? 0);
   const checkoutArrival = t;
   t += (finalEval.checkout.serviceWait ?? CHECKOUT_WAIT) + finalEval.checkout.dwell;
   const checkout = {
@@ -740,13 +842,28 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     visit: tripStops.length + 1,
   };
 
-  const path: Vec2[] = [];
+  const path: LevelPoint[] = [];
   for (const leg of legs) {
     for (const p of leg.path) {
       const last = path[path.length - 1];
-      if (!last || Math.hypot(last.x - p.x, last.z - p.z) > 0.01) path.push(p);
+      if (!last || last.level !== p.level || Math.hypot(last.x - p.x, last.z - p.z) > 0.01) path.push(p);
     }
   }
+
+  const vertical = { up: 0, down: 0, lift: 0, stairs: 0, seconds: 0 };
+  for (const leg of legs) {
+    if (!leg.transfer) continue;
+    if (leg.transfer.toLevel > leg.transfer.fromLevel) vertical.up++;
+    else vertical.down++;
+    if (leg.transfer.kind === 'lift') vertical.lift++;
+    else vertical.stairs++;
+    vertical.seconds += leg.transfer.seconds;
+  }
+  const levels = [...new Set([
+    levelOf(startDef.level),
+    ...tripStops.map((stop) => levelOf(stop.level)),
+    levelOf(checkout.level),
+  ])].sort((a, b) => a - b);
 
   const pickupIndex = new Map<string, number>();
   let pi = 0;
@@ -804,6 +921,8 @@ export function solveRoute(items: LineItem[], profileId: RouteProfileId, options
     items: orderedItems,
     metrics,
     listOrderDistance: listEval.distance,
+    levels,
+    vertical,
   };
   return { ...base, why: buildWhy(base, listEval, bagPlan, best) };
 }
@@ -820,7 +939,7 @@ export function solveAllProfiles(items: LineItem[]): Record<RouteProfileId, Rout
 export function replanRemainder(
   items: LineItem[],
   profile: RouteProfileId,
-  from: { point: Vec2; label: string; id?: string },
+  from: { point: Vec2; label: string; id?: string; level?: number },
   previous: RoutePlan,
   checkoutId?: string,
 ): RoutePlan {

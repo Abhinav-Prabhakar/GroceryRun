@@ -16,7 +16,8 @@ import { buildProduce } from '../world/produce';
 import { buildCases } from '../world/cases';
 import { buildFront } from '../world/front';
 import { SignLibrary, buildSignage } from '../world/signage';
-import { buildObstacles, POSES, STORE, zoneAt } from '../world/layout';
+import { buildMezzanine } from '../world/mezzanine';
+import { buildMezzObstacles, buildObstacles, MEZZANINE, POSES, STORE, zoneAt } from '../world/layout';
 import { CollisionWorld, WalkController } from '../player/WalkController';
 import { Overlay, type QualityId } from '../ui/Overlay';
 import { GradePass } from '../post/GradePass';
@@ -189,6 +190,15 @@ async function boot() {
   const collision = new CollisionWorld();
   for (const ob of buildObstacles()) collision.addRect(ob.x0, ob.x1, ob.z0, ob.z1, ob.tag);
 
+  const mezzCollision = new CollisionWorld();
+  for (const ob of buildMezzObstacles()) mezzCollision.addRect(ob.x0, ob.x1, ob.z0, ob.z1, ob.tag);
+  // deck edge balustrade: stay on the mezzanine
+  mezzCollision.addRect(MEZZANINE.x0 - 0.2, MEZZANINE.x1 + 0.2, MEZZANINE.z1 - 0.16, MEZZANINE.z1 + 0.2, 'mezz-south-rail');
+  mezzCollision.addRect(MEZZANINE.x0 - 0.2, MEZZANINE.x0 + 0.16, MEZZANINE.z0 - 0.2, MEZZANINE.z1 + 0.2, 'mezz-west-rail');
+  // lift and stair shafts read as closed on the upper floor
+  mezzCollision.addRect(5.47, 7.33, -12.26, -10.2, 'mezz-lift');
+  mezzCollision.addRect(2.54, 5.2, -12.26, -8.5, 'mezz-stair');
+
   overlay.setLoading(0.58, 'Loading the shelves');
   const shelving = buildShelving(mats, products, collision);
   scene.add(shelving.group);
@@ -238,6 +248,10 @@ async function boot() {
   overlay.setLoading(0.72, 'Opening the bakery');
   const front = buildFront(mats);
   scene.add(front.group);
+
+  overlay.setLoading(0.74, 'Lifting the mezzanine into place');
+  const mezzanine = buildMezzanine(mats);
+  scene.add(mezzanine.group);
 
   overlay.setLoading(0.76, 'Hanging the aisle markers');
   const signage = buildSignage(signs, mats);
@@ -382,7 +396,8 @@ async function boot() {
     time += dt;
 
     const state = controller.update(dt);
-    if (overlay.isStarted) overlay.updateDept(prettyZone(state.zone));
+    const zoneId = controller.baseY > 1 ? 'mezzanine' : state.zone;
+    if (overlay.isStarted) overlay.updateDept(prettyZone(zoneId));
 
     const doorOpen = smoothstep(10.4, 11.8, state.z) * smoothstep(4.1, 3.2, Math.abs(state.x));
     shell.updateDoors(doorOpen);
@@ -390,6 +405,7 @@ async function boot() {
     lastDoorOpen = doorOpen;
     ambience.update(dt, state);
     ceiling.update(time);
+    mezzanine.update(time);
 
     grade.time = time;
     composer.render(dt);
@@ -454,13 +470,19 @@ async function boot() {
       entrance: 'Entrance', produce: 'Produce', bakery: 'Bakery', cafe: 'Café',
       checkout: 'Checkout', aisles: 'Aisles', frozen: 'Frozen', dairy: 'Dairy',
       meat: 'Meat & Seafood', deli: 'Deli', wine: 'Beer & Wine', beauty: 'Health & Beauty',
-      pharmacy: 'Pharmacy', back: 'Back of House',
+      pharmacy: 'Pharmacy', back: 'Back of House', mezzanine: 'Mezzanine',
     };
     return map[z] ?? z;
   };
   const prettyZone = (z: string) => pretty(z);
 
   // screenshot / automation hook
+  const setLevel = (level: number) => {
+    const upper = level > 0;
+    controller.setBaseY(upper ? MEZZANINE.deckY : 0);
+    controller.setCollision(upper ? mezzCollision : collision);
+  };
+  setLevel(0);
   (window as any).__MM = {
     THREE,
     scene,
@@ -470,10 +492,16 @@ async function boot() {
     controller,
     composer,
     audio: ambience,
-    teleport: (x: number, z: number, yaw = 0, pitch = 0) => controller.setPose(x, z, yaw, pitch),
+    teleport: (x: number, z: number, yaw = 0, pitch = 0, level = 0) => {
+      setLevel(level);
+      controller.setPose(x, z, yaw, pitch);
+    },
     pose: (name: string) => {
       const p = POSES[name];
-      if (p) controller.setPose(p.x, p.z, p.yaw, p.pitch ?? 0);
+      if (p) {
+        setLevel(p.level ?? 0);
+        controller.setPose(p.x, p.z, p.yaw, p.pitch ?? 0);
+      }
     },
     stats: () => ({
       calls: renderer.info.render.calls,

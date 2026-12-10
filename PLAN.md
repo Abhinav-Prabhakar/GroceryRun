@@ -23,6 +23,9 @@ Market floor plan:
   each be switched off), voice confirmations, “where am I?”, one instruction at
   a time.
 - **PWA** — installable shell, offline cache, manifest, icons, service worker.
+- **Two levels** — a 15.8 × 5.9 m mezzanine over the rear-east, reached by a
+  switchback stair or an adjacent lift; level-aware routes, maps, directions,
+  replanning and group estimates, with a step-free (lift-only) mode.
 - **Group** — a min-max split with shopper profiles, a live room, per-shopper
   progress and a Cloudflare Durable Object for separate phones. With no server
   configured the same room syncs across browser tabs. See `services/sync/`.
@@ -31,8 +34,9 @@ Market floor plan:
 
 Still deliberately demo-shaped: Meridian Market is the only store, inventory is
 mock, and the group room does not yet hand the list from phone to phone. The
-next gates are real store capture (`STORE-CAPTURE.md`), multi-floor portals
-(lifts, stairs, escalators), and group claims/handoff.
+mezzanine is a demo vertical, not a captured one. The next gates are a captured
+real two-floor store (`STORE-CAPTURE.md`) to replace it, and group
+claims/handoff.
 
 ---
 
@@ -117,7 +121,7 @@ group sync come after the single-player loop feels inevitable.
 
 ## 3. The core journeys
 
-### 3.1 Solo, one floor
+### 3.1 Solo, one list
 
 1. Pick **Meridian Market** (the demo) or a saved store.
 2. Paste, speak or photograph a list. Quantities and ambiguous items are
@@ -489,8 +493,10 @@ Key decisions:
   profile.
 - **Multi-floor.** Lift and stair portals are edges with wait, capacity and
   accessibility costs. A route can be forced to avoid stairs without making the
-  graph disconnected. Capture both floors and the vertical journey; the demo
-  store stays single-floor until a real two-floor plan is walked.
+  graph disconnected. Meridian exercises this end to end: a 15.8 × 5.9 m
+  mezzanine over the rear-east, a switchback stair and an adjacent lift, with
+  level-aware routing, maps, directions and group estimates. A captured real
+  two-floor store replaces the demo mezzanine; the geometry is already 1:1.
 - **One-way flow.** Directed edges for entrance gates, checkout lanes and any
   marked one-way aisle. The compiler validates that every shelf is reachable
   from the entrance and can reach a checkout.
@@ -838,6 +844,7 @@ support; many can run in parallel.
 | 3 | Handling, bagging and cart intelligence | 2 weeks |
 | 4 | Plan reveal and end-to-end tap-first shop mode | 2.5 weeks |
 | 5 | Voice-first + live replanning + re-anchor | 3 weeks |
+| 5.5 | Lifts, stairs and level-aware routing | 1.5 weeks |
 | 6 | Multi-shopper VRP and group sync | 3 weeks |
 | 7 | Store Studio + real floor-plan ingestion | 3.5 weeks |
 | 8 | Hardening, accessibility, pilot, launch | 2 weeks |
@@ -934,6 +941,26 @@ complete the flow unaided.
 item and one deliberate wrong turn.
 **Exit:** ≥ 80% of confirmations without touch; replan < 250 ms p95; no
 overlapping prompts; voice-off fallback works end to end.
+
+### Phase 5.5 — Two levels
+
+**Status:** demo verticals shipped on Meridian (mezzanine, switchback stair,
+lift); a captured real two-floor store replaces the demo geometry next.
+
+**Goal:** a route is a route across floors, not a ground-floor route with a
+detour.
+
+- Per-level nav grids joined by stair and lift portals with wait, capacity and
+  accessibility costs.
+- Level-aware optimize, bagging, group split and replan from the current floor.
+- Map level switcher, floor badges in directions and in the 3D route rail.
+- Step-free profiles take the lift; the graph stays connected either way.
+
+**Demo:** a list that needs paper upstairs; switch the map level, follow the
+stair prompt, and replan from the mezzanine without walking back down first.
+**Exit:** vertical routes are continuous across levels; a lift-only run never
+takes a stair; replanning anchors on the current floor; both floors render at
+60 fps.
 
 ### Phase 6 — The family run
 

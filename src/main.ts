@@ -959,6 +959,24 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('click', (event) => {
+  const levelBtn = (event.target as Element).closest?.('[data-map-level]');
+  if (levelBtn) {
+    const canvas = levelBtn.closest('.map-canvas');
+    const level = (levelBtn as HTMLElement).dataset.mapLevel;
+    const svg = canvas?.querySelector<SVGSVGElement>('.map-svg');
+    if (!canvas || !svg || level === undefined) return;
+    svg.dataset.level = level;
+    const groundView = canvas.getAttribute('data-ground-view');
+    const mezzView = canvas.getAttribute('data-mezz-view');
+    const view = level === '1' ? mezzView : groundView;
+    if (view) svg.setAttribute('viewBox', view);
+    for (const btn of canvas.querySelectorAll<HTMLElement>('[data-map-level]')) {
+      const active = btn.dataset.mapLevel === level;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    return;
+  }
   const marker = (event.target as Element).closest?.('[data-map-stop]');
   if (!marker) return;
   const id = (marker as HTMLElement).dataset.mapStop;

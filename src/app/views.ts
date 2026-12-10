@@ -6,6 +6,7 @@ import {
   listForPreview, progress, type Screen,
 } from './store';
 import { describeLeg } from './directions';
+import { levelOf, levelShort } from '../engine/floors';
 import { itemsPicked, nextTripStop, remainingSeconds, runIsDone, stopsDone, type GroupRun, type ShopperLive } from './group-run';
 import { pttSupported } from './ptt';
 import { renderMap, renderMiniMap, renderTrailMap } from './map';
@@ -258,7 +259,9 @@ function stopRow(stop: TripStop, index: number): string {
     <div class="stop-copy">
       <div class="stop-title">
         <strong>${esc(stop.short)}</strong>
-        <span class="stop-zone">${esc(stop.zoneLabel)}${stop.aisle ? ` · Aisle ${stop.aisle}` : ''}</span>
+        ${levelOf(stop.level) > 0
+          ? `<span class="stop-level">↑ ${esc(levelShort(stop.level))}</span>`
+          : `<span class="stop-zone">${esc(stop.zoneLabel)}${stop.aisle ? ` · Aisle ${stop.aisle}` : ''}</span>`}
         <span class="stop-eta">${stop.eta > 20 ? `in ${minutes(stop.eta)}` : 'start here'}</span>
       </div>
       <p class="stop-shelf">${icon('pin', 12)} ${esc(stop.shelf ?? 'Ask a colleague — it moves.')}</p>
@@ -434,7 +437,7 @@ export function planView(): string {
             current: midRun ? S.current : null,
             doneStops: S.doneStops,
             trail: S.trail,
-            anchor: midRun && S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, label: S.anchor.label } : null,
+            anchor: midRun && S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, level: S.anchor.level, label: S.anchor.label } : null,
             ariaLabel: 'Meridian Market floor plan with the optimised shopping route',
           })}</div>
           <figcaption class="map-foot">
@@ -628,7 +631,7 @@ export function shopView(): string {
             current: stop?.id ?? null,
             doneStops: S.doneStops,
             trail: S.trail,
-            anchor: S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, label: S.anchor.label } : null,
+            anchor: S.anchor ? { x: S.anchor.point.x, z: S.anchor.point.z, level: S.anchor.level, label: S.anchor.label } : null,
             numberOffset: visited,
             compact: false,
             ariaLabel: 'The remaining route through Meridian Market',
@@ -706,7 +709,7 @@ function shopperCard(shopper: ShopperPlan): string {
       <div><span>Fits in</span><strong>${esc(plan.bagPlan.summary)}</strong></div>
     </div>
     <ol class="shopper-stops">
-      ${stops.map((stop, i) => `<li><span class="shop-dot">${i + 1}</span><strong>${esc(stop.short)}</strong><small>${plural(stop.items.length, 'item')}</small></li>`).join('')}
+      ${stops.map((stop, i) => `<li><span class="shop-dot">${i + 1}</span><strong>${esc(stop.short)}</strong><small>${plural(stop.items.length, 'item')}${levelOf(stop.level) > 0 ? ' · ↑' : ''}</small></li>`).join('')}
       ${more > 0 ? `<li class="more-stops">+ ${plural(more, 'stop')} more</li>` : ''}
     </ol>
     <div class="shopper-foot">
@@ -773,7 +776,7 @@ export function groupView(): string {
 
     <figure class="group-map-card">
       <div class="map-head">
-        <div><p class="kicker light">All three routes</p><h2>One floor, three threads</h2></div>
+        <div><p class="kicker light">All three routes</p><h2>Two floors, three threads</h2></div>
         <div class="shopper-legend">
           ${group.shoppers.map((s) => `<span><i style="background:${s.profile.colour}"></i>${esc(s.profile.name)}</span>`).join('')}
         </div>
@@ -811,7 +814,7 @@ function liveNextLine(shopper: ShopperPlan, live: ShopperLive): string {
   const next = nextTripStop(shopper, live);
   if (!next) return 'Route complete';
   if (live.status === 'checkout') return `Queue at ${next.short}`;
-  return `${next.short} · ${plural(next.items.length, 'item')}`;
+  return `${next.short} · ${plural(next.items.length, 'item')}${levelOf(next.level) > 0 ? ` · ${levelShort(next.level)}` : ''}`;
 }
 
 function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {

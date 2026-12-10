@@ -85,6 +85,7 @@ export class WalkController {
   speed = 0;
   radius = 0.3;
   eyeHeight = 1.62;
+  baseY = 0;
 
   private opts: WalkOptions;
   private keys = new Set<string>();
@@ -125,8 +126,17 @@ export class WalkController {
 
   attach(parent: THREE.Object3D) {
     parent.add(this.head);
-    this.head.position.set(this.position.x, this.eyeHeight, this.position.y);
+    this.head.position.set(this.position.x, this.baseY + this.eyeHeight, this.position.y);
     this.applyLook();
+  }
+
+  setBaseY(y: number) {
+    this.baseY = y;
+    this.head.position.y = y + this.eyeHeight;
+  }
+
+  setCollision(collision: CollisionWorld) {
+    this.opts.collision = collision;
   }
 
   setPose(x: number, z: number, yaw: number, pitch = 0) {
@@ -233,7 +243,7 @@ export class WalkController {
     const roll = Math.cos(this.bobPhase * 0.5) * 0.0035 * this.bobAmount;
     this.head.position.x = this.position.x + sway * 0.22;
     this.head.position.z = this.position.y;
-    this.head.position.y = this.eyeHeight + bob;
+    this.head.position.y = this.baseY + this.eyeHeight + bob;
     this.head.rotation.set(this.pitch, this.yaw, roll, 'YXZ');
 
     this.stepCooldown -= dt;

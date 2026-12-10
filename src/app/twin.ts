@@ -9,6 +9,7 @@ type TwinStop = {
   name: string;
   x: number;
   z: number;
+  level: number;
   items: number;
   number: number;
 };
@@ -16,10 +17,11 @@ type TwinStop = {
 type TwinPlan = {
   title: string;
   stops: TwinStop[];
-  checkout: { short: string; name: string; x: number; z: number } | null;
+  checkout: { short: string; name: string; x: number; z: number; level: number } | null;
   distance: number;
   duration: number;
   profile: string;
+  levels: number[];
 };
 
 export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in three dimensions') {
@@ -33,6 +35,7 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
           name: stop.name,
           x: stop.x,
           z: stop.z,
+          level: stop.level ?? 0,
           items: stop.items.length,
           number: index + 1,
         })),
@@ -41,10 +44,12 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
           name: plan.checkout.name,
           x: plan.checkout.x,
           z: plan.checkout.z,
+          level: plan.checkout.level ?? 0,
         },
         distance: plan.distance,
         duration: plan.duration,
         profile: plan.profile,
+        levels: plan.levels,
       }
     : null;
 
@@ -64,7 +69,7 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
         </div>
       </div>
       <div class="twin-meta">
-        ${plan ? `<span>${plan.stops.length} stops</span><span>${dist(plan.distance)}</span><span>${compactDuration(plan.duration)}</span>` : '<span>No route loaded yet</span>'}
+        ${plan ? `<span>${plan.stops.length} stops</span><span>${dist(plan.distance)}</span><span>${compactDuration(plan.duration)}</span>${plan.levels.length > 1 ? '<span>2 levels</span>' : ''}` : '<span>No route loaded yet</span>'}
         <button class="twin-close" data-twin-close aria-label="Close the 3D twin">${icon('close', 18)} <span>Close</span></button>
       </div>
     </div>

@@ -6,8 +6,6 @@ const X0 = -19.7;
 const Z0 = -13.75;
 const X1 = 19.7;
 const Z1 = 13.75;
-const COLS = Math.round((X1 - X0) / CELL) + 1;
-const ROWS = Math.round((Z1 - Z0) / CELL) + 1;
 const RADIUS = 0.24;
 
 const DX = [1, 1, 0, -1, -1, -1, 0, 1];
@@ -16,11 +14,17 @@ const STEP = [CELL, CELL * Math.SQRT2, CELL, CELL * Math.SQRT2, CELL, CELL * Mat
 
 type Rect = { x0: number; x1: number; z0: number; z1: number };
 
-const isInside = (x: number, z: number) => x >= X0 && x <= X1 && z >= Z0 && z <= Z1;
-const cx = (ix: number) => X0 + ix * CELL;
-const cz = (iz: number) => Z0 + iz * CELL;
-const toIx = (x: number) => Math.round((x - X0) / CELL);
-const toIz = (z: number) => Math.round((z - Z0) / CELL);
+export type NavGridOptions = {
+  x0?: number;
+  x1?: number;
+  z0?: number;
+  z1?: number;
+  obstacles?: Rect[];
+  /** walkable margin inside the bounds; defaults to the historic floor inset */
+  inset?: number;
+  /** include the store shell and vestibule cheeks (ground floor) */
+  shell?: boolean;
+};
 
 class MinHeap {
   private f: number[] = [];
@@ -74,74 +78,105 @@ function angleDiff(a: number, b: number): number {
 }
 
 export class NavGrid {
-  readonly cols = COLS;
-  readonly rows = ROWS;
+  readonly cols: number;
+  readonly rows: number;
   readonly cell = CELL;
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
   readonly walkable: Uint8Array;
   private blocks: Rect[] = [];
+  private inset: number;
   private nearestCache = new Map<string, number>();
   private distCache = new Map<number, Float32Array>();
 
-  constructor() {
-    this.walkable = new Uint8Array(COLS * ROWS);
-    this.build();
+  constructor(options: NavGridOptions = {}) {
+    this.x0 = options.x0 ?? X0;
+    this.x1 = options.x1 ?? X1;
+    this.z0 = options.z0 ?? Z0;
+    this.z1 = options.z1 ?? Z1;
+    this.inset = options.inset ?? 0.06;
+    this.cols = Math.round((this.x1 - this.x0) / CELL) + 1;
+    this.rows = Math.round((this.z1 - this.z0) / CELL) + 1;
+    this.walkable = new Uint8Array(this.cols * this.rows);
+    this.build(options);
   }
 
-  private build() {
-    const rects: Rect[] = buildObstacles().map((o) => ({
+  private build(options: NavGridOptions) {
+    const rects: Rect[] = (options.obstacles ?? buildObstacles()).map((o) => ({
       x0: o.x0,
       x1: o.x1,
       z0: o.z0,
       z1: o.z1,
     }));
-    // Building shell and vestibule cheeks. The entrance doors stay open.
-    rects.push({ x0: -20.4, x1: -19.82, z0: -14.2, z1: 14.2 });
-    rects.push({ x0: 19.82, x1: 20.4, z0: -14.2, z1: 14.2 });
-    rects.push({ x0: -20.4, x1: 20.4, z0: -14.2, z1: -13.98 });
-    rects.push({ x0: -20.4, x1: -3.2, z0: 13.78, z1: 14.4 });
-    rects.push({ x0: 3.2, x1: 20.4, z0: 13.78, z1: 14.4 });
-    rects.push({ x0: -3.55, x1: -3.12, z0: 12.28, z1: 14.1 });
-    rects.push({ x0: 3.12, x1: 3.55, z0: 12.28, z1: 14.1 });
+    if (options.shell !== false) {
+      // Building shell and vestibule cheeks. The entrance doors stay open.
+      rects.push({ x0: -20.4, x1: -19.82, z0: -14.2, z1: 14.2 });
+      rects.push({ x0: 19.82, x1: 20.4, z0: -14.2, z1: 14.2 });
+      rects.push({ x0: -20.4, x1: 20.4, z0: -14.2, z1: -13.98 });
+      rects.push({ x0: -20.4, x1: -3.2, z0: 13.78, z1: 14.4 });
+      rects.push({ x0: 3.2, x1: 20.4, z0: 13.78, z1: 14.4 });
+      rects.push({ x0: -3.55, x1: -3.12, z0: 12.28, z1: 14.1 });
+      rects.push({ x0: 3.12, x1: 3.55, z0: 12.28, z1: 14.1 });
+    }
     this.blocks = rects;
 
-    for (let iz = 0; iz < ROWS; iz++) {
-      for (let ix = 0; ix < COLS; ix++) {
-        const x = cx(ix);
-        const z = cz(iz);
-        let ok = x > -19.6 && x < 19.6 && z > -13.72 && z < 13.72;
+    const inset = this.inset;
+    for (let iz = 0; iz < this.rows; iz++) {
+      for (let ix = 0; ix < this.cols; ix++) {
+        const x = this.cx(ix);
+        const z = this.cz(iz);
+        let ok = x > this.x0 + inset && x < this.x1 - inset && z > this.z0 + inset && z < this.z1 - inset;
         if (ok) {
-          for (const r of rects) {
+          for (const r of this.blocks) {
             if (x > r.x0 - RADIUS && x < r.x1 + RADIUS && z > r.z0 - RADIUS && z < r.z1 + RADIUS) {
               ok = false;
               break;
             }
           }
         }
-        this.walkable[iz * COLS + ix] = ok ? 1 : 0;
+        this.walkable[iz * this.cols + ix] = ok ? 1 : 0;
       }
     }
   }
 
+  private cx(ix: number) {
+    return this.x0 + ix * CELL;
+  }
+
+  private cz(iz: number) {
+    return this.z0 + iz * CELL;
+  }
+
+  private toIx(x: number) {
+    return Math.round((x - this.x0) / CELL);
+  }
+
+  private toIz(z: number) {
+    return Math.round((z - this.z0) / CELL);
+  }
+
   idx(ix: number, iz: number) {
-    return iz * COLS + ix;
+    return iz * this.cols + ix;
   }
 
   isWalkable(ix: number, iz: number) {
-    return ix >= 0 && iz >= 0 && ix < COLS && iz < ROWS && this.walkable[iz * COLS + ix] === 1;
+    return ix >= 0 && iz >= 0 && ix < this.cols && iz < this.rows && this.walkable[iz * this.cols + ix] === 1;
   }
 
   isPointWalkable(x: number, z: number) {
-    return this.isWalkable(toIx(x), toIz(z));
+    return this.isWalkable(this.toIx(x), this.toIz(z));
   }
 
   cellFor(x: number, z: number) {
-    return { ix: toIx(x), iz: toIz(z) };
+    return { ix: this.toIx(x), iz: this.toIz(z) };
   }
 
   centreFor(cell: number): Vec2 {
-    const ix = cell % COLS;
-    const iz = Math.floor(cell / COLS);
-    return { x: cx(ix), z: cz(iz) };
+    const ix = cell % this.cols;
+    const iz = Math.floor(cell / this.cols);
+    return { x: this.cx(ix), z: this.cz(iz) };
   }
 
   /** Nearest walkable cell, spiralling outwards. Deterministic tie-break. */
@@ -149,8 +184,8 @@ export class NavGrid {
     const key = `${x.toFixed(2)},${z.toFixed(2)}`;
     const cached = this.nearestCache.get(key);
     if (cached !== undefined) return cached;
-    let ix = Math.min(COLS - 1, Math.max(0, toIx(x)));
-    let iz = Math.min(ROWS - 1, Math.max(0, toIz(z)));
+    let ix = Math.min(this.cols - 1, Math.max(0, this.toIx(x)));
+    let iz = Math.min(this.rows - 1, Math.max(0, this.toIz(z)));
     if (this.isWalkable(ix, iz)) {
       const c = this.idx(ix, iz);
       this.nearestCache.set(key, c);
@@ -165,7 +200,7 @@ export class NavGrid {
           const nx = ix + dx;
           const nz = iz + dz;
           if (!this.isWalkable(nx, nz)) continue;
-          const d = Math.hypot(cx(nx) - x, cz(nz) - z);
+          const d = Math.hypot(this.cx(nx) - x, this.cz(nz) - z);
           if (d < bestD) {
             bestD = d;
             best = this.idx(nx, nz);
@@ -190,7 +225,7 @@ export class NavGrid {
   private distancesFrom(cell: number): Float32Array {
     const cached = this.distCache.get(cell);
     if (cached) return cached;
-    const n = COLS * ROWS;
+    const n = this.cols * this.rows;
     const dist = new Float32Array(n);
     dist.fill(Infinity);
     const open = new MinHeap();
@@ -199,8 +234,8 @@ export class NavGrid {
     while (open.size) {
       const v = open.pop();
       const base = dist[v];
-      const ix = v % COLS;
-      const iz = Math.floor(v / COLS);
+      const ix = v % this.cols;
+      const iz = Math.floor(v / this.cols);
       for (let d = 0; d < 8; d++) {
         const nx = ix + DX[d];
         const nz = iz + DZ[d];
@@ -208,7 +243,7 @@ export class NavGrid {
         if (d % 2 === 1) {
           if (!this.isWalkable(ix + DX[d], iz) || !this.isWalkable(ix, iz + DZ[d])) continue;
         }
-        const ni = nz * COLS + nx;
+        const ni = nz * this.cols + nx;
         const nd = base + STEP[d];
         if (nd + 1e-6 < dist[ni]) {
           dist[ni] = nd;
@@ -245,18 +280,18 @@ export class NavGrid {
     const pb = this.centreFor(goal);
     if (start === goal) return dedupe([a, b]);
 
-    const n = COLS * ROWS;
+    const n = this.cols * this.rows;
     const states = n * 8;
     const gScore = new Float64Array(states);
     gScore.fill(Infinity);
     const prev = new Int32Array(states);
     prev.fill(-1);
     const open = new MinHeap();
-    const gx = goal % COLS;
-    const gz = Math.floor(goal / COLS);
+    const gx = goal % this.cols;
+    const gz = Math.floor(goal / this.cols);
     const h = (cell: number) => {
-      const ix = cell % COLS;
-      const iz = Math.floor(cell / COLS);
+      const ix = cell % this.cols;
+      const iz = Math.floor(cell / this.cols);
       return Math.hypot(ix - gx, iz - gz) * CELL;
     };
 
@@ -282,8 +317,8 @@ export class NavGrid {
         }
         continue;
       }
-      const ix = cell % COLS;
-      const iz = Math.floor(cell / COLS);
+      const ix = cell % this.cols;
+      const iz = Math.floor(cell / this.cols);
       for (let nd = 0; nd < 8; nd++) {
         const nx = ix + DX[nd];
         const nz = iz + DZ[nd];
@@ -294,11 +329,11 @@ export class NavGrid {
         const turn = angleDiff(dirH(dir), dirH(nd)) * 0.22;
         const ng = g + STEP[nd] + turn;
         // Slight straightness bias, so equal-cost paths do not wobble.
-        const ns = (nz * COLS + nx) * 8 + nd;
+        const ns = (nz * this.cols + nx) * 8 + nd;
         if (ng + 1e-6 < gScore[ns]) {
           gScore[ns] = ng;
           prev[ns] = s;
-          open.push(ng + h(nz * COLS + nx), ns);
+          open.push(ng + h(nz * this.cols + nx), ns);
         }
       }
     }
@@ -390,5 +425,5 @@ function dedupe(points: Vec2[]): Vec2[] {
   return out;
 }
 
-/** Shared nav grid for Meridian Market. */
+/** Shared nav grid for Meridian Market, ground floor. */
 export const NAV = new NavGrid();

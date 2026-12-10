@@ -90,13 +90,13 @@ export function nextTripStop(shopper: GroupPlan['shoppers'][number], live: Shopp
 export function shopperPosition(
   shopper: GroupPlan['shoppers'][number],
   live: ShopperLive,
-): { x: number; z: number; label: string } {
+): { x: number; z: number; level: number; label: string } {
   const stop = nextTripStop(shopper, live);
   if (!stop) {
     const checkout = shopper.plan.checkout;
-    return { x: checkout.x, z: checkout.z, label: checkout.short };
+    return { x: checkout.x, z: checkout.z, level: checkout.level ?? 0, label: checkout.short };
   }
-  return { x: stop.x, z: stop.z, label: stop.short };
+  return { x: stop.x, z: stop.z, level: stop.level ?? 0, label: stop.short };
 }
 
 export function stopsDone(shopper: GroupPlan['shoppers'][number], live: ShopperLive): number {
