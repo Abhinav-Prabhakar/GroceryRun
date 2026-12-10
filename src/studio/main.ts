@@ -568,8 +568,8 @@ function underlayHTML(): string {
 // ---------------------------------------------------------------- canvas
 
 function fitView() {
-  const outline = bundle.levels[0].outline;
-  const pad = Math.max(1.4, (outline.x1 - outline.x0) * 0.05);
+  const outline = level().outline;
+  const pad = Math.max(1.2, (outline.x1 - outline.x0) * 0.05);
   view = {
     x: outline.x0 - pad,
     z: outline.z0 - pad,
@@ -596,8 +596,10 @@ function renderCanvas() {
   };
   display.w = Math.max(view.x + view.w, floorRect.x1 + 1) - display.x;
   display.h = Math.max(view.z + view.h, floorRect.z1 + 1) - display.z;
+  const groundWidth = Math.max(1, bundle.levels[0].outline.x1 - bundle.levels[0].outline.x0);
+  const labelScale = Math.max(0.45, Math.min(1, (floorRect.x1 - floorRect.x0) / groundWidth));
 
-  canvasHost.innerHTML = `<svg id="st-svg" class="tool-${tool}" viewBox="${view.x} ${view.z} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(bundle.name)} floor plan editor">
+  canvasHost.innerHTML = `<svg id="st-svg" class="tool-${tool}" style="--st-label-scale:${labelScale.toFixed(2)}" viewBox="${view.x} ${view.z} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(bundle.name)} floor plan editor">
     <defs>
       <pattern id="st-grid" width="1" height="1" patternUnits="userSpaceOnUse">
         <path d="M1 0H0V1" fill="none" stroke="rgba(16,56,44,.07)" stroke-width=".018"/>
@@ -638,7 +640,7 @@ function renderCanvas() {
 
   updateCursorLabel();
   const zoomLabel = document.getElementById('st-zoom-label');
-  const outline = bundle.levels[0].outline;
+  const outline = level().outline;
   if (zoomLabel) zoomLabel.textContent = `${Math.round(((outline.x1 - outline.x0 + 3) / view.w) * 100)}%`;
   const floorLabel = document.getElementById('st-floor-label');
   if (floorLabel) floorLabel.textContent = floor.short;
@@ -670,6 +672,7 @@ function zoneSVG(zone: BundleZone): string {
 }
 
 function stopSVG(stops: BundleStop[], checkout: boolean): string {
+  const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
   return stops.map((stop) => {
     const selected = selection?.kind && (selection.kind === 'stop' || selection.kind === 'checkout') && selection.id === stop.id;
     if (checkout) {
@@ -680,10 +683,36 @@ function stopSVG(stops: BundleStop[], checkout: boolean): string {
       </g>`;
     }
     const cls = stop.kind === 'entrance' ? 'is-entrance' : stop.kind === 'cart' ? 'is-cart' : stop.kind === 'produce' ? 'is-produce' : stop.kind === 'service' ? 'is-service' : '';
+    const width = stop.short.length * 0.185;
+    let labelY = stop.z + 0.1;
+    let labelX = stop.x + 0.34;
+    let anchor = 'start';
+    let placedLabel = false;
+    for (const dy of [0.1, -0.32, 0.48, -0.7, 0.86]) {
+      for (const side of [1, -1]) {
+        const box = side === 1
+          ? { x0: stop.x + 0.3, x1: stop.x + 0.42 + width, y0: stop.z + dy - 0.26, y1: stop.z + dy + 0.06 }
+          : { x0: stop.x - 0.42 - width, x1: stop.x - 0.3, y0: stop.z + dy - 0.26, y1: stop.z + dy + 0.06 };
+        const hitsStop = stops.some((other) => other.id !== stop.id
+          && other.x > box.x0 - 0.28 && other.x < box.x1 + 0.28
+          && other.z > box.y0 - 0.28 && other.z < box.y1 + 0.28);
+        const hitsLabel = placed.some((row) => box.x0 < row.x1 + 0.05 && box.x1 > row.x0 - 0.05 && box.y0 < row.y1 && box.y1 > row.y0);
+        if (!hitsStop && !hitsLabel) {
+          labelY = stop.z + dy;
+          labelX = side === 1 ? stop.x + 0.34 : stop.x - 0.34;
+          anchor = side === 1 ? 'start' : 'end';
+          placed.push(box);
+          placedLabel = true;
+          break;
+        }
+      }
+      if (placedLabel) break;
+    }
+    if (!placedLabel) placed.push({ x0: stop.x + 0.3, x1: stop.x + 0.42 + width, y0: stop.z - 0.16, y1: stop.z + 0.16 });
     return `<g data-kind="stop" data-id="${esc(stop.id)}" class="st-hit st-stop ${cls}">
       <circle class="core" cx="${stop.x}" cy="${stop.z}" r=".27"/>
       <circle class="pip" cx="${stop.x}" cy="${stop.z}" r=".1"/>
-      <text x="${stop.x + 0.34}" y="${stop.z + 0.1}">${esc(stop.short)}</text>
+      <text x="${labelX}" y="${labelY}"${anchor === 'end' ? ' text-anchor="end"' : ''}>${esc(stop.short)}</text>
       ${selected ? `<circle class="st-flash" cx="${stop.x}" cy="${stop.z}" r=".55"/>` : ''}
     </g>`;
   }).join('');
@@ -1389,6 +1418,7 @@ function action(name: string, target: HTMLElement) {
     case 'level':
       levelId = Number(target.dataset.level);
       selection = null;
+      didFit = false;
       renderPanel();
       renderCanvas();
       renderRight();
@@ -1553,7 +1583,7 @@ function duplicateStore() {
   copy.name = `${bundle.name} (studio)`;
   copy.source = 'studio';
   copy.version = '0.1.0';
-  copy.notes = 'Duplicated from the Meridian demo. Trace the real floor over the top.';
+  copy.notes = `Duplicated from ${bundle.name}. Trace the real floor over the top.`;
   copy.itemStops = {};
   bundles = [...bundles, copy];
   saveLibrary({ version: 1, bundles, updatedAt: Date.now() });

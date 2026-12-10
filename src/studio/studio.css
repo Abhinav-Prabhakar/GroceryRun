@@ -432,7 +432,7 @@ button { cursor: pointer; }
 .st-zone-label {
   fill: rgba(16, 56, 44, 0.52);
   font-family: var(--sans);
-  font-size: 0.34px;
+  font-size: calc(0.34px * var(--st-label-scale, 1));
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -449,14 +449,14 @@ button { cursor: pointer; }
 .st-fixture-label {
   fill: rgba(16, 56, 44, 0.44);
   font-family: var(--sans);
-  font-size: 0.28px;
+  font-size: calc(0.28px * var(--st-label-scale, 1));
   font-weight: 550;
   letter-spacing: 0.03em;
   pointer-events: none;
 }
 .st-ghost { opacity: 0.1; pointer-events: none; }
 .st-mezz-outline { fill: rgba(16, 56, 44, 0.035); stroke: rgba(16, 56, 44, 0.38); stroke-width: 0.06; stroke-dasharray: 0.22 0.15; }
-.st-mezz-label { fill: rgba(16, 56, 44, 0.42); font-family: var(--sans); font-size: 0.3px; letter-spacing: 0.14em; }
+.st-mezz-label { fill: rgba(16, 56, 44, 0.42); font-family: var(--sans); font-size: calc(0.3px * var(--st-label-scale, 1)); letter-spacing: 0.14em; }
 
 .st-stop { cursor: move; }
 .st-stop circle.core { fill: #fbf8f0; stroke: #10382c; stroke-width: 0.09; }
@@ -469,15 +469,15 @@ button { cursor: pointer; }
 .st-stop text {
   fill: #10382c;
   font-family: var(--sans);
-  font-size: 0.3px;
+  font-size: calc(0.3px * var(--st-label-scale, 1));
   font-weight: 600;
   paint-order: stroke;
   stroke: #faf6ea;
-  stroke-width: 0.08px;
+  stroke-width: calc(0.08px * var(--st-label-scale, 1));
   stroke-linejoin: round;
 }
 .st-checkout rect { fill: #10382c; stroke: #fbf8f0; stroke-width: 0.05; }
-.st-checkout text { fill: #10382c; font-family: var(--sans); font-size: 0.27px; font-weight: 600; }
+.st-checkout text { fill: #10382c; font-family: var(--sans); font-size: calc(0.27px * var(--st-label-scale, 1)); font-weight: 600; }
 .st-portal {
   fill: rgba(217, 164, 65, 0.9);
   stroke: #10382c;

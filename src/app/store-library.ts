@@ -106,7 +106,7 @@ export function blankStore(name: string, width = 24, depth = 18, levels = 1): St
     { id: 'basket-stack', kind: 'block' as const, x0: x1 - 4.4, x1: x1 - 3.7, z0: z1 - 3.2, z1: z1 - 2.6, height: 0.7, label: 'Basket stack' },
     { id: 'lane-1', kind: 'checkout' as const, x0: -3.2, x1: -2.3, z0: z1 - 7, z1: z1 - 6.1, height: 1.1, label: 'Lane 1 belt' },
     { id: 'lane-2', kind: 'checkout' as const, x0: -0.5, x1: 0.4, z0: z1 - 7, z1: z1 - 6.1, height: 1.1, label: 'Lane 2 belt' },
-    { id: 'gondola-1', kind: 'gondola' as const, x0: -2.6, x1: -1.5, z0: -2, z1: 3, height: 1.9, label: 'First gondola' },
+    { id: 'gondola-1', kind: 'gondola' as const, x0: -2.6, x1: -1.5, z0: -2, z1: 1.9, height: 1.9, label: 'First gondola' },
   ];
   const stops: BundleStop[] = [
     {
@@ -123,7 +123,7 @@ export function blankStore(name: string, width = 24, depth = 18, levels = 1): St
     },
     {
       id: 'first-shelf', name: 'First shelf', short: 'First shelf', zone: 'aisles' as const, zoneLabel: 'Aisles',
-      side: 'centre' as const, shelf: 'Drag me onto a shelf face', x: -4.4, z: 0.5, kind: 'shelf' as const, dwell: 9,
+      side: 'west' as const, shelf: 'West face · drag me along the shelf', x: -3.05, z: 0.5, kind: 'shelf' as const, dwell: 9,
     },
   ];
   const checkouts = [-2.75, 0.05].map((x, index) => ({

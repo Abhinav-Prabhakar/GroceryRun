@@ -406,12 +406,18 @@ export function validateStore(bundle: StoreBundle): StoreIssue[] {
     if (bundle.itemStops[item.id]) continue;
     categoryUse.set(item.category, (categoryUse.get(item.category) ?? 0) + 1);
   }
+  const mappedCategories = [...categoryUse.keys()].filter((category) => bundle.categoryStops[category]).length;
+  if (categoryUse.size && mappedCategories === 0) {
+    add('category', 'warning', `No category is mapped yet: all ${categoryUse.size} fall back to the first shelf. Open List coverage to place them.`);
+  }
   for (const [category, count] of categoryUse) {
     const stopId = bundle.categoryStops[category];
     if (!stopId) {
-      add('category', 'warning', `${count} ${category.replace(/-/g, ' ')} lines have no shelf in this store.`, {
-        ref: category,
-      });
+      if (mappedCategories > 0) {
+        add('category', 'warning', `${count} ${category.replace(/-/g, ' ')} lines have no shelf in this store.`, {
+          ref: category,
+        });
+      }
       continue;
     }
     const stop = compiled.stopById.get(stopId);
