@@ -127,3 +127,7 @@ Screenshot URLs: `?pose=hero` · `?pose=aisles` · `?shot=1` hides the HUD · `?
 ## Credits
 
 CC0 textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com); Fraunces and Inter under the SIL Open Font License. Full attribution in [CREDITS.md](CREDITS.md). Code [MIT licensed](LICENSE); the generated artwork and baked assets are free to reuse with the project.
+
+---
+
+<sub><b>Next act:</b> <a href="PLAN.md">GroceryRun, the shopping optimizer</a> — list to route, bagging, voice, dynamic replanning and multi-shopper.</sub>
