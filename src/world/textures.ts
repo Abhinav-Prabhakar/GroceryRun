@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../utils/seed';
+import { asset } from '../utils/base';
 
 /**
  * Texture library. Prefers the hand-prepared CC0 texture set in
@@ -35,7 +36,7 @@ export class TextureLibrary {
 
   async load(): Promise<void> {
     try {
-      const res = await fetch('/textures/manifest.json', { cache: 'no-cache' });
+      const res = await fetch(asset('textures/manifest.json'), { cache: 'no-cache' });
       if (res.ok) {
         const json = (await res.json()) as Manifest | TextureEntry[];
         this.manifest = Array.isArray(json) ? { materials: json } : json;
@@ -69,7 +70,7 @@ export class TextureLibrary {
     const files = entry.files ?? entry;
     const path = (files as Record<string, string | undefined>)[kind];
     if (!path) return undefined;
-    const url = path.startsWith('/') ? path : `/textures/${path}`.replace(/\/+/g, '/');
+    const url = path.startsWith('/') ? asset(path) : asset(`textures/${path}`);
     const cacheKey = `${url}@${repeat}`;
     let tex = this.cache.get(cacheKey);
     if (!tex) {

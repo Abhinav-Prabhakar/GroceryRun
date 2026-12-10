@@ -1,0 +1,68 @@
+{
+  "name": "Meridian Market",
+  "version": "1.0",
+  "updated": "2026-12-09",
+  "description": "A warm, editorial palette for a neighbourhood grocer: forest and paper, with terracotta and ochre for price and season.",
+  "colors": [
+    {
+      "name": "Forest",
+      "hex": "#10382C",
+      "role": "Primary field; type on cream and chalk; wayfinding and aisle signs"
+    },
+    {
+      "name": "Cream",
+      "hex": "#F3EEE3",
+      "role": "Warm paper field; type on forest; menu and poster stock"
+    },
+    {
+      "name": "Chalk",
+      "hex": "#FBFAF6",
+      "role": "Lightest field for price boards and fresh-cut posters"
+    },
+    {
+      "name": "Terracotta",
+      "hex": "#C0603C",
+      "role": "Tomato accent: price stamps, section marks, holiday highlight"
+    },
+    {
+      "name": "Ochre",
+      "hex": "#D9A441",
+      "role": "Secondary accent: prices, seals, illustration highlight"
+    },
+    {
+      "name": "Oak",
+      "hex": "#A9784C",
+      "role": "Bakery band and timber reference"
+    },
+    {
+      "name": "Walnut",
+      "hex": "#4A3428",
+      "role": "Wine poster field and dark timber reference"
+    },
+    {
+      "name": "Ink",
+      "hex": "#151515",
+      "role": "Near-black for high-contrast shelf talkers"
+    }
+  ],
+  "typography": {
+    "display": {
+      "family": "Fraunces",
+      "usage": "Department names, poster headlines, menu headers, wordmark"
+    },
+    "text": {
+      "family": "Inter",
+      "usage": "Descriptors, prices, small caps, wayfinding labels, legal notes"
+    },
+    "rules": [
+      "Department names in all caps, Fraunces 400, 1–2% tracking.",
+      "Poster heroes in Fraunces 300 with generous leading and tight left alignment.",
+      "Small caps are Inter 500–600 at 0.16–0.30em tracking; never fake small caps.",
+      "Hairline rules at 1px and 10–28% ink; avoid boxes unless the box is the sign."
+    ]
+  },
+  "imagery": {
+    "approach": "Vector still lifes and line illustrations only — no stock photography, no AI imagery.",
+    "motifs": "Produce, wheat, coffee, wine, flowers and the monogram, all drawn as solid or hairline vectors."
+  }
+}

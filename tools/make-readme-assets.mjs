@@ -12,7 +12,7 @@ const W = 1600;
 const H = 900;
 const canvas = createCanvas(W, H);
 const ctx = canvas.getContext('2d');
-const src = await loadImage('docs/screens/produce.jpg');
+const src = await loadImage('media/screens/produce.jpg');
 ctx.drawImage(src, 0, 0, W, H);
 
 const top = ctx.createLinearGradient(0, 0, 0, 380);
@@ -46,7 +46,7 @@ y += 74;
 ctx.fillStyle = '#f3eee3';
 ctx.font = '600 68px Fraunces';
 ctx.letterSpacing = '1px';
-ctx.fillText('MERIDIAN MARKET', x, y);
+ctx.fillText('GROCERYRUN', x, y);
 
 y += 22;
 ctx.fillStyle = 'rgba(217, 164, 65, 0.9)';
@@ -56,7 +56,7 @@ y += 38;
 ctx.fillStyle = 'rgba(243, 238, 227, 0.9)';
 ctx.font = '400 20px Inter';
 ctx.letterSpacing = '0px';
-ctx.fillText('A premium neighbourhood grocer, built for sixty frames a second.', x, y);
+ctx.fillText('Spend an evening at Meridian Market. No queue, no checkout.', x, y);
 
 y = H - 92;
 ctx.fillStyle = '#f3eee3';
@@ -75,5 +75,5 @@ ctx.font = '600 12px Inter';
 ctx.letterSpacing = '2.5px';
 ctx.fillText('THREE.JS  /  WEBGL2', W - 86, H - 92);
 
-await writeFile('docs/screens/banner.jpg', await canvas.encode('jpeg', 90));
-console.log('wrote docs/screens/banner.jpg');
+await writeFile('media/screens/banner.jpg', await canvas.encode('jpeg', 90));
+console.log('wrote media/screens/banner.jpg');

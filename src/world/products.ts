@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32, pick, RNG } from '../utils/seed';
+import { asset } from '../utils/base';
 
 export type ProductShape =
   | 'box' | 'bag' | 'can' | 'bottle' | 'tub' | 'jar' | 'carton' | 'pouch' | 'tray';
@@ -114,9 +115,9 @@ export class ProductSystem {
   }
 
   async load(): Promise<void> {
-    const catalog = await this.loadJson<Catalog>('/products/catalog.json') ??
+    const catalog = await this.loadJson<Catalog>(asset('products/catalog.json')) ??
       await this.loadJson<Catalog>('/src/data/catalog.json');
-    const tagDef = await this.loadJson<TagCatalog>('/products/tags.json') ??
+    const tagDef = await this.loadJson<TagCatalog>(asset('products/tags.json')) ??
       await this.loadJson<TagCatalog>('/src/data/tags.json');
 
     if (catalog && catalog.atlases?.length && catalog.products?.length) {
@@ -154,8 +155,8 @@ export class ProductSystem {
     }
   }
 
-  private async loadTexture(url: string): Promise<THREE.Texture> {
-    const tex = await new THREE.TextureLoader().loadAsync(url);
+  private async loadTexture(path: string): Promise<THREE.Texture> {
+    const tex = await new THREE.TextureLoader().loadAsync(asset(path));
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     tex.minFilter = THREE.LinearMipmapLinearFilter;

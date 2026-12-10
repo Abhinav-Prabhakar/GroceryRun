@@ -9,6 +9,7 @@ import {
   makeWoodFallback,
   normalMapFromHeight,
 } from './textures';
+import { asset } from '../utils/base';
 
 /**
  * Material library. Colour variants of painted surfaces are handled with
@@ -424,9 +425,9 @@ export class Materials {
 
   async loadFloorBake(): Promise<boolean> {
     try {
-      const res = await fetch('/bake/floor-light.webp', { method: 'HEAD' });
+      const res = await fetch(asset('bake/floor-light.webp'), { method: 'HEAD' });
       if (!res.ok) return false;
-      const t = await new THREE.TextureLoader().loadAsync('/bake/floor-light.webp');
+      const t = await new THREE.TextureLoader().loadAsync(asset('bake/floor-light.webp'));
       t.colorSpace = THREE.SRGBColorSpace;
       t.flipY = false;
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

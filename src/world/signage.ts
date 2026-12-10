@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Batcher } from './batch';
 import { Materials } from './materials';
 import { AISLE_CENTRES, DEPARTMENTS, FRONT, STORE } from './layout';
+import { asset } from '../utils/base';
 
 /**
  * Environmental graphics. The signage set is delivered as print-ready WebP
@@ -29,7 +30,7 @@ export class SignLibrary {
 
   async load(): Promise<void> {
     try {
-      const res = await fetch('/signs/manifest.json');
+      const res = await fetch(asset('signs/manifest.json'));
       if (!res.ok) return;
       const m = (await res.json()) as Manifest;
       for (const e of m.entries) this.entries.set(e.id, e);
@@ -48,7 +49,7 @@ export class SignLibrary {
     if (cached) return cached;
     const e = this.entries.get(id);
     if (!e) return null;
-    const t = new THREE.TextureLoader().load(`/signs/${e.file}`);
+    const t = new THREE.TextureLoader().load(asset(`signs/${e.file}`));
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     this.textures.set(id, t);

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
+<title id="t">Meridian Market — roundel</title>
+<desc id="d">Forest green roundel with the cream Meridian monogram.</desc>
+
+  <circle cx="256" cy="256" r="252" fill="#10382C"/>
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#F3EEE3" stroke-opacity="0.45" stroke-width="2"/>
+  <g transform="translate(86 86) scale(0.672)" stroke="#F3EEE3" fill="none" stroke-linecap="butt" stroke-linejoin="miter">
+    <line x1="256" y1="96" x2="256" y2="416" stroke-width="3.4" stroke-opacity="0.6"/>
+    <path d="M128 390 L128 122 L256 330 L384 122 L384 390" stroke-width="29"/>
+  </g>
+</svg>

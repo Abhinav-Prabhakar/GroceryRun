@@ -1,9 +1,9 @@
 {
-  "name": "meridian-market",
+  "name": "grocery-run",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A photo-real, walkable supermarket interior built with Three.js",
+  "description": "GroceryRun \u2014 a photo-real, walkable supermarket interior built with Three.js",
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
@@ -13,7 +13,8 @@
     "gen:products": "node tools/gen-products.mjs",
     "gen:signage": "node tools/gen-signage.mjs",
     "gen:textures": "node tools/prep-textures.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "build:pages": "tsc --noEmit && GITHUB_PAGES=1 vite build && node tools/pages-post.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
