@@ -6,13 +6,13 @@ import type { RouteProfileId } from './engine/types';
 import { describeLeg } from './app/directions';
 import {
   openLostDialog, openMoveDialog, openSkipDialog, openSwapDialog, openVoiceDialog, closeDialogs,
-  openDialog,
+  openDialog, openHandoffDialog,
 } from './app/dialogs';
 import { closeTwinOverlay, openTwinOverlay } from './app/twin';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
   isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
-  adoptGroupRun, advanceGroupShopper, finishGroupRun, joinGroupRun, savePrefs, S, setGroupAuto,
+  adoptGroupRun, advanceGroupShopper, beginJoinRoom, cancelJoinRoom, finishGroupRun, handoffGroupNext, briefKey, resumeGroupRun, savePrefs, S, setGroupAuto,
   setProfile, setPtt, setSyncStatus, setVoice, skipItem, startGroupRun, startShop, swapItem, takeCart,
   toggleItem, toggleShopperCart, checkoutStop, type SkippedReason,
 } from './app/store';
@@ -38,18 +38,43 @@ let groupAutoTimer = 0;
 
 function openRoom(run = S.groupRun, kind: 'start' | 'snapshot' = 'snapshot', announce = true) {
   if (!run) return;
+  const room = connectRoom(run.code);
+  if (announce) room?.publish(groupRunSnapshot(run), kind);
+}
+
+function openRoomCode(code: string) {
+  connectRoom(code);
+}
+
+let adoptingRoom = false;
+
+function connectRoom(code: string): GroupRoomSync {
   const url = savedSyncUrl();
-  if (room && room.room === run.code && roomUrl === url) {
-    room.publish(groupRunSnapshot(run), kind);
-    return;
-  }
+  if (room && room.room === code && roomUrl === url) return room;
   room?.close();
   roomUrl = url;
   setSyncStatus(url ? 'connecting' : 'local', url ? 'Cloud room' : 'This browser');
-  room = new GroupRoomSync(run.code, url, {
+  room = new GroupRoomSync(code, url, {
     onRun: (incoming) => {
-      adoptGroupRun(incoming);
-      if (S.screen === 'group-live') render();
+      const wasJoining = Boolean(S.joiningRoom);
+      const needsBrief = Boolean(incoming.brief) && S.roomBriefKey !== briefKey(incoming.brief!);
+      const apply = () => {
+        const next = adoptGroupRun(incoming);
+        if (!next) {
+          toast('That room snapshot did not match this store. Ask the host for a fresh code.');
+          return;
+        }
+        if (S.screen === 'group-live') render();
+        if (wasJoining) toast(`Room ${next.code} loaded. The list and the split came with it.`, 4200);
+      };
+      if (needsBrief && !adoptingRoom) {
+        adoptingRoom = true;
+        void withVeil('The room is handing over the list', apply).finally(() => {
+          adoptingRoom = false;
+        });
+      } else {
+        apply();
+      }
     },
     onStatus: (status, detail) => {
       setSyncStatus(status, detail);
@@ -60,7 +85,7 @@ function openRoom(run = S.groupRun, kind: 'start' | 'snapshot' = 'snapshot', ann
       if (S.groupRun && room) room.publish(groupRunSnapshot(S.groupRun), 'snapshot');
     },
   });
-  if (announce) room.publish(groupRunSnapshot(run), kind);
+  return room;
 }
 
 function publishRun(kind: 'start' | 'snapshot' = 'snapshot') {
@@ -465,9 +490,9 @@ function openSyncDialog() {
     <label class="field"><span>Room server URL</span><input id="sync-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://groceryrun-sync.you.workers.dev" value="${esc(current)}" /></label>
     <div class="sync-steps">
       <span>${icon('cloud', 15)} <code>cd services/sync && npx wrangler deploy</code></span>
-      <span>${icon('lock', 15)} No list or receipt leaves the phone — only room events.</span>
+      <span>${icon('lock', 15)} The room shares the list, names and stop progress — never prices, receipts or audio.</span>
       <span>${icon('users', 15)} Without a server, open a second tab to try the same room.</span>
-      <span>${icon('list', 15)} Each phone needs the same list for now — list handoff is the next group gate.</span>
+      <span>${icon('list', 15)} Joining by code brings the host's list and split; nothing to retype.</span>
     </div>
     <div class="dialog-actions">
       <button class="btn ghost" data-close>Keep local</button>
@@ -611,12 +636,12 @@ function handleAction(action: string, el: HTMLElement) {
         <div class="dialog-head">
           <p class="kicker"><span class="rule"></span> Join the group</p>
           <h2>Someone else<br><em>started the run.</em></h2>
-          <p class="dialog-lede">Enter the four-character room code. Plan the same list on this phone first; the room keeps everyone on the same stop. No account, no phone number.</p>
+          <p class="dialog-lede">Enter the room code. The room brings its list, the shopper split and the live routes — nothing to retype. No account, no phone number.</p>
         </div>
         <label class="field"><span>Room code</span><input id="room-code" type="text" inputmode="latin" autocomplete="off" spellcheck="false" maxlength="8" placeholder="7K2M" style="text-transform:uppercase;letter-spacing:.18em;font-size:18px" /></label>
         <div class="sync-steps">
-          ${icon('list', 15)} <span>Same list = same routes. List handoff is the next group gate.</span>
-          ${icon('lock', 15)} <span>Only stop progress is shared, not prices or the receipt.</span>
+          ${icon('list', 15)} <span>The host's list replaces the one on this phone.</span>
+          ${icon('lock', 15)} <span>The room shares the list, names and stop progress — not prices, receipts or audio.</span>
         </div>
         <div class="dialog-actions">
           <button class="btn ghost" data-close>Not now</button>
@@ -632,15 +657,45 @@ function handleAction(action: string, el: HTMLElement) {
         toast('That room code looks short. It is four letters or digits.');
         return;
       }
-      const run = joinGroupRun(code);
-      if (!run) {
-        toast('Plan the same list first, then join the room.');
+      beginJoinRoom(code);
+      closeDialogs();
+      openRoomCode(code);
+      render();
+      toast(`Joining room ${code}. Asking the host for the list and the routes…`, 4200);
+      window.setTimeout(() => {
+        if (S.joiningRoom === code) {
+          toast(`Room ${code} is quiet. Keep the host tab open, or check the room server.`, 5000);
+        }
+      }, 9000);
+      return;
+    }
+    case 'handoff-prompt': {
+      const id = el.dataset.shopper ?? '';
+      if (id) openHandoffDialog(id);
+      return;
+    }
+    case 'handoff-stop': {
+      const from = el.dataset.from ?? '';
+      const to = el.dataset.to ?? '';
+      const result = handoffGroupNext(from, to);
+      if (!result) {
+        toast('That stop has already moved. Check the room and try again.');
         return;
       }
       closeDialogs();
-      openRoom(run, 'snapshot', false);
+      publishRun();
       render();
-      toast(`Joined room ${code}. Waiting for the first update…`);
+      toast(`${result.stop.short} handed to ${result.to.name}. Both routes re-solved.`, 4200);
+      return;
+    }
+    case 'cancel-join': {
+      room?.close();
+      room = null;
+      roomUrl = '';
+      cancelJoinRoom();
+      setSyncStatus('local', 'This browser');
+      render();
+      toast('Left the room. The host keeps their run.');
       return;
     }
     case 'start-group-run': {
@@ -656,7 +711,7 @@ function handleAction(action: string, el: HTMLElement) {
     }
     case 'resume-group-run': {
       if (!S.groupRun) return;
-      S.screen = 'group-live';
+      resumeGroupRun();
       openRoom(S.groupRun, 'snapshot');
       render();
       if (S.groupRun.auto) startGroupAuto();
@@ -1099,12 +1154,9 @@ function boot() {
   const roomCode = new URLSearchParams(location.search).get('room');
   if (roomCode) {
     try {
-      if (!S.items.length && S.rawList.trim()) createPlan(S.rawList, S.profile);
-      const run = joinGroupRun(roomCode);
-      if (run) {
-        openRoom(run, 'snapshot', false);
-        history.replaceState(null, '', location.pathname);
-      }
+      beginJoinRoom(roomCode);
+      openRoomCode(roomCode);
+      history.replaceState(null, '', location.pathname);
     } catch {
       /* a bad invite should leave the normal app intact */
     }

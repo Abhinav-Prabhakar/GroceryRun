@@ -27,16 +27,17 @@ Market floor plan:
   switchback stair or an adjacent lift; level-aware routes, maps, directions,
   replanning and group estimates, with a step-free (lift-only) mode.
 - **Group** — a min-max split with shopper profiles, a live room, per-shopper
-  progress and a Cloudflare Durable Object for separate phones. With no server
-  configured the same room syncs across browser tabs. See `services/sync/`.
+  progress, list handoff by room code and live stop handoffs that rebuild both
+  routes, backed by a Cloudflare Durable Object. With no server configured the
+  same room syncs across browser tabs. See `services/sync/`.
 - **3D twin** at `/twin.html` — the walkthrough and route rail, embedded in the
   planner on demand.
 
 Still deliberately demo-shaped: Meridian Market is the only store, inventory is
-mock, and the group room does not yet hand the list from phone to phone. The
+mock, and leaving a room does not yet redistribute the leaver's stops. The
 mezzanine is a demo vertical, not a captured one. The next gates are a captured
-real two-floor store (`STORE-CAPTURE.md`) to replace it, and group
-claims/handoff.
+real two-floor store (`STORE-CAPTURE.md`) to replace it, and leave/delay
+rebalancing for the group run.
 
 ---
 
@@ -964,8 +965,9 @@ takes a stair; replanning anchors on the current floor; both floors render at
 
 ### Phase 6 — The family run
 
-**Status:** demo live room shipped (local tab sync + Cloudflare Worker scaffold).
-List handoff, claims and late-join invites are the remaining gate.
+**Status:** demo live room shipped: the host's list and split travel with the
+room code, a shopper can hand their next stop to someone else, and both routes
+rebuild in their new order. Leave/delay redistribution is the remaining gate.
 
 **Goal:** one list, several people, one checkout.
 

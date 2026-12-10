@@ -3,7 +3,8 @@
  *
  * A room is one Durable Object holding the latest group-run snapshot. Phones
  * connect over WebSocket, send their own updates and receive everyone else's.
- * The solver, list and receipt stay on each phone; the room only orders events.
+ * The room carries the host's list, split and stop ownership; prices, receipts
+ * and voice stay on each phone.
  *
  * Deploy on the Workers free plan:
  *   cd services/sync && npx wrangler deploy
@@ -15,6 +16,10 @@ type Run = {
   endedAt: number | null;
   auto: boolean;
   live: Record<string, unknown>;
+  brief?: unknown;
+  routes?: Record<string, string[]>;
+  handoffs?: unknown[];
+  seq?: number;
 };
 
 type Env = {

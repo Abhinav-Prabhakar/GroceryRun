@@ -1,4 +1,6 @@
-import type { GroupPlan, TripStop } from '../engine/types';
+import { applyRoutesToGroup } from '../engine/rebuild';
+import { paceSpeed } from '../engine/group';
+import type { GroupPlan, ShopperProfile, TripStop } from '../engine/types';
 
 /** Where a shopper is in their own route. Index counts stops already reached. */
 export type ShopperStatus = 'shopping' | 'checkout' | 'done';
@@ -11,12 +13,36 @@ export type ShopperLive = {
   updatedAt: number;
 };
 
+/** The host's list and profiles, so a phone can join without retyping anything. */
+export type RoomBrief = {
+  version: 1;
+  rawList: string;
+  overrides: Record<string, string>;
+  ignored: string[];
+  shoppers: ShopperProfile[];
+};
+
+export type Handoff = {
+  seq: number;
+  stopId: string;
+  from: string;
+  to: string;
+  at: number;
+};
+
 export type GroupRun = {
   code: string;
   startedAt: number;
   endedAt: number | null;
   auto: boolean;
   live: Record<string, ShopperLive>;
+  /** the list and split travel with the room */
+  brief?: RoomBrief;
+  /** ordered stop ids per shopper; a handoff moves one between routes */
+  routes?: Record<string, string[]>;
+  handoffs?: Handoff[];
+  /** route revision: the newest handoff wins */
+  seq?: number;
 };
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -29,7 +55,39 @@ export function makeRoomCode(): string {
   return code;
 }
 
-export function createGroupRun(group: GroupPlan, now = Date.now()): GroupRun {
+const cloneBrief = (brief?: RoomBrief): RoomBrief | undefined =>
+  brief
+    ? {
+        ...brief,
+        overrides: { ...brief.overrides },
+        ignored: [...brief.ignored],
+        shoppers: brief.shoppers.map((shopper) => ({
+          ...shopper,
+          favourites: [...shopper.favourites],
+        })),
+      }
+    : undefined;
+
+export function routesFromGroup(group: GroupPlan): Record<string, string[]> {
+  const routes: Record<string, string[]> = {};
+  for (const shopper of group.shoppers) {
+    routes[shopper.profile.id] = shopper.plan.stops.map((stop) => stop.id);
+  }
+  return routes;
+}
+
+const cloneRoutes = (routes: Record<string, string[]>): Record<string, string[]> => {
+  const out: Record<string, string[]> = {};
+  for (const [id, list] of Object.entries(routes)) out[id] = [...list];
+  return out;
+};
+
+export function createGroupRun(
+  group: GroupPlan,
+  now = Date.now(),
+  brief?: RoomBrief,
+  routes: Record<string, string[]> = routesFromGroup(group),
+): GroupRun {
   const live: Record<string, ShopperLive> = {};
   for (const shopper of group.shoppers) {
     live[shopper.profile.id] = {
@@ -39,7 +97,17 @@ export function createGroupRun(group: GroupPlan, now = Date.now()): GroupRun {
       updatedAt: now,
     };
   }
-  return { code: makeRoomCode(), startedAt: now, endedAt: null, auto: false, live };
+  return {
+    code: makeRoomCode(),
+    startedAt: now,
+    endedAt: null,
+    auto: false,
+    live,
+    brief: cloneBrief(brief),
+    routes: cloneRoutes(routes),
+    handoffs: [],
+    seq: 0,
+  };
 }
 
 export function shopperOf(group: GroupPlan, profileId: string) {
@@ -59,7 +127,7 @@ export function advanceShopper(
   const total = shopper.plan.stops.length;
 
   let next: ShopperLive;
-  if (current.status === 'checkout' || current.index >= total) {
+  if (current.status === 'checkout') {
     next = { ...current, index: total, status: 'done', updatedAt: now };
   } else if (current.index >= total - 1) {
     next = { ...current, index: total, status: 'checkout', updatedAt: now };
@@ -121,24 +189,112 @@ export function remainingSeconds(
   return Math.max(0, shopper.plan.duration - elapsed);
 }
 
+export type HandoffResult = {
+  group: GroupPlan;
+  routes: Record<string, string[]>;
+  stop: TripStop;
+  from: ShopperProfile;
+  to: ShopperProfile;
+};
+
+/**
+ * Hand the next stop from one shopper to another. The stop moves to the front
+ * of the receiver's remaining route; both routes are rebuilt from the door in
+ * their new order. Only the next stop can move, so nobody's finished prefix
+ * of stops is disturbed.
+ */
+export function handoffNextStop(
+  group: GroupPlan,
+  run: GroupRun,
+  fromId: string,
+  toId: string,
+): HandoffResult | null {
+  if (run.endedAt || fromId === toId) return null;
+  const fromLive = run.live[fromId];
+  const toLive = run.live[toId];
+  if (!fromLive || !toLive) return null;
+  if (fromLive.status !== 'shopping' || toLive.status !== 'shopping') return null;
+  const fromShopper = shopperOf(group, fromId);
+  const toShopper = shopperOf(group, toId);
+  if (!fromShopper || !toShopper) return null;
+  const stop = fromShopper.plan.stops[fromLive.index];
+  if (!stop) return null;
+
+  const routes = cloneRoutes(run.routes ?? routesFromGroup(group));
+  const fromRoute = routes[fromId];
+  const toRoute = routes[toId];
+  if (!fromRoute || !toRoute) return null;
+  const at = fromRoute.indexOf(stop.id);
+  if (at < 0) return null;
+  fromRoute.splice(at, 1);
+  toRoute.splice(Math.min(toLive.index, toRoute.length), 0, stop.id);
+
+  const nextGroup = applyRoutesToGroup(group, routes, { speedFor: paceSpeed });
+  return {
+    group: nextGroup,
+    routes,
+    stop,
+    from: fromShopper.profile,
+    to: toShopper.profile,
+  };
+}
+
+export function recordHandoff(
+  run: GroupRun,
+  routes: Record<string, string[]>,
+  stopId: string,
+  from: string,
+  to: string,
+  now = Date.now(),
+): GroupRun {
+  const seq = (run.seq ?? 0) + 1;
+  return {
+    ...run,
+    routes: cloneRoutes(routes),
+    seq,
+    handoffs: [...(run.handoffs ?? []), { seq, stopId, from, to, at: now }],
+  };
+}
+
 /** Merge two copies of a room by per-shopper timestamp; the newest edit wins. */
 export function mergeRuns(local: GroupRun, incoming: GroupRun): GroupRun {
   if (incoming.code !== local.code) return local;
-  if (incoming.startedAt > local.startedAt) return incoming;
-  if (local.startedAt > incoming.startedAt) return local;
+  const incomingNewer = incoming.startedAt > local.startedAt;
+  const base = incomingNewer ? incoming : local;
   const live: Record<string, ShopperLive> = { ...local.live };
   for (const [id, row] of Object.entries(incoming.live)) {
     const current = live[id];
     if (!current || row.updatedAt > current.updatedAt) live[id] = row;
   }
+
+  const localSeq = local.seq ?? 0;
+  const incomingSeq = incoming.seq ?? 0;
+  const takeIncomingRoutes =
+    Boolean(incoming.routes) &&
+    (incomingSeq > localSeq || (incomingSeq === localSeq && incomingNewer));
+  const handoffs = new Map<number, Handoff>();
+  for (const row of [...(local.handoffs ?? []), ...(incoming.handoffs ?? [])]) {
+    handoffs.set(row.seq, row);
+  }
+
   return {
-    ...local,
+    ...base,
     live,
     endedAt: incoming.endedAt ?? local.endedAt,
-    auto: incoming.endedAt ? false : local.auto,
+    auto: incoming.endedAt || local.endedAt ? false : base.auto,
+    brief: cloneBrief(base.brief ?? incoming.brief ?? local.brief),
+    routes: takeIncomingRoutes ? cloneRoutes(incoming.routes!) : local.routes ? cloneRoutes(local.routes) : undefined,
+    seq: Math.max(localSeq, incomingSeq),
+    handoffs: [...handoffs.values()].sort((a, b) => a.seq - b.seq),
   };
 }
 
 export function groupRunSnapshot(run: GroupRun): GroupRun {
-  return { ...run, live: { ...run.live } };
+  return {
+    ...run,
+    live: { ...run.live },
+    brief: cloneBrief(run.brief),
+    routes: run.routes ? cloneRoutes(run.routes) : undefined,
+    handoffs: run.handoffs ? run.handoffs.map((row) => ({ ...row })) : undefined,
+  };
 }

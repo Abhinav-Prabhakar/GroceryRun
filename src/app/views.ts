@@ -82,7 +82,7 @@ export function homeView(): string {
           <span>${icon('weight', 15)} Heavy base · soft on top</span>
           <span>${icon('mic', 15)} Hands-free in the aisles</span>
         </div>
-        <p class="hero-fine reveal d4">${icon('lock', 13)} Local-first. No account, no tracking. Your list stays on this device.</p>
+        <p class="hero-fine reveal d4">${icon('lock', 13)} Local-first. No account, no tracking. Your list stays on this device unless you join a room.</p>
       </div>
 
       <div class="list-card reveal d2" id="list-card">
@@ -794,7 +794,7 @@ export function groupView(): string {
     </div>` : ''}
 
     <div class="group-footnote">
-      <p>${icon('info', 13)} Start the room to see live status. With no server configured it syncs across tabs on this device; connect the included Cloudflare Worker for separate phones.</p>
+      <p>${icon('info', 13)} Start the room to see live status. A phone that joins with the code gets this list and split automatically. With no server configured it syncs across tabs on this device; connect the included Cloudflare Worker for separate phones.</p>
       <button class="btn link" data-action="open-group" title="Re-plan with current settings">${icon('refresh', 13)} Rebalance</button>
     </div>
   </div>`;
@@ -849,6 +849,7 @@ function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
       <button class="btn ${live.status === 'done' ? 'ghost' : 'primary'} small" data-action="group-advance" data-shopper="${esc(shopper.profile.id)}" ${live.status === 'done' ? 'disabled' : ''}>
         ${icon(live.status === 'done' ? 'check' : 'arrow', 14)} ${cta}
       </button>
+      ${live.status === 'shopping' && next ? `<button class="mini-action" data-action="handoff-prompt" data-shopper="${esc(shopper.profile.id)}">${icon('users', 13)} Hand off</button>` : ''}
       <button class="mini-action" data-action="open-twin-plan" data-shopper="${esc(shopper.profile.id)}">${icon('cube', 13)} 3D route</button>
     </div>
   </article>`;
@@ -857,6 +858,22 @@ function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
 export function groupLiveView(): string {
   const group = S.group;
   const run = S.groupRun;
+  if (S.joiningRoom && (!group || !run)) {
+    return `<div class="group-live-page join-page">
+      <div class="join-card">
+        <span class="join-mark">${icon('users', 28)}</span>
+        <p class="kicker"><span class="rule"></span> Group run · room ${esc(S.joiningRoom)}</p>
+        <h1>Waiting for<br><em>the room.</em></h1>
+        <p class="lede">The host is sending the list, the shopper split and the routes. Keep this tab open — the room will fill itself in.</p>
+        <div class="join-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="join-actions">
+          <button class="btn ghost" data-action="cancel-join">${icon('arrow', 15)} Leave the room</button>
+          <button class="btn ghost" data-action="connect-sync">${icon('cloud', 15)} Room server</button>
+        </div>
+        <p class="join-note">${icon('lock', 13)} The room shares the list, names and stop progress — not prices, receipts or audio.</p>
+      </div>
+    </div>`;
+  }
   if (!group || !run) {
     return `<div class="empty-page">
       <p class="kicker">Group run</p>
@@ -870,6 +887,12 @@ export function groupLiveView(): string {
   const elapsed = ((run.endedAt ?? Date.now()) - run.startedAt) / 1000;
   const picked = group.shoppers.reduce((sum, row) => sum + itemsPicked(row, run.live[row.profile.id] ?? { profileId: row.profile.id, index: 0, status: 'shopping', updatedAt: 0 }), 0);
   const totalItems = group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  const lastHandoff = [...(run.handoffs ?? [])].sort((a, b) => b.seq - a.seq)[0];
+  const handedStop = lastHandoff
+    ? group.shoppers.flatMap((row) => row.plan.stops).find((stop) => stop.id === lastHandoff.stopId)
+    : null;
+  const handoffFrom = lastHandoff ? group.shoppers.find((row) => row.profile.id === lastHandoff.from) : null;
+  const handoffTo = lastHandoff ? group.shoppers.find((row) => row.profile.id === lastHandoff.to) : null;
   const syncLabel = S.syncStatus === 'live' ? 'Cloud room live' : S.syncStatus === 'connecting' ? 'Joining the cloud room' : S.syncStatus === 'error' ? 'Cloud room reconnecting' : 'Same-browser demo';
 
   return `
@@ -906,6 +929,12 @@ export function groupLiveView(): string {
       <button class="btn ghost small" data-action="open-twin">${icon('cube', 14)} See the store</button>
     </div>` : ''}
 
+    ${lastHandoff && handedStop && handoffFrom && handoffTo ? `<div class="gl-handoff">
+      <span class="gl-handoff-mark">${icon('users', 16)}</span>
+      <div><strong>${esc(handedStop.short)} handed to ${esc(handoffTo.profile.name)}.</strong><small>${esc(handoffFrom.profile.name)}'s route and ${esc(handoffTo.profile.name)}'s route were rebuilt in their new order.</small></div>
+      <span class="gl-handoff-seq">#${lastHandoff.seq}</span>
+    </div>` : ''}
+
     <div class="gl-grid">
       ${group.shoppers.map((shopper) => groupLiveCard(shopper, run.live[shopper.profile.id] ?? { profileId: shopper.profile.id, index: 0, status: 'shopping', updatedAt: run.startedAt })).join('')}
     </div>
@@ -932,7 +961,7 @@ export function groupLiveView(): string {
         <small>${S.syncStatus === 'live'
           ? 'Every tap travels through the Cloudflare room. Close a tab and the run keeps going.'
           : S.syncStatus === 'local'
-            ? 'Open this page in a second tab to see the same room move. For phones, connect the included Cloudflare Worker and plan the same list on each.'
+            ? 'Open this page in a second tab to see the same room move. For phones, connect the included Cloudflare Worker and join with the room code — the list comes with it.'
             : S.syncDetail}</small>
       </div>
       <button class="btn ghost small" data-action="connect-sync">${icon('cloud', 14)} ${S.syncStatus === 'live' ? 'Change room server' : 'Connect sync'}</button>

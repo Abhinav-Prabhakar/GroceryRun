@@ -1,7 +1,11 @@
 import { levelOf, routeBetween } from '../engine/floors';
 import { parseList, lineFromChoice, type ParsedList, type Unresolved } from '../engine/parse';
-import { planGroup, recommendedShoppers } from '../engine/group';
-import { advanceShopper, createGroupRun, mergeRuns, type GroupRun } from './group-run';
+import { paceSpeed, planGroup, recommendedShoppers } from '../engine/group';
+import { applyRoutesToGroup } from '../engine/rebuild';
+import {
+  advanceShopper, createGroupRun, handoffNextStop, mergeRuns, recordHandoff, routesFromGroup,
+  type GroupRun, type HandoffResult, type RoomBrief,
+} from './group-run';
 import { solveRoute } from '../engine/solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
 import type {
@@ -77,6 +81,8 @@ export type AppState = {
   shoppers: ShopperProfile[];
   group: GroupPlan | null;
   groupRun: GroupRun | null;
+  joiningRoom: string | null;
+  roomBriefKey: string | null;
   syncStatus: 'local' | 'connecting' | 'live' | 'error';
   syncDetail: string;
   notice: string | null;
@@ -109,6 +115,8 @@ export const S: AppState = {
   shoppers: [],
   group: null,
   groupRun: null,
+  joiningRoom: null,
+  roomBriefKey: null,
   syncStatus: 'local',
   syncDetail: 'This browser',
   notice: null,
@@ -463,21 +471,67 @@ export function openGroup() {
 export function startGroupRun(): GroupRun | null {
   if (!S.group) refreshGroup();
   if (!S.group) return null;
-  S.groupRun = createGroupRun(S.group);
+  const brief = roomBrief();
+  S.roomBriefKey = briefKey(brief);
+  S.groupRun = createGroupRun(S.group, Date.now(), brief, routesFromGroup(S.group));
+  S.joiningRoom = null;
   S.screen = 'group-live';
   return S.groupRun;
 }
 
-export function joinGroupRun(code: string): GroupRun | null {
-  if (!S.items.length) parseCurrent();
-  if (!S.items.length) return null;
+export function roomBrief(): RoomBrief {
   ensureShoppers();
-  if (!S.group) S.group = planGroup(S.items, S.shoppers);
-  const run = createGroupRun(S.group, 0);
-  run.code = code.trim().toUpperCase().slice(0, 8);
-  S.groupRun = run;
+  return {
+    version: 1,
+    rawList: S.rawList,
+    overrides: { ...S.overrides },
+    ignored: [...S.ignored],
+    shoppers: S.shoppers.map((shopper) => ({ ...shopper, favourites: [...shopper.favourites] })),
+  };
+}
+
+export function briefKey(brief: RoomBrief): string {
+  return JSON.stringify([brief.rawList, brief.overrides, brief.ignored, brief.shoppers]);
+}
+
+/**
+ * Join a room without a local plan. The room's first snapshot carries the
+ * host's list and split; until then the live screen waits for it.
+ */
+export function beginJoinRoom(code: string): string {
+  const clean = code.trim().toUpperCase().slice(0, 8);
+  S.joiningRoom = clean;
+  S.groupRun = null;
+  S.group = null;
+  S.roomBriefKey = null;
   S.screen = 'group-live';
-  return run;
+  return clean;
+}
+
+export function cancelJoinRoom(): void {
+  S.joiningRoom = null;
+  S.groupRun = null;
+  S.screen = S.group ? 'group' : 'home';
+}
+
+function applyRoomBrief(brief: RoomBrief): GroupPlan | null {
+  S.rawList = brief.rawList;
+  S.overrides = { ...brief.overrides };
+  S.ignored = [...brief.ignored];
+  S.shoppers = brief.shoppers.map((shopper) => ({ ...shopper, favourites: [...shopper.favourites] }));
+  S.roomBriefKey = briefKey(brief);
+  const parsed = parseCurrent();
+  if (!parsed.items.length) return null;
+  const plan = solveRoute(parsed.items, S.profile);
+  resetRun();
+  S.items = parsed.items;
+  S.plan = plan;
+  S.initialPlan = plan;
+  S.initialItems = parsed.items.map((item) => ({ ...item }));
+  S.plans = { [S.profile]: plan };
+  S.group = planGroup(parsed.items, S.shoppers);
+  savePrefs();
+  return S.group;
 }
 
 export function advanceGroupShopper(profileId: string): GroupRun | null {
@@ -492,20 +546,65 @@ export function setGroupAuto(auto: boolean): GroupRun | null {
   return S.groupRun;
 }
 
+/** Re-enter the room without losing a handoff made since the plan screen. */
+export function resumeGroupRun(): GroupRun | null {
+  if (!S.groupRun) return null;
+  if (S.groupRun.routes) {
+    const group = S.group ?? refreshGroup();
+    if (group) S.group = applyRoutesToGroup(group, S.groupRun.routes, { speedFor: paceSpeed });
+  }
+  S.screen = 'group-live';
+  return S.groupRun;
+}
+
 export function finishGroupRun(now = Date.now()): GroupRun | null {
   if (!S.groupRun) return null;
   S.groupRun = { ...S.groupRun, endedAt: now, auto: false };
   return S.groupRun;
 }
 
+/** Hand one shopper's next stop to another and rebuild both routes. */
+export function handoffGroupNext(fromId: string, toId: string): HandoffResult | null {
+  if (!S.group || !S.groupRun) return null;
+  const result = handoffNextStop(S.group, S.groupRun, fromId, toId);
+  if (!result) return null;
+  S.group = result.group;
+  S.groupRun = recordHandoff(S.groupRun, result.routes, result.stop.id, fromId, toId);
+  const source = S.group.shoppers.find((row) => row.profile.id === fromId);
+  const live = S.groupRun.live[fromId];
+  if (source && live && !source.plan.stops.length && live.status === 'shopping') {
+    S.groupRun = {
+      ...S.groupRun,
+      live: { ...S.groupRun.live, [fromId]: { ...live, index: 0, status: 'checkout', updatedAt: Date.now() } },
+    };
+  }
+  return result;
+}
+
 /** Merge a room snapshot from another tab or phone. */
 export function adoptGroupRun(run: GroupRun): GroupRun | null {
+  if (run.brief) {
+    const key = briefKey(run.brief);
+    if (S.roomBriefKey !== key) {
+      const group = applyRoomBrief(run.brief);
+      if (!group) return null;
+    }
+  } else if (!S.group) {
+    return null;
+  }
   if (!S.group) return null;
+
   const known = new Set(S.group.shoppers.map((row) => row.profile.id));
   if (!Object.keys(run.live).every((id) => known.has(id))) return null;
-  S.groupRun = S.groupRun && S.groupRun.code === run.code ? mergeRuns(S.groupRun, run) : run;
+  const previous = S.groupRun;
+  const next = previous && previous.code === run.code ? mergeRuns(previous, run) : run;
+  if (next.routes && (!previous || (next.seq ?? 0) > (previous.seq ?? 0))) {
+    S.group = applyRoutesToGroup(S.group, next.routes, { speedFor: paceSpeed });
+  }
+  S.groupRun = next;
+  S.joiningRoom = null;
   S.screen = 'group-live';
-  return S.groupRun;
+  return next;
 }
 
 export function setSyncStatus(status: AppState['syncStatus'], detail: string) {

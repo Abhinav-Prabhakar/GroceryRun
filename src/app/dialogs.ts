@@ -3,7 +3,8 @@ import { STOP_BY_ID } from '../engine/stops';
 import { ALL_SHOPPING_STOPS } from '../engine/solver';
 import type { LineItem } from '../engine/types';
 import { activeItems, currentStop, S } from './store';
-import { esc, icon, itemTags, plural, tagRow } from './ui';
+import { nextTripStop, remainingSeconds } from './group-run';
+import { compactDuration, esc, icon, itemTags, plural, tagRow } from './ui';
 
 const root = () => document.getElementById('overlay-root')!;
 
@@ -213,6 +214,66 @@ export function openGroupIntro() {
     <div class="dialog-actions">
       <button class="btn ghost" data-close>Keep it solo</button>
       <button class="btn primary" data-action="confirm-group">Plan the group run ${icon('arrow', 15)}</button>
+    </div>
+  `);
+}
+
+/** Hand a shopper's next stop to someone else in the live room. */
+export function openHandoffDialog(fromId: string) {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) return;
+  const from = group.shoppers.find((row) => row.profile.id === fromId);
+  const live = run.live[fromId];
+  if (!from || !live) return;
+  const stop = nextTripStop(from, live);
+  if (!stop || live.status !== 'shopping' || stop.id === from.plan.checkout.id) {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> Hand off a stop</p>
+        <h2>Nothing left<br><em>to hand over.</em></h2>
+        <p class="dialog-lede">${esc(from.profile.name)} is already at the till or finished. The room is up to date.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" data-close>Back to the room</button></div>
+    `);
+    return;
+  }
+
+  const others = group.shoppers.filter((row) => {
+    const rowLive = run.live[row.profile.id];
+    return row.profile.id !== fromId && rowLive?.status === 'shopping';
+  });
+  if (!others.length) {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> Hand off a stop</p>
+        <h2>No one else<br><em>is on the floor.</em></h2>
+        <p class="dialog-lede">Everyone else is at the till or finished. Keep this stop, or hand it over when someone steps back in.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" data-close>Keep it</button></div>
+    `);
+    return;
+  }
+
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Hand off a stop</p>
+      <h2>Who takes<br><em>${esc(stop.short)}?</em></h2>
+      <p class="dialog-lede">${plural(stop.items.length, 'item')} moves to the front of their remaining route. Both routes are rebuilt from the door, so the map and the timings stay honest.</p>
+    </div>
+    <div class="handoff-list">
+      ${others.map((to) => {
+        const toLive = run.live[to.profile.id]!;
+        const next = nextTripStop(to, toLive);
+        return `<button class="handoff-option" data-action="handoff-stop" data-from="${esc(fromId)}" data-to="${esc(to.profile.id)}" style="--shopper:${to.profile.colour}">
+          <span class="avatar">${esc(to.profile.initials)}</span>
+          <span class="handoff-copy"><strong>${esc(to.profile.name)}</strong><small>Next: ${esc(next?.short ?? 'the till')} · ${compactDuration(remainingSeconds(to, toLive))} left</small></span>
+          <span class="handoff-go">${icon('arrow', 14)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep it here</button>
     </div>
   `);
 }

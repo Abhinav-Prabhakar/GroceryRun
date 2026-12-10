@@ -4,9 +4,10 @@ A 90-line Cloudflare Worker that keeps GroceryRun group runs in step. Each room
 is a Durable Object with SQLite storage, so it hibernates when nobody is shopping
 and wakes on the next message. That fits the Workers **free plan**.
 
-The solver, list, receipt and voice stay on each phone. The room only holds the
-latest snapshot: who is on which stop, who is at the till, whether the demo is
-running.
+The solver, receipt and voice stay on each phone. The room holds the latest
+snapshot: the host's list and shopper split, who owns which stop, who is at the
+till, and whether the demo is running. Prices, receipts and audio never leave a
+phone.
 
 ## Deploy
 
@@ -25,8 +26,8 @@ https://groceryrun-sync.<your-subdomain>.workers.dev
 
 On each phone, open **Group → Start the group run → Connect sync** and paste that
 URL once. The host taps **Start the group run** and shares the four-character
-room code; everyone else plans the same list, opens **Group → Join a room** and
-enters the code.
+room code. Everyone else opens **Group → Join a room** and enters the code; the
+list, the shopper split and the routes arrive with the room.
 
 > The URL is stored in the phone's local storage. The app still works with no
 > server: it syncs across tabs of the same browser over `BroadcastChannel`.
@@ -61,8 +62,11 @@ client → { type: "snapshot" | "start", run: GroupRun, client }
 ```
 
 `GroupRun` is the small object in `src/app/group-run.ts`: a code, start/end
-times, and a per-shopper `{ index, status, updatedAt }`. Merges are per-shopper
-last-write-wins, so a late reconnect cannot rewind someone else's stop.
+times, the host's list and shopper split, an ordered stop list per shopper, and
+a per-shopper `{ index, status, updatedAt }`. Merges are per-shopper
+last-write-wins, so a late reconnect cannot rewind someone else's stop. A
+handoff increments `seq` and replaces the route map; the per-shopper progress
+still merges independently.
 
 ## Free-plan notes
 
@@ -76,9 +80,11 @@ last-write-wins, so a late reconnect cannot rewind someone else's stop.
 
 ## What is deliberately not here
 
-- accounts, names or phone numbers;
-- the shopping list, prices, receipts or location history;
+- accounts, phone numbers or location history;
+- prices, receipts or payment details;
 - raw audio, ever.
 
-The next sync step is list handoff: one phone shares the resolved list with the
-room (signed, short-lived), so a group can join without typing it again.
+The room does carry the **shopping list and shopper names** so a phone can join
+without retyping it. Treat the room code like an invite. The next sync step is
+late leave/delay handling: redistributing a departed shopper's remaining stops
+without restarting the run.

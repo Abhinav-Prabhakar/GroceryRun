@@ -5,7 +5,7 @@
 import { estimateTravel, levelOf, PORTALS, routeBetween } from '../src/engine/floors';
 import { parseList } from '../src/engine/parse';
 import { planGroup, recommendedShoppers } from '../src/engine/group';
-import { advanceShopper, createGroupRun, mergeRuns } from '../src/app/group-run';
+import { advanceShopper, createGroupRun, handoffNextStop, mergeRuns, recordHandoff, routesFromGroup } from '../src/app/group-run';
 import { solveAllProfiles, solveRoute } from '../src/engine/solver';
 import { ALL_STOPS, STOP_BY_ID } from '../src/engine/stops';
 
@@ -175,6 +175,59 @@ const newer = {
 const merged = mergeRuns(run, newer);
 check('a newer snapshot wins per shopper', merged.live[alex.profile.id].index === 2);
 check('an older snapshot cannot rewind', mergeRuns(merged, run).live[alex.profile.id].index === 2);
+
+section('Handoff');
+const sam = group.shoppers[1];
+const itemsBefore = group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+const handoff = handoffNextStop(group, run, alex.profile.id, sam.profile.id);
+check('a handoff finds the next stop', Boolean(handoff), handoff?.stop.short ?? 'none');
+if (handoff) {
+  const sourceRoute = handoff.routes[alex.profile.id];
+  const targetRoute = handoff.routes[sam.profile.id];
+  check('the source route loses the stop', !sourceRoute.includes(handoff.stop.id));
+  check('the target route starts with it', targetRoute[0] === handoff.stop.id, targetRoute[0]);
+  const itemsAfter = handoff.group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  check('a handoff preserves every item', itemsAfter === itemsBefore, `${itemsBefore} → ${itemsAfter}`);
+  check(
+    'both routes rebuild from the new order',
+    handoff.group.shoppers.every((row) => row.plan.duration > 0 && row.plan.legs.length === row.plan.stops.length + 1),
+  );
+  const verticalSource = group.shoppers.find((row) => levelOf(row.plan.stops[0]?.level) === 1);
+  const verticalTarget = group.shoppers.find((row) => row.profile.id !== verticalSource?.profile.id);
+  const verticalHandoff = verticalSource && verticalTarget
+    ? handoffNextStop(group, run, verticalSource.profile.id, verticalTarget.profile.id)
+    : null;
+  check(
+    'an upstairs stop stays upstairs after a handoff',
+    Boolean(verticalHandoff) && levelOf(verticalHandoff!.stop.level) === 1 && verticalHandoff!.group.shoppers
+      .find((row) => row.profile.id === verticalTarget!.profile.id)!.plan.levels.includes(1),
+    verticalHandoff?.stop.short ?? 'none',
+  );
+
+  const handed = recordHandoff(run, handoff.routes, handoff.stop.id, alex.profile.id, sam.profile.id, 2200);
+  check('a handoff carries a route revision', handed.seq === 1 && handed.handoffs?.length === 1);
+  check('a stale snapshot cannot erase a handoff', mergeRuns(handed, run).routes?.[sam.profile.id][0] === handoff.stop.id);
+  const mergedRoute = mergeRuns(
+    handed,
+    { ...run, live: { ...run.live, [sam.profile.id]: { ...run.live[sam.profile.id], index: 1, updatedAt: 9000 } } },
+  );
+  check('route ownership and live progress merge independently', mergedRoute.routes?.[sam.profile.id][0] === handoff.stop.id);
+}
+
+section('List handoff');
+const brief = {
+  version: 1 as const,
+  rawList: LIST,
+  overrides: {},
+  ignored: [],
+  shoppers: recommendedShoppers(),
+};
+const withBrief = createGroupRun(group, 3000, brief);
+check('the room carries the list and profiles', withBrief.brief?.rawList === LIST && withBrief.brief?.shoppers.length === 3);
+check('the room starts with the full route map', Object.keys(withBrief.routes ?? {}).length === 3);
+const briefMerged = mergeRuns({ ...withBrief, brief: undefined }, withBrief);
+check('a snapshot restores a missing brief', briefMerged.brief?.rawList === LIST);
+check('every shopper gets an ordered route', Object.values(routesFromGroup(group)).every((ids) => ids.length > 0));
 
 section('Store data');
 const dupes = new Set<string>();

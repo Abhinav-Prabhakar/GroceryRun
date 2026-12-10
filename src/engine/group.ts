@@ -1,4 +1,4 @@
-import { estimateTravel, levelOf } from './floors';
+import { estimateTravel, levelOf, WALK_SPEED } from './floors';
 import { solveRoute, aggregateItems, needsCart } from './solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from './stops';
 import { itemWeight } from './parse';
@@ -11,6 +11,9 @@ const RENDEZVOUS = 'checkout-2'; // lane 3
 function speedFor(profile: ShopperProfile): number {
   return profile.pace === 'brisk' ? 1.18 : profile.pace === 'gentle' ? 0.86 : 1;
 }
+
+/** metres per second for this shopper */
+export const paceSpeed = (profile: ShopperProfile): number => WALK_SPEED * speedFor(profile);
 
 function matchesFavourite(stop: StopDef, favourites: string[]): boolean {
   const hay = `${stop.zoneLabel} ${stop.zone} aisle ${stop.aisle ?? ''} ${stop.short}`.toLowerCase();

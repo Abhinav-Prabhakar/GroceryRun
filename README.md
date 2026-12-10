@@ -40,7 +40,7 @@ move something mid-shop and only the remainder re-solves.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/shop.jpg" alt="Shop mode — Household, one instruction at a time" width="100%" /><br /><sub><b>Shop mode.</b> One stop, one direction, one calm card.</sub></td>
-    <td width="50%" valign="top"><img src="media/planner/group-live.jpg" alt="A live three-shopper group run" width="100%" /><br /><sub><b>The family run.</b> Two carts, one basket, one checkout, live.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/group-live.jpg" alt="A live three-shopper group run with a stop handed from Sam to Alex" width="100%" /><br /><sub><b>The family run.</b> Two carts, one basket, one checkout, live — and a handoff that rebuilds both routes.</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/recap.jpg" alt="The receipt and route recap" width="100%" /><br /><sub><b>The recap.</b> The walk, the bags, the receipt and the time saved.</sub></td>
@@ -81,6 +81,21 @@ move something mid-shop and only the remainder re-solves.
 
 Every route knows the floors. Step-free profiles take the lift, the map flips
 between ground and mezzanine, and a replan from upstairs starts upstairs.
+
+## The family run
+
+A room code carries the list, the shopper split and the routes, so a phone that
+joins late does not type anything twice. Each phone confirms its own stops. When
+someone is stuck, **Hand off** moves their next stop to the front of another
+shopper's remaining route and rebuilds both paths, timings and floor changes in
+their new order.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/screens/group-handoff.jpg" alt="Paper and Bulk handed from Sam to Alex in a live group run" width="100%" /><br /><sub><b>A live handoff.</b> One stop changes hands; both routes are rebuilt from the door.</sub></td>
+    <td width="50%" valign="top"><img src="media/screens/group-join.jpg" alt="Waiting for a room to send its list and routes" width="100%" /><br /><sub><b>Just the code.</b> The room sends the list and the split; the phone fills itself in.</sub></td>
+  </tr>
+</table>
 
 ## The store
 
