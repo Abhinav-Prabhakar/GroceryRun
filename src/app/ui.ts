@@ -39,6 +39,9 @@ const PATHS: Record<string, string> = {
   minus: '<path d="M5 12h14"/>',
   door: '<path d="M4 21V4h10v17M14 21h6V10M10 12h.01"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  cloud: '<path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10.5 4 4 0 0 1 17.5 18H7Z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1.2 1.2M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h5l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.6.1-1Z"/>',
 };
 
 export function icon(name: keyof typeof PATHS | string, size = 18, extra = ''): string {

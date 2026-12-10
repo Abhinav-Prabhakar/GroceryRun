@@ -12,9 +12,12 @@ import { closeTwinOverlay, openTwinOverlay } from './app/twin';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
   isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
-  savePrefs, S, setProfile, setPtt, setVoice, skipItem, startShop, swapItem, takeCart, toggleItem,
-  toggleShopperCart, checkoutStop, type SkippedReason,
+  adoptGroupRun, advanceGroupShopper, finishGroupRun, joinGroupRun, savePrefs, S, setGroupAuto,
+  setProfile, setPtt, setSyncStatus, setVoice, skipItem, startGroupRun, startShop, swapItem, takeCart,
+  toggleItem, toggleShopperCart, checkoutStop, type SkippedReason,
 } from './app/store';
+import { groupRunSnapshot, runIsDone } from './app/group-run';
+import { GroupRoomSync, normaliseSyncUrl, saveSyncUrl, savedSyncUrl } from './app/sync';
 import { homePreviewHtml, screenView, topbar } from './app/views';
 import { esc, icon, plural, preciseDuration } from './app/ui';
 import { primeVoice, speak, speechAvailable, stopSpeaking } from './app/voice';
@@ -29,6 +32,68 @@ let toastTimer = 0;
 let lastScreen: string | null = null;
 let previewTimer = 0;
 let deferredInstall: { prompt: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null = null;
+let room: GroupRoomSync | null = null;
+let roomUrl = '';
+let groupAutoTimer = 0;
+
+function openRoom(run = S.groupRun, kind: 'start' | 'snapshot' = 'snapshot', announce = true) {
+  if (!run) return;
+  const url = savedSyncUrl();
+  if (room && room.room === run.code && roomUrl === url) {
+    room.publish(groupRunSnapshot(run), kind);
+    return;
+  }
+  room?.close();
+  roomUrl = url;
+  setSyncStatus(url ? 'connecting' : 'local', url ? 'Cloud room' : 'This browser');
+  room = new GroupRoomSync(run.code, url, {
+    onRun: (incoming) => {
+      adoptGroupRun(incoming);
+      if (S.screen === 'group-live') render();
+    },
+    onStatus: (status, detail) => {
+      setSyncStatus(status, detail);
+      if (status === 'live' && S.groupRun) room?.publish(groupRunSnapshot(S.groupRun), 'snapshot');
+      if (S.screen === 'group-live') render();
+    },
+    onHello: () => {
+      if (S.groupRun && room) room.publish(groupRunSnapshot(S.groupRun), 'snapshot');
+    },
+  });
+  if (announce) room.publish(groupRunSnapshot(run), kind);
+}
+
+function publishRun(kind: 'start' | 'snapshot' = 'snapshot') {
+  if (S.groupRun && room) room.publish(groupRunSnapshot(S.groupRun), kind);
+}
+
+function stopGroupAuto() {
+  window.clearInterval(groupAutoTimer);
+  groupAutoTimer = 0;
+}
+
+function startGroupAuto() {
+  stopGroupAuto();
+  groupAutoTimer = window.setInterval(() => {
+    if (!S.groupRun?.auto || S.screen !== 'group-live' || !S.group) {
+      stopGroupAuto();
+      return;
+    }
+    const group = S.group;
+    const active = group.shoppers.filter((row) => S.groupRun?.live[row.profile.id]?.status !== 'done');
+    if (!active.length) {
+      stopGroupAuto();
+      return;
+    }
+    for (const row of active) advanceGroupShopper(row.profile.id);
+    publishRun();
+    render();
+    if (S.groupRun && runIsDone(S.groupRun, group)) {
+      stopGroupAuto();
+      toast('Everyone is in. The group run is complete.');
+    }
+  }, 1800);
+}
 
 function syncInstallButtons() {
   document.querySelectorAll<HTMLButtonElement>('.install-btn').forEach((button) => {
@@ -389,6 +454,28 @@ function endPtt() {
   else session.stop();
 }
 
+function openSyncDialog() {
+  const current = savedSyncUrl();
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Group sync</p>
+      <h2>One room.<br><em>Every phone.</em></h2>
+      <p class="dialog-lede">GroceryRun ships with a tiny Cloudflare Worker for live group rooms. Deploy it on the free plan, paste the workers.dev URL here, and each phone keeps its own route while the room stays in step.</p>
+    </div>
+    <label class="field"><span>Room server URL</span><input id="sync-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://groceryrun-sync.you.workers.dev" value="${esc(current)}" /></label>
+    <div class="sync-steps">
+      <span>${icon('cloud', 15)} <code>cd services/sync && npx wrangler deploy</code></span>
+      <span>${icon('lock', 15)} No list or receipt leaves the phone — only room events.</span>
+      <span>${icon('users', 15)} Without a server, open a second tab to try the same room.</span>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep local</button>
+      ${current ? `<button class="btn ghost" data-action="clear-sync">Disconnect</button>` : ''}
+      <button class="btn primary" data-action="save-sync">${icon('cloud', 15)} Connect</button>
+    </div>
+  `);
+}
+
 function requirePlan(): boolean {
   if (!S.plan) {
     toast('Add a list first — then we can plan the run.');
@@ -518,6 +605,94 @@ function handleAction(action: string, el: HTMLElement) {
     case 'profile':
       if (profile) void handleProfile(profile);
       return;
+    case 'start-group-run': {
+      const run = startGroupRun();
+      if (!run) {
+        toast('Add a list first.');
+        return;
+      }
+      openRoom(run, 'start');
+      render();
+      toast(`Room ${run.code} is open. Everyone meets at ${S.group?.lane ?? 'the checkout'}.`);
+      return;
+    }
+    case 'resume-group-run': {
+      if (!S.groupRun) return;
+      S.screen = 'group-live';
+      openRoom(S.groupRun, 'snapshot');
+      render();
+      if (S.groupRun.auto) startGroupAuto();
+      toast(`Room ${S.groupRun.code} is back. Everyone keeps their place.`);
+      return;
+    }
+    case 'group-advance': {
+      const id = el.dataset.shopper ?? '';
+      if (!id || !S.groupRun) return;
+      const run = advanceGroupShopper(id);
+      if (!run) return;
+      publishRun();
+      render();
+      if (S.group && runIsDone(run, S.group)) {
+        stopGroupAuto();
+        toast('Everyone is in. Nicely run.');
+      }
+      return;
+    }
+    case 'toggle-group-auto': {
+      if (!S.groupRun) return;
+      const next = !S.groupRun.auto;
+      setGroupAuto(next);
+      publishRun();
+      render();
+      if (next) {
+        startGroupAuto();
+        toast('Auto demo on. The group will move every couple of seconds.');
+      } else {
+        stopGroupAuto();
+        toast('Auto demo paused. Step anyone on with their next-stop button.');
+      }
+      return;
+    }
+    case 'finish-group-run': {
+      if (!S.groupRun) return;
+      stopGroupAuto();
+      finishGroupRun();
+      publishRun();
+      render();
+      toast('Group run closed. The plan is still here.');
+      return;
+    }
+    case 'copy-code': {
+      const code = S.groupRun?.code ?? '';
+      if (!code) return;
+      void navigator.clipboard?.writeText(code).then(
+        () => toast(`Room ${code} copied. Share it with the group.`),
+        () => toast(`Room code: ${code}`),
+      );
+      return;
+    }
+    case 'connect-sync': {
+      openSyncDialog();
+      return;
+    }
+    case 'save-sync': {
+      const input = document.getElementById('sync-url') as HTMLInputElement | null;
+      const url = normaliseSyncUrl(input?.value ?? '');
+      saveSyncUrl(url);
+      closeDialogs();
+      if (S.groupRun) openRoom(S.groupRun, 'snapshot');
+      render();
+      toast(url ? 'Cloud room connected. The code now works across phones.' : 'Local mode. Two tabs on this device still sync.');
+      return;
+    }
+    case 'clear-sync': {
+      saveSyncUrl('');
+      closeDialogs();
+      if (S.groupRun) openRoom(S.groupRun, 'snapshot');
+      render();
+      toast('Back to the same-browser room.');
+      return;
+    }
     case 'open-group':
       void handleOpenGroup();
       return;
@@ -846,6 +1021,16 @@ function setupPwa() {
   window.addEventListener('online', () => toast('Back online. The aisles are up to date.'));
 }
 
+window.setInterval(() => {
+  if (!S.groupRun) return;
+  const el = document.querySelector<HTMLElement>('[data-group-clock]');
+  if (!el) return;
+  const seconds = ((S.groupRun.endedAt ?? Date.now()) - S.groupRun.startedAt) / 1000;
+  el.textContent = preciseDuration(seconds);
+}, 1000);
+
+window.addEventListener('beforeunload', () => room?.close());
+
 function boot() {
   setupPwa();
   if (!S.rawList) {
@@ -855,6 +1040,19 @@ function boot() {
   }
   buildVeil();
   ensureShoppers();
+  const roomCode = new URLSearchParams(location.search).get('room');
+  if (roomCode) {
+    try {
+      if (!S.items.length && S.rawList.trim()) createPlan(S.rawList, S.profile);
+      const run = joinGroupRun(roomCode);
+      if (run) {
+        openRoom(run, 'snapshot', false);
+        history.replaceState(null, '', location.pathname);
+      }
+    } catch {
+      /* a bad invite should leave the normal app intact */
+    }
+  }
   topbarEl.innerHTML = topbar(S.screen);
   render();
   // Warm the landing preview's images / fonts after the first paint.

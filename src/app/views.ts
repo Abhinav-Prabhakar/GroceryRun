@@ -6,6 +6,7 @@ import {
   listForPreview, progress, type Screen,
 } from './store';
 import { describeLeg } from './directions';
+import { itemsPicked, nextTripStop, remainingSeconds, runIsDone, stopsDone, type GroupRun, type ShopperLive } from './group-run';
 import { pttSupported } from './ptt';
 import { renderMap, renderMiniMap, renderTrailMap } from './map';
 import {
@@ -22,10 +23,13 @@ const logoSvg = `
 </svg>`;
 
 export function topbar(screen: Screen): string {
-  const nav = (id: Screen, label: string, action: string, disabled = false) => `
-    <button class="topnav-link ${screen === id ? 'is-active' : ''}" data-action="${action}" ${disabled ? 'disabled' : ''} ${screen === id ? 'aria-current="page"' : ''}>
+  const nav = (id: Screen, label: string, action: string, disabled = false) => {
+    const active = screen === id || (id === 'group' && screen === 'group-live');
+    return `
+    <button class="topnav-link ${active ? 'is-active' : ''}" data-action="${action}" ${disabled ? 'disabled' : ''} ${active ? 'aria-current="page"' : ''}>
       <span class="nav-dot"></span>${label}
     </button>`;
+  };
 
   return `
     <div class="topbar-inner">
@@ -736,7 +740,10 @@ export function groupView(): string {
           ${esc(group.lane)} when the last shopper is done.
         </p>
         <div class="group-actions">
-          <button class="btn primary" data-action="open-twin-plan" data-shopper="${esc(group.shoppers[0]?.profile.id ?? '')}">${icon('cube', 15)} Walk ${esc(group.shoppers[0]?.profile.name ?? 'the first route')}'s route</button>
+          ${S.groupRun
+            ? `<button class="btn primary" data-action="${S.groupRun.endedAt ? 'start-group-run' : 'resume-group-run'}">${icon('play', 15)} ${S.groupRun.endedAt ? 'Start a new room' : `Resume room ${esc(S.groupRun.code)}`}</button>`
+            : `<button class="btn primary" data-action="start-group-run">${icon('play', 15)} Start the group run</button>`}
+          <button class="btn ghost" data-action="open-twin-plan" data-shopper="${esc(group.shoppers[0]?.profile.id ?? '')}">${icon('cube', 15)} Walk ${esc(group.shoppers[0]?.profile.name ?? 'the first route')}'s route</button>
           <button class="btn ghost" data-action="plan">${icon('list', 15)} Back to the plan</button>
         </div>
       </div>
@@ -748,7 +755,7 @@ export function groupView(): string {
     </header>
 
     <section class="balance-card">
-      <div class="balance-head"><div><p class="eyebrow">Fair share</p><h2>Everyone lands together.</h2></div><span>${plural(items, 'item')} · ${plural(group.finishSpread * 100 < 12 ? 12 : Math.round(group.finishSpread * 100), 'percentage point')} spread</span></div>
+      <div class="balance-head"><div><p class="eyebrow">Fair share</p><h2>Everyone lands together.</h2></div><span>${plural(items, 'item')} · ${Math.round(group.finishSpread * 100)}% spread</span></div>
       <div class="balance-rows">
         ${group.shoppers.map((shopper) => `<div class="balance-row" style="--shopper:${shopper.profile.colour}">
           <span class="balance-name">${esc(shopper.profile.name)}</span>
@@ -783,8 +790,148 @@ export function groupView(): string {
     </div>` : ''}
 
     <div class="group-footnote">
-      <p>${icon('info', 13)} Group mode is a local simulation in this demo. Carts, pace, lift needs and favourites are editable above.</p>
+      <p>${icon('info', 13)} Start the room to see live status. With no server configured it syncs across tabs on this device; connect the included Cloudflare Worker for separate phones.</p>
       <button class="btn link" data-action="open-group" title="Re-plan with current settings">${icon('refresh', 13)} Rebalance</button>
+    </div>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ group live
+
+function liveStatusLabel(live: ShopperLive): string {
+  if (live.status === 'done') return 'Finished';
+  if (live.status === 'checkout') return 'At the till';
+  if (live.index === 0) return 'First stop';
+  return 'On the floor';
+}
+
+function liveNextLine(shopper: ShopperPlan, live: ShopperLive): string {
+  if (live.status === 'done') return 'Checked out · waiting at the rendezvous';
+  const next = nextTripStop(shopper, live);
+  if (!next) return 'Route complete';
+  if (live.status === 'checkout') return `Queue at ${next.short}`;
+  return `${next.short} · ${plural(next.items.length, 'item')}`;
+}
+
+function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
+  const plan = shopper.plan;
+  const total = plan.stops.length;
+  const done = stopsDone(shopper, live);
+  const picked = itemsPicked(shopper, live);
+  const remaining = remainingSeconds(shopper, live);
+  const width = total ? Math.max(live.status === 'shopping' && done === 0 ? 3 : 0, Math.round((done / total) * 100)) : 0;
+  const next = nextTripStop(shopper, live);
+  const cta = live.status === 'done' ? 'Finished' : live.status === 'checkout' ? 'Mark checked out' : 'Got it';
+  return `<article class="gl-card ${live.status === 'done' ? 'is-done' : ''}" style="--shopper:${shopper.profile.colour}">
+    <header class="gl-card-head">
+      <span class="avatar">${esc(shopper.profile.initials)}</span>
+      <div class="gl-card-id"><h3>${esc(shopper.profile.name)}</h3><span>${liveStatusLabel(live)}</span></div>
+      <span class="gl-carry">${icon(shopper.profile.hasCart ? 'cart' : 'basket', 13)} ${shopper.profile.hasCart ? 'Cart' : 'Basket'}</span>
+    </header>
+    <div class="gl-next">
+      <span class="gl-next-label">${live.status === 'done' ? 'At the rendezvous' : live.status === 'checkout' ? 'Next' : 'Next stop'}</span>
+      <strong>${esc(liveNextLine(shopper, live))}</strong>
+      ${next && live.status === 'shopping' ? `<small>${esc(next.zoneLabel)}${next.shelf ? ` · ${esc(next.shelf)}` : ''}</small>` : `<small>${esc(plan.checkout.short)} · the group meets here</small>`}
+    </div>
+    <div class="gl-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${esc(shopper.profile.name)}'s stops">
+      <i style="width:${width}%"></i>
+    </div>
+    <div class="gl-meta">
+      <span><strong>${done}</strong> / ${total} stops</span>
+      <span><strong>${picked}</strong> / ${plan.items.length} items</span>
+      <span>${live.status === 'done' ? 'Done' : `~${compactDuration(remaining)} left`}</span>
+    </div>
+    <div class="gl-card-foot">
+      <button class="btn ${live.status === 'done' ? 'ghost' : 'primary'} small" data-action="group-advance" data-shopper="${esc(shopper.profile.id)}" ${live.status === 'done' ? 'disabled' : ''}>
+        ${icon(live.status === 'done' ? 'check' : 'arrow', 14)} ${cta}
+      </button>
+      <button class="mini-action" data-action="open-twin-plan" data-shopper="${esc(shopper.profile.id)}">${icon('cube', 13)} 3D route</button>
+    </div>
+  </article>`;
+}
+
+export function groupLiveView(): string {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) {
+    return `<div class="empty-page">
+      <p class="kicker">Group run</p>
+      <h1>No live room yet.</h1>
+      <p>Split the list first, then start the run to see everyone on the floor.</p>
+      <button class="btn primary" data-action="open-group">${icon('users', 16)} Plan the group run</button>
+    </div>`;
+  }
+  const done = group.shoppers.filter((row) => run.live[row.profile.id]?.status === 'done').length;
+  const finished = runIsDone(run, group);
+  const elapsed = ((run.endedAt ?? Date.now()) - run.startedAt) / 1000;
+  const picked = group.shoppers.reduce((sum, row) => sum + itemsPicked(row, run.live[row.profile.id] ?? { profileId: row.profile.id, index: 0, status: 'shopping', updatedAt: 0 }), 0);
+  const totalItems = group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  const syncLabel = S.syncStatus === 'live' ? 'Cloud room live' : S.syncStatus === 'connecting' ? 'Joining the cloud room' : S.syncStatus === 'error' ? 'Cloud room reconnecting' : 'Same-browser demo';
+
+  return `
+  <div class="group-live-page">
+    <header class="gl-head">
+      <div class="gl-head-copy">
+        <p class="kicker"><span class="rule"></span> Group run · room ${esc(run.code)}</p>
+        <h1>${finished ? 'Everyone is in.' : 'The run is live.'}<br><em>${finished ? 'One trolley each, one till.' : 'Three aisles, one finish line.'}</em></h1>
+        <p class="lede">
+          ${finished
+            ? `${plural(totalItems, 'item')} picked across ${plural(group.shoppers.length, 'shopper')} in ${compactDuration(elapsed)}. The receipt is ready when you are.`
+            : 'Each phone follows its own route. Confirm a stop here and the rest of the group sees it. Everyone meets at the same lane.'}
+        </p>
+        <div class="gl-actions">
+          ${finished
+            ? `<button class="btn primary" data-action="start-over">${icon('refresh', 15)} Shop it again</button>
+               <button class="btn ghost" data-action="home">${icon('list', 15)} A new list</button>`
+            : `<button class="btn ghost" data-action="copy-code">${icon('link', 15)} Copy room ${esc(run.code)}</button>
+               <button class="btn ghost" data-action="toggle-group-auto">${icon(run.auto ? 'pause' : 'play', 15)} ${run.auto ? 'Pause demo' : 'Auto demo'}</button>
+               <button class="btn ghost" data-action="finish-group-run">${icon('flag', 15)} End run</button>`}
+          <button class="btn link" data-action="open-group">${icon('settings', 14)} Rebalance the plan</button>
+        </div>
+      </div>
+      <div class="gl-stats">
+        <div class="gl-stat"><span>Elapsed</span><strong data-group-clock>${preciseDuration(elapsed)}</strong><small>since the doors</small></div>
+        <div class="gl-stat"><span>Picked</span><strong>${picked}<i> / ${totalItems}</i></strong><small>across the group</small></div>
+        <div class="gl-stat"><span>Checked out</span><strong>${done}<i> / ${group.shoppers.length}</i></strong><small>at ${esc(group.lane)}</small></div>
+      </div>
+    </header>
+
+    ${finished ? `<div class="gl-finish-banner">
+      <span class="gl-finish-mark">${icon('check', 24)}</span>
+      <div><strong>${plural(totalItems, 'item')} in ${plural(group.shoppers.length, 'bag')}.</strong><small>Planned rendezvous ${compactDuration(group.rendezvous)} · actual ${compactDuration(elapsed)} · ${Math.round(group.finishSpread * 100)}% planned spread.</small></div>
+      <button class="btn ghost small" data-action="open-twin">${icon('cube', 14)} See the store</button>
+    </div>` : ''}
+
+    <div class="gl-grid">
+      ${group.shoppers.map((shopper) => groupLiveCard(shopper, run.live[shopper.profile.id] ?? { profileId: shopper.profile.id, index: 0, status: 'shopping', updatedAt: run.startedAt })).join('')}
+    </div>
+
+    <figure class="group-map-card live-map-card">
+      <div class="map-head">
+        <div><p class="kicker light">${finished ? 'The run, complete' : 'Live on the floor'}</p><h2>${finished ? 'Three threads, one till' : 'Where everyone is now'}</h2></div>
+        <div class="shopper-legend">
+          ${group.shoppers.map((s) => `<span><i style="background:${s.profile.colour}"></i>${esc(s.profile.name)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="group-map-stage">${renderMap({ group, groupRun: run, ariaLabel: 'Live positions of every shopper in Meridian Market' })}</div>
+      <figcaption class="map-foot">
+        <span><i class="legend-dot"></i> Next stop</span>
+        <span>${icon('flag', 12)} Everyone checks out at ${esc(group.lane)}</span>
+        <span class="map-hint">${run.auto ? 'Auto demo is moving the group.' : 'Tap a shopper\'s next stop to move them on.'}</span>
+      </figcaption>
+    </figure>
+
+    <div class="sync-card is-${S.syncStatus}">
+      <span class="sync-dot"></span>
+      <div class="sync-copy">
+        <strong>${syncLabel}</strong>
+        <small>${S.syncStatus === 'live'
+          ? 'Every tap travels through the Cloudflare room. Close a tab and the run keeps going.'
+          : S.syncStatus === 'local'
+            ? 'Open this page in a second tab to see the same room move. For phones, connect the included Cloudflare Worker.'
+            : S.syncDetail}</small>
+      </div>
+      <button class="btn ghost small" data-action="connect-sync">${icon('cloud', 14)} ${S.syncStatus === 'live' ? 'Change room server' : 'Connect sync'}</button>
     </div>
   </div>`;
 }
@@ -880,5 +1027,6 @@ export const screenView = {
   plan: planView,
   shop: shopView,
   group: groupView,
+  'group-live': groupLiveView,
   recap: recapView,
 };

@@ -1,13 +1,14 @@
 import { NAV } from '../engine/nav';
 import { parseList, lineFromChoice, type ParsedList, type Unresolved } from '../engine/parse';
 import { planGroup, recommendedShoppers } from '../engine/group';
+import { advanceShopper, createGroupRun, mergeRuns, type GroupRun } from './group-run';
 import { solveRoute } from '../engine/solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
 import type {
   GroupPlan, LineItem, RoutePlan, RouteProfileId, ShopperProfile, TripStop, Vec2,
 } from '../engine/types';
 
-export type Screen = 'home' | 'plan' | 'shop' | 'group' | 'recap';
+export type Screen = 'home' | 'plan' | 'shop' | 'group' | 'group-live' | 'recap';
 
 export type SkippedReason = 'skipped' | 'unavailable' | 'moved' | 'swapped';
 
@@ -75,6 +76,9 @@ export type AppState = {
   // group
   shoppers: ShopperProfile[];
   group: GroupPlan | null;
+  groupRun: GroupRun | null;
+  syncStatus: 'local' | 'connecting' | 'live' | 'error';
+  syncDetail: string;
   notice: string | null;
 };
 
@@ -104,6 +108,9 @@ export const S: AppState = {
   pttOn: prefs.pttOn ?? true,
   shoppers: [],
   group: null,
+  groupRun: null,
+  syncStatus: 'local',
+  syncDetail: 'This browser',
   notice: null,
 };
 
@@ -414,18 +421,71 @@ export function ensureShoppers(): ShopperProfile[] {
 
 export function refreshGroup() {
   ensureShoppers();
-  const items = S.startedAt ? activeItems() : S.items;
+  const items = S.startedAt && activeItems().length ? activeItems() : S.items;
   S.group = planGroup(items, S.shoppers);
   return S.group;
 }
 
 export function openGroup() {
-  const items = S.startedAt ? activeItems() : S.items;
+  const items = S.startedAt && activeItems().length ? activeItems() : S.items;
   if (!items.length) return null;
   ensureShoppers();
   S.group = planGroup(items, S.shoppers);
   S.screen = 'group';
   return S.group;
+}
+
+export function startGroupRun(): GroupRun | null {
+  if (!S.group) refreshGroup();
+  if (!S.group) return null;
+  S.groupRun = createGroupRun(S.group);
+  S.screen = 'group-live';
+  return S.groupRun;
+}
+
+export function joinGroupRun(code: string): GroupRun | null {
+  if (!S.items.length) parseCurrent();
+  if (!S.items.length) return null;
+  ensureShoppers();
+  if (!S.group) S.group = planGroup(S.items, S.shoppers);
+  const run = createGroupRun(S.group, 0);
+  run.code = code.trim().toUpperCase().slice(0, 8);
+  S.groupRun = run;
+  S.screen = 'group-live';
+  return run;
+}
+
+export function advanceGroupShopper(profileId: string): GroupRun | null {
+  if (!S.group || !S.groupRun) return null;
+  S.groupRun = advanceShopper(S.groupRun, S.group, profileId);
+  return S.groupRun;
+}
+
+export function setGroupAuto(auto: boolean): GroupRun | null {
+  if (!S.groupRun) return null;
+  S.groupRun = { ...S.groupRun, auto, endedAt: auto ? null : S.groupRun.endedAt };
+  return S.groupRun;
+}
+
+export function finishGroupRun(now = Date.now()): GroupRun | null {
+  if (!S.groupRun) return null;
+  S.groupRun = { ...S.groupRun, endedAt: now, auto: false };
+  return S.groupRun;
+}
+
+/** Merge a room snapshot from another tab or phone. */
+export function adoptGroupRun(run: GroupRun): GroupRun | null {
+  if (!S.group) return null;
+  const known = new Set(S.group.shoppers.map((row) => row.profile.id));
+  if (!Object.keys(run.live).every((id) => known.has(id))) return null;
+  S.groupRun = S.groupRun && S.groupRun.code === run.code ? mergeRuns(S.groupRun, run) : run;
+  S.screen = 'group-live';
+  return S.groupRun;
+}
+
+export function setSyncStatus(status: AppState['syncStatus'], detail: string) {
+  S.syncStatus = status;
+  S.syncDetail = detail;
 }
 
 export function toggleShopperCart(id: string) {

@@ -1,16 +1,23 @@
 {
   "id": "./",
-  "name": "GroceryRun — Meridian Market",
+  "name": "GroceryRun \u2014 Meridian Market",
   "short_name": "GroceryRun",
-  "description": "A calm, optimal run through a known supermarket — list, route, bag plan and live replanning.",
+  "description": "A calm, optimal run through a known supermarket \u2014 list, route, bag plan and live replanning.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "orientation": "portrait-primary",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#f3eee3",
   "theme_color": "#10382c",
-  "categories": ["shopping", "productivity", "lifestyle"],
+  "categories": [
+    "shopping",
+    "productivity",
+    "lifestyle"
+  ],
   "lang": "en-GB",
   "dir": "ltr",
   "icons": [
@@ -38,13 +45,23 @@
       "name": "Plan a run",
       "short_name": "Plan",
       "url": "./?start=plan",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Open the 3D twin",
       "short_name": "3D twin",
       "url": "./twin.html",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

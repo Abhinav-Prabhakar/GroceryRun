@@ -4,26 +4,59 @@
 
 <h1 align="center">GROCERYRUN</h1>
 
-<p align="center"><em>A supermarket you can walk through.<br />Meridian Market, after hours, in the browser.</em></p>
+<p align="center"><em>A supermarket you can walk through.<br />A grocery list it can solve.</em></p>
 
 <p align="center">
-  <a href="https://abhinav-prabhakar.github.io/GroceryRun/"><img src="https://img.shields.io/badge/WALK_THE_STORE-LIVE-10382C?style=for-the-badge&labelColor=0b241c" alt="Walk the store live" /></a>
+  <a href="https://abhinav-prabhakar.github.io/GroceryRun/"><img src="https://img.shields.io/badge/PLAN_A_RUN-LIVE-10382C?style=for-the-badge&labelColor=0b241c" alt="Plan a run live" /></a>
+  <a href="https://abhinav-prabhakar.github.io/GroceryRun/twin.html"><img src="https://img.shields.io/badge/WALK_THE_3D_TWIN-OPEN-C0603C?style=for-the-badge&labelColor=5a2a1c" alt="Walk the 3D twin" /></a>
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/PWA-offline_%26_installable-10382C?style=flat-square" alt="PWA, offline and installable" />
+  <img src="https://img.shields.io/badge/push--to--talk-on_by_default-C0603C?style=flat-square" alt="Push to talk on by default" />
+  <img src="https://img.shields.io/badge/group_sync-Cloudflare-D9A441?style=flat-square" alt="Group sync on Cloudflare" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white&style=flat-square" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white&style=flat-square" alt="Three.js" />
   <img src="https://img.shields.io/badge/WebGL2-60_fps_on_M2-10382C?style=flat-square" alt="60 fps on Apple M2" />
-  <img src="https://img.shields.io/badge/13%2C600%2B_facings-instanced-C0603C?style=flat-square" alt="13,600+ instanced facings" />
-  <img src="https://img.shields.io/badge/imagery-AI--free-D9A441?style=flat-square" alt="No AI-generated imagery" />
   <img src="https://img.shields.io/badge/license-MIT-3f3f46?style=flat-square" alt="MIT license" />
 </p>
 
-<p align="center"><b>40 × 28 m</b> · nine aisles · six lanes · bakery, café, deli, cheese, produce, dairy, beer & wine · <b>60 fps</b> on a base M2</p>
+<p align="center"><b>Meridian Market</b> · 40 × 28 m · nine aisles · twelve departments · one calm route</p>
+
+---
+
+## The planner
+
+The app at `/` turns a grocery list into a route, a bag plan, and a hands-free
+run through a store it knows. Heavy things where they belong, the cold run kept
+in one window, soft things on top, and one instruction at a time. Skip, swap or
+move something mid-shop and only the remainder re-solves.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/planner/home.jpg" alt="GroceryRun home — paste a list, see the store" width="100%" /><br /><sub><b>Paste a list.</b> 23 lines become 13 stops, one cart and a cold bag.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/plan.jpg" alt="The route plan — 11 minutes, 154 metres, six phases" width="100%" /><br /><sub><b>The plan.</b> A route with a reason, not a list with numbers.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/planner/shop.jpg" alt="Shop mode — Household, one instruction at a time" width="100%" /><br /><sub><b>Shop mode.</b> One stop, one direction, one calm card.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/group-live.jpg" alt="A live three-shopper group run" width="100%" /><br /><sub><b>The family run.</b> Two carts, one basket, one checkout, live.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/planner/recap.jpg" alt="The receipt and route recap" width="100%" /><br /><sub><b>The recap.</b> The walk, the bags, the receipt and the time saved.</sub></td>
+    <td width="50%" valign="top"><img src="media/planner/twin.jpg" alt="The route rail inside the 3D Meridian Market" width="100%" /><br /><sub><b>The 3D twin.</b> The same route, on the real terrazzo.</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="PLAN.md">Product & engineering plan</a> ·
+  <a href="STORE-CAPTURE.md">How to capture a real store</a> ·
+  <a href="services/sync/README.md">Group sync Worker</a>
+</p>
 
 ---
 
 ## Walk it
+
 
 <table>
   <tr>
@@ -110,9 +143,10 @@ npm run dev        # http://localhost:5173
 ```
 
 ```bash
-npm run build      # type-check + production bundle
+npm run check:all   # TypeScript + engine assertions
+npm run build       # type-check + production bundle
 npm run build:pages # GitHub Pages build into docs/
-npm run bake       # re-bake the floor lightmap
+npm run bake        # re-bake the floor lightmap
 ```
 
 Screenshot URLs: `?pose=hero` · `?pose=aisles` · `?shot=1` hides the HUD · `?quality=high` for captures.
@@ -130,4 +164,4 @@ CC0 textures from [Poly Haven](https://polyhaven.com) and [ambientCG](https://am
 
 ---
 
-<sub><b>Next act:</b> <a href="PLAN.md">GroceryRun, the shopping optimizer</a> — list to route, bagging, voice, dynamic replanning and multi-shopper.</sub>
+<sub><b>Next act:</b> <a href="STORE-CAPTURE.md">capture a real store</a> — then lift the demo floor plan into multi-floor, lift-and-stair routing. The plan is in <a href="PLAN.md">PLAN.md</a>.</sub>

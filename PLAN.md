@@ -12,6 +12,30 @@
 
 ---
 
+## Build status — December 2026
+
+The demo now runs the full solo loop and a live group room on the Meridian
+Market floor plan:
+
+- **Planner** at `/` — list, item resolution, route profiles, bag plan, 2D map,
+  phase cards, shop mode, skip/swap/move/re-anchor, recap.
+- **Hands-free** — push-to-talk on by default (voice guidance and the mic can
+  each be switched off), voice confirmations, “where am I?”, one instruction at
+  a time.
+- **PWA** — installable shell, offline cache, manifest, icons, service worker.
+- **Group** — a min-max split with shopper profiles, a live room, per-shopper
+  progress and a Cloudflare Durable Object for separate phones. With no server
+  configured the same room syncs across browser tabs. See `services/sync/`.
+- **3D twin** at `/twin.html` — the walkthrough and route rail, embedded in the
+  planner on demand.
+
+Still deliberately demo-shaped: Meridian Market is the only store, inventory is
+mock, and the group room does not yet hand the list from phone to phone. The
+next gates are real store capture (`STORE-CAPTURE.md`), multi-floor portals
+(lifts, stairs, escalators), and group claims/handoff.
+
+---
+
 ## 1. The product in one screen
 
 GroceryRun is a mobile-first shopping companion for a store whose layout and
@@ -465,7 +489,8 @@ Key decisions:
   profile.
 - **Multi-floor.** Lift and stair portals are edges with wait, capacity and
   accessibility costs. A route can be forced to avoid stairs without making the
-  graph disconnected.
+  graph disconnected. Capture both floors and the vertical journey; the demo
+  store stays single-floor until a real two-floor plan is walked.
 - **One-way flow.** Directed edges for entrance gates, checkout lanes and any
   marked one-way aisle. The compiler validates that every shelf is reachable
   from the entrance and can reach a checkout.
@@ -499,6 +524,11 @@ Real plans arrive in three qualities. The plan meets each where it is:
 The Store Studio is a keyboard-and-touch canvas: import, calibrate, snap walls,
 paint walkable area, place portals, draw zones, import planogram CSV, preview
 sample routes, publish. Target: **under two hours to onboard a simple store**.
+
+The phone-first capture protocol is in [`STORE-CAPTURE.md`](STORE-CAPTURE.md):
+entrance, evacuation map, a narrated walk of every floor, shelf-edge photos,
+three measured distances, and the lift/stair/escalator journey. That is enough
+for a first bundle; planogram and live stock come later.
 
 ### 6.5 Placements, confidence and drift
 
@@ -906,6 +936,9 @@ item and one deliberate wrong turn.
 overlapping prompts; voice-off fallback works end to end.
 
 ### Phase 6 — The family run
+
+**Status:** demo live room shipped (local tab sync + Cloudflare Worker scaffold).
+List handoff, claims and late-join invites are the remaining gate.
 
 **Goal:** one list, several people, one checkout.
 

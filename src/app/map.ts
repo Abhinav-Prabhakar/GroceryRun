@@ -1,11 +1,13 @@
 import { buildObstacles, STORE } from '../world/layout';
 import { STOP_BY_ID } from '../engine/stops';
 import type { GroupPlan, RoutePlan, TripStop, Vec2 } from '../engine/types';
+import { shopperPosition, type GroupRun } from './group-run';
 import { esc } from './ui';
 
 export type MapOptions = {
   plan?: RoutePlan | null;
   group?: GroupPlan | null;
+  groupRun?: GroupRun | null;
   current?: string | null;
   doneStops?: string[];
   trail?: Vec2[];
@@ -154,7 +156,7 @@ function chrome(): string {
 
 export function renderMap(options: MapOptions = {}): string {
   const id = `gm${++uid}`;
-  const { plan, group, current, doneStops = [], trail = [], anchor, compact } = options;
+  const { plan, group, groupRun, current, doneStops = [], trail = [], anchor, compact } = options;
   const offset = options.numberOffset ?? 0;
 
   let routes = '';
@@ -181,6 +183,22 @@ export function renderMap(options: MapOptions = {}): string {
       .join('');
     const checkout = group.shoppers[0]?.plan.checkout;
     routes = `${routeLayer}${stopLayer}`;
+    if (groupRun) {
+      routes += group.shoppers
+        .map((shopper) => {
+          const live = groupRun.live[shopper.profile.id];
+          if (!live) return '';
+          const at = shopperPosition(shopper, live);
+          const done = live.status === 'done';
+          const halo = done ? 0.5 : 0.86;
+          return `<g class="map-shopper${done ? ' is-done' : ''}" aria-label="${esc(shopper.profile.name)} at ${esc(at.label)}">
+            <circle cx="${at.x}" cy="${at.z}" r="${halo}" fill="${shopper.profile.colour}" fill-opacity="${done ? 0.12 : 0.2}"/>
+            <circle cx="${at.x}" cy="${at.z}" r="${compact ? 0.34 : 0.44}" fill="${shopper.profile.colour}" stroke="${floorFill}" stroke-width="0.1"/>
+            <text x="${at.x}" y="${at.z + 0.12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${compact ? 0.28 : 0.33}" font-weight="700" fill="#fff8ec">${esc(shopper.profile.initials)}</text>
+          </g>`;
+        })
+        .join('');
+    }
     if (checkout) {
       extra += `<g><circle cx="${checkout.x}" cy="${checkout.z}" r="0.82" fill="none" stroke="${ink}" stroke-width="0.09"/><circle cx="${checkout.x}" cy="${checkout.z}" r="0.3" fill="${ink}"/><text x="${checkout.x}" y="${checkout.z - 1.1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="0.36" letter-spacing="0.1" fill="${ink}">RENDEZVOUS</text></g>`;
     }

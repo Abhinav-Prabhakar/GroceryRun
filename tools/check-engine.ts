@@ -5,6 +5,7 @@
 import { NAV } from '../src/engine/nav';
 import { parseList } from '../src/engine/parse';
 import { planGroup, recommendedShoppers } from '../src/engine/group';
+import { advanceShopper, createGroupRun, mergeRuns } from '../src/app/group-run';
 import { solveAllProfiles, solveRoute } from '../src/engine/solver';
 import { ALL_STOPS, STOP_BY_ID } from '../src/engine/stops';
 
@@ -108,6 +109,23 @@ check('heavy items land with a cart', group.shoppers.every((s) => {
   const heavy = s.plan.items.some((i) => i.def.heavy || i.def.bulky);
   return !heavy || s.profile.hasCart || s.plan.bagPlan.cart;
 }));
+
+section('Live room');
+const run = createGroupRun(group, 1000);
+check('room code is short and unambiguous', /^[A-Z0-9]{4}$/.test(run.code), run.code);
+const alex = group.shoppers[0];
+let live = run;
+for (let i = 0; i < alex.plan.stops.length; i++) live = advanceShopper(live, group, alex.profile.id, 1100 + i);
+check('last stop moves the shopper to the till', live.live[alex.profile.id].status === 'checkout');
+live = advanceShopper(live, group, alex.profile.id, 2000);
+check('the till closes the shopper out', live.live[alex.profile.id].status === 'done');
+const newer = {
+  ...run,
+  live: { ...run.live, [alex.profile.id]: { profileId: alex.profile.id, index: 2, status: 'shopping' as const, updatedAt: 5000 } },
+};
+const merged = mergeRuns(run, newer);
+check('a newer snapshot wins per shopper', merged.live[alex.profile.id].index === 2);
+check('an older snapshot cannot rewind', mergeRuns(merged, run).live[alex.profile.id].index === 2);
 
 section('Store data');
 const dupes = new Set<string>();
