@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
 
 const pages = process.env.GITHUB_PAGES === '1';
 
@@ -11,5 +12,11 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 2000,
     outDir: pages ? 'docs' : 'dist',
+    rollupOptions: {
+      input: {
+        app: resolve(__dirname, 'index.html'),
+        twin: resolve(__dirname, 'twin.html'),
+      },
+    },
   },
 });

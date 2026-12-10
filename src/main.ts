@@ -1,497 +1,563 @@
-import './styles.css';
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
-import { TextureLibrary } from './world/textures';
-import { Materials } from './world/materials';
-import { buildShell } from './world/shell';
-import { buildCeiling } from './world/ceiling';
-import { buildShelving } from './world/shelving';
-import { ProductSystem } from './world/products';
-import { buildProduce } from './world/produce';
-import { buildCases } from './world/cases';
-import { buildFront } from './world/front';
-import { SignLibrary, buildSignage } from './world/signage';
-import { buildObstacles, POSES, STORE, zoneAt } from './world/layout';
-import { CollisionWorld, WalkController } from './player/WalkController';
-import { Overlay, type QualityId } from './ui/Overlay';
-import { GradePass } from './post/GradePass';
-import { Ambience } from './audio/Ambience';
-import { clamp, smoothstep } from './utils/seed';
+import './app/app.css';
+import { INVENTORY } from './engine/inventory';
+import { PROFILES, solveRoute } from './engine/solver';
+import { STOP_BY_ID } from './engine/stops';
+import type { RouteProfileId } from './engine/types';
+import { describeLeg } from './app/directions';
+import {
+  openLostDialog, openMoveDialog, openSkipDialog, openSwapDialog, openVoiceDialog, closeDialogs,
+  openDialog,
+} from './app/dialogs';
+import { closeTwinOverlay, openTwinOverlay } from './app/twin';
+import {
+  createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
+  isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
+  savePrefs, S, setProfile, setVoice, skipItem, startShop, swapItem, takeCart, toggleItem,
+  toggleShopperCart, checkoutStop, type SkippedReason,
+} from './app/store';
+import { homePreviewHtml, screenView, topbar } from './app/views';
+import { esc, icon, plural, preciseDuration } from './app/ui';
+import { primeVoice, speak, speechAvailable, stopSpeaking } from './app/voice';
 
-type QualitySettings = {
-  cap: number;
-  scale: number;
-  adaptive: boolean;
-  gtao: boolean;
-  bloom: boolean;
-  smaa: boolean;
-};
+const view = document.getElementById('view')!;
+const topbarEl = document.getElementById('topbar')!;
+const toastEl = document.getElementById('toast')!;
+const overlayRoot = document.getElementById('overlay-root')!;
 
-const QUALITY: Record<QualityId, QualitySettings> = {
-  auto: { cap: 1.25, scale: 1.0, adaptive: true, gtao: true, bloom: true, smaa: true },
-  high: { cap: 1.5, scale: 1.0, adaptive: false, gtao: true, bloom: true, smaa: true },
-  balanced: { cap: 1.1, scale: 0.92, adaptive: false, gtao: true, bloom: true, smaa: true },
-  performance: { cap: 1.0, scale: 0.8, adaptive: false, gtao: false, bloom: true, smaa: true },
-};
+let toastTimer = 0;
+let lastScreen: string | null = null;
+let previewTimer = 0;
 
-async function boot() {
-  const params = new URLSearchParams(location.search);
-  const shot = params.get('shot') === '1';
-  const poseName = params.get('pose') ?? (shot ? 'entrance' : 'entrance');
-  const pose = POSES[poseName] ?? POSES.entrance;
-  const debug = params.get('debug') === '1' || shot;
-  if (shot) document.body.classList.add('shot');
-
-  const ambience = new Ambience();
-  const overlay = new Overlay({
-    onEnter: () => {
-      controller.setEnabled(true);
-      controller.requestLock();
-      void ambience.start();
-      overlay.toast('Walk toward the light. The bread is on your right.', 3800);
-    },
-    onQuality: (q) => applyQuality(q),
-    onResume: () => {
-      controller.setEnabled(true);
-      controller.requestLock();
-      void ambience.start();
-    },
-    onPhoto: () => togglePhoto(),
-    onSensitivity: (v) => controller.setSensitivity(v),
-    onAudio: (on) => {
-      audioOn = on;
-      ambience.setEnabled(on);
-      if (on) void ambience.start();
-    },
-  });
-
-  overlay.setLoading(0.04, 'Unlocking the doors');
-
-  // ------------------------------------------------------------------ renderer
-  const app = document.getElementById('app')!;
-  const renderer = new THREE.WebGLRenderer({
-    antialias: false,
-    alpha: false,
-    powerPreference: 'high-performance',
-    stencil: false,
-  });
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
-  renderer.shadowMap.enabled = false;
-  renderer.info.autoReset = false;
-  renderer.setClearColor(0x101615, 1);
-  app.appendChild(renderer.domElement);
-  renderer.domElement.style.width = '100%';
-  renderer.domElement.style.height = '100%';
-
-  const scene = new THREE.Scene();
-  // dusk sky dome: only visible through the glazing and outside the store
-  const skyCanvas = document.createElement('canvas');
-  skyCanvas.width = 1024;
-  skyCanvas.height = 512;
-  {
-    const c = skyCanvas.getContext('2d')!;
-    const g = c.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#131a2c');
-    g.addColorStop(0.4, '#333c55');
-    g.addColorStop(0.58, '#7d6a66');
-    g.addColorStop(0.7, '#c08a63');
-    g.addColorStop(0.78, '#6a5044');
-    g.addColorStop(1, '#171718');
-    c.fillStyle = g;
-    c.fillRect(0, 0, 1024, 512);
-    // a low scatter of clouds catching the last light
-    for (let i = 0; i < 60; i++) {
-      const y = 150 + Math.random() * 170;
-      const x = Math.random() * 1024;
-      const w = 40 + Math.random() * 150;
-      c.fillStyle = `rgba(255,190,150,${0.02 + Math.random() * 0.05})`;
-      c.beginPath();
-      c.ellipse(x, y, w, 6 + Math.random() * 8, 0, 0, Math.PI * 2);
-      c.fill();
-    }
-  }
-  const skyTex = new THREE.CanvasTexture(skyCanvas);
-  skyTex.colorSpace = THREE.SRGBColorSpace;
-  skyTex.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = skyTex;
-  const camera = new THREE.PerspectiveCamera(68, 1, 0.055, 90);
-  camera.rotation.order = 'YXZ';
-
-  let qualityId: QualityId = (params.get('quality') as QualityId) || 'auto';
-  if (!(qualityId in QUALITY)) qualityId = 'auto';
-  const quality = QUALITY[qualityId];
-  let renderScale = Number(params.get('scale') ?? quality.scale);
-  let currentCap = quality.cap;
-  let gtaoEnabled = quality.gtao;
-  let adaptive = quality.adaptive && !shot;
-
-  // ------------------------------------------------------------------ lights
-  const hemi = new THREE.HemisphereLight(0xfff4e2, 0x584e42, 0.62);
-  scene.add(hemi);
-  const ambient = new THREE.AmbientLight(0xdae4ec, 0.16);
-  scene.add(ambient);
-  // low dusk light through the south glazing
-  const key = new THREE.DirectionalLight(0xffedd2, 0.55);
-  key.position.set(5, 10, 12);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xc2d6e8, 0.24);
-  fill.position.set(-8, 8, -12);
-  scene.add(fill);
-
-  const warm = (x: number, y: number, z: number, intensity: number, distance: number, color = 0xffd8a4) => {
-    const l = new THREE.PointLight(color, intensity, distance, 2);
-    l.position.set(x, y, z);
-    scene.add(l);
-    return l;
-  };
-  warm(-12.0, 3.0, 10.4, 12, 13, 0xffe2be); // produce glow
-  warm(9.2, 2.55, 10.75, 10, 10, 0xffd9ac);  // bakery counter
-  warm(15.0, 2.9, 12.0, 12, 10, 0xffd2a4);  // cafe
-  warm(17.0, 2.5, 12.9, 6, 6, 0xffd9b0);    // cafe banquette
-  warm(15.0, 2.7, -7.4, 8, 9, 0xffd7ae);    // deli counter
-  warm(-5.8, 3.1, 5.6, 8, 11, 0xfff0d6);    // checkout
-  warm(0.0, 3.35, 12.7, 3.4, 7.5, 0xffd2a0); // entrance
-  warm(-18.4, 2.9, -0.6, 7, 8, 0xffd9ac);   // beer & wine wall
-
-  // ------------------------------------------------------------------ assets
-  const texlib = new TextureLibrary(renderer);
-  overlay.setLoading(0.1, 'Reading the material ledger');
-  await texlib.load();
-  const mats = new Materials(renderer, texlib);
-  const signs = new SignLibrary();
-  await signs.load();
-  overlay.setLoading(0.2, 'Laying 1,100 m² of terrazzo');
-
-  // ------------------------------------------------------------------ world
-  const shell = buildShell(mats, scene);
-  overlay.setLoading(0.3, 'Hanging the acoustic ceiling');
-  const ceiling = buildCeiling(mats);
-  scene.add(ceiling.group);
-
-  const bakeFound = await mats.loadFloorBake();
-  if (bakeFound) overlay.setLoading(0.4, 'Opening the skylights');
-
-  const products = new ProductSystem(renderer);
-  overlay.setLoading(0.44, 'Unpacking 18 pallets of groceries');
-  await products.load();
-
-  // ------------------------------------------------------------------ collision
-  const collision = new CollisionWorld();
-  for (const ob of buildObstacles()) collision.addRect(ob.x0, ob.x1, ob.z0, ob.z1, ob.tag);
-
-  overlay.setLoading(0.58, 'Loading the shelves');
-  const shelving = buildShelving(mats, products, collision);
-  scene.add(shelving.group);
-
-  overlay.setLoading(0.64, 'Stacking the produce');
-  const produce = buildProduce(mats);
-  scene.add(produce.group);
-
-  overlay.setLoading(0.7, 'Chilling the back wall');
-  const cases = buildCases(mats, products);
-  scene.add(cases.group);
-  // building shell bounds
-  collision.addRect(-21, -19.82, -15, 15, 'west-wall');
-  collision.addRect(19.82, 21, -15, 15, 'east-wall');
-  collision.addRect(-21, 21, -14.2, -13.8, 'north-wall');
-  collision.addRect(-21, 21, 13.8, 14.4, 'south-wall');
-  // stock corridor: let the player look in but not through
-  collision.addRect(-1.0, 1.0, -13.95, -13.6, 'stock-door');
-  // vestibule side walls beyond the doors
-  collision.addRect(-3.5, -3.1, 12.3, 14.2, 'vestibule-west');
-  collision.addRect(3.1, 3.5, 12.3, 14.2, 'vestibule-east');
-
-  const controller = new WalkController(
-    {
-      collision,
-      camera,
-      dom: renderer.domElement,
-      zoneAt,
-      onFootstep: () => ambience.footstep('tile'),
-      onLockChange: (locked) => {
-        if (locked) {
-          hadLock = true;
-          overlay.hidePause();
-          controller.setEnabled(true);
-        } else if (hadLock && !shot && !photoMode) {
-          controller.setEnabled(false);
-          overlay.showPause();
-        }
-      },
-    },
-    pose,
-  );
-  controller.attach(scene);
-  controller.setEnabled(false);
-  let hadLock = false;
-
-  overlay.setLoading(0.72, 'Opening the bakery');
-  const front = buildFront(mats);
-  scene.add(front.group);
-
-  overlay.setLoading(0.76, 'Hanging the aisle markers');
-  const signage = buildSignage(signs, mats);
-  scene.add(signage);
-
-  overlay.setLoading(0.8, 'Facing every label forward');
-  const built = products.finalize(scene);
-  console.info(`[meridian] ${built.products} products in ${built.meshes} meshes, ${built.tags} shelf tags, ${produce.count} produce, cases=${cases.products}, fallback=${products.usedFallback}`);
-
-  // ------------------------------------------------------------------ composer
-  const composer = new EffectComposer(renderer);
-  const renderPass = new RenderPass(scene, camera);
-  composer.addPass(renderPass);
-
-  const gtao = new GTAOPass(scene, camera, 1, 1);
-  gtao.output = GTAOPass.OUTPUT.Default;
-  gtao.blendIntensity = 0.78;
-  composer.addPass(gtao);
-
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.55, 1.05);
-  composer.addPass(bloom);
-
-  const smaa = new SMAAPass();
-  composer.addPass(smaa);
-
-  const output = new OutputPass();
-  composer.addPass(output);
-
-  const grade = new GradePass();
-  composer.addPass(grade);
-
-  const applySize = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, currentCap) * renderScale;
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
-    composer.setSize(w, h);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    grade.resolution = new THREE.Vector2(w * dpr, h * dpr);
-    gtao.enabled = gtaoEnabled;
-    // Ambient occlusion runs at a fraction of the frame resolution: the AO
-    // signal is low frequency, and the composite upsamples it for free.
-    const gs = 0.55;
-    gtao.setSize(Math.max(2, Math.round(w * dpr * gs)), Math.max(2, Math.round(h * dpr * gs)));
-  };
-  applySize();
-  window.addEventListener('resize', applySize);
-
-  // ------------------------------------------------------------------ environment probe
-  const captureEnv = () => {
-    const cubeTarget = new THREE.WebGLCubeRenderTarget(256, {
-      type: THREE.HalfFloatType,
-      generateMipmaps: true,
-      minFilter: THREE.LinearMipmapLinearFilter,
-    });
-    const cubeCam = new THREE.CubeCamera(0.1, 70, cubeTarget);
-    cubeCam.position.set(0, 1.8, 1.0);
-    cubeCam.update(renderer, scene);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileCubemapShader();
-    const env = pmrem.fromCubemap(cubeTarget.texture);
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.62;
-    pmrem.dispose();
-    cubeTarget.dispose();
-  };
-
-  // give async textures a beat to arrive, then build the reflection probe
-  await new Promise((r) => setTimeout(r, 180));
-  captureEnv();
-
-  const applyQuality = (q: QualityId) => {
-    qualityId = q;
-    const s = QUALITY[q];
-    currentCap = s.cap;
-    renderScale = s.scale;
-    gtaoEnabled = s.gtao;
-    adaptive = s.adaptive && !shot;
-    bloom.enabled = s.bloom;
-    smaa.enabled = s.smaa;
-    applySize();
-    overlay.toast(`Render quality — ${q}`, 1600);
-  };
-  applyQuality(qualityId);
-
-  // ------------------------------------------------------------------ load state
-  overlay.setLoading(0.82, 'Polishing the last metre of floor');
-  await new Promise((r) => setTimeout(r, 120));
-  overlay.setLoading(1, 'Ready');
-
-  if (shot) {
-    document.body.classList.add('shot');
-  } else {
-    overlay.showStart();
-  }
-
-  // ------------------------------------------------------------------ interactions
-  let photoMode = false;
-  let audioOn = true;
-  const togglePhoto = () => {
-    photoMode = !photoMode;
-    document.body.classList.toggle('shot', photoMode);
-    overlay.setPhotoMode(photoMode);
-    if (photoMode) {
-      document.exitPointerLock?.();
-    } else if (hadLock) {
-      controller.requestLock();
-    }
-  };
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyP' && !overlay.isStarted) return;
-    if (e.code === 'KeyP') togglePhoto();
-    if (e.code === 'KeyI') overlay.setStatsVisible(!overlay.statsVisible());
-  });
-
-  // ------------------------------------------------------------------ loop
-  let last = performance.now();
-  let time = 0;
-  let frames = 0;
-  let statTimer = 0;
-  let lastAdjust = 0;
-  let badWindows = 0;
-  let lastDoorOpen = 0;
-  const frameDurations: number[] = [];
-  const frameIntervals: number[] = [];
-  const clock = new THREE.Clock();
-
-  const animate = () => {
-    renderer.info.reset();
-    const now = performance.now();
-    const dtRaw = (now - last) / 1000;
-    last = now;
-    const dt = Math.min(dtRaw, 0.08);
-    time += dt;
-
-    const state = controller.update(dt);
-    if (overlay.isStarted) overlay.updateDept(prettyZone(state.zone));
-
-    const doorOpen = smoothstep(10.4, 11.8, state.z) * smoothstep(4.1, 3.2, Math.abs(state.x));
-    shell.updateDoors(doorOpen);
-    if (doorOpen > 0.5 && lastDoorOpen <= 0.5) ambience.door();
-    lastDoorOpen = doorOpen;
-    ambience.update(dt, state);
-    ceiling.update(time);
-
-    grade.time = time;
-    composer.render(dt);
-
-    const ms = performance.now() - now;
-    frameDurations.push(ms);
-    if (frameDurations.length > 120) frameDurations.shift();
-    // The GPU finishes long after composer.render() returns, so the wall-clock
-    // interval between frames is the only honest signal for adaptive quality.
-    frameIntervals.push(dtRaw * 1000);
-    if (frameIntervals.length > 120) frameIntervals.shift();
-    frames++;
-    statTimer += dt;
-
-    // adaptive resolution
-    if (adaptive && time - lastAdjust > 1.8 && frameIntervals.length > 80) {
-      const sorted = [...frameIntervals].sort((a, b) => a - b);
-      const median = sorted[Math.floor(sorted.length / 2)];
-      if (median > 17.4 && renderScale > 0.58) {
-        renderScale = Math.max(0.58, renderScale - Math.max(0.03, renderScale * 0.05));
-        applySize();
-        lastAdjust = time;
-        badWindows++;
-        if (badWindows >= 5 && gtaoEnabled) {
-          gtaoEnabled = false;
-          applySize();
-          badWindows = 0;
-          overlay.toast('Ambient occlusion eased for a smoother frame', 2100);
-        }
-      } else if (median < 15.9 && renderScale < 1.0) {
-        renderScale = Math.min(1.0, renderScale + 0.02);
-        applySize();
-        lastAdjust = time;
-        badWindows = Math.max(0, badWindows - 1);
-      }
-    }
-
-    if (statTimer > 0.45) {
-      const recent = frameIntervals.slice(-45);
-      const avg = recent.reduce((a, b) => a + b, 0) / Math.max(1, recent.length);
-      overlay.updateStats(
-        1000 / avg,
-        avg,
-        renderer.info.render.calls,
-        renderer.info.render.triangles,
-        renderScale,
-        qualityId,
-      );
-      statTimer = 0;
-    }
-
-    requestAnimationFrame(animate);
-  };
-
-  requestAnimationFrame(animate);
-
-  // re-capture the probe once lazy textures have settled
-  setTimeout(() => captureEnv(), 1800);
-
-  const pretty = (z: string) => {
-    const map: Record<string, string> = {
-      entrance: 'Entrance', produce: 'Produce', bakery: 'Bakery', cafe: 'Café',
-      checkout: 'Checkout', aisles: 'Aisles', frozen: 'Frozen', dairy: 'Dairy',
-      meat: 'Meat & Seafood', deli: 'Deli', wine: 'Beer & Wine', beauty: 'Health & Beauty',
-      pharmacy: 'Pharmacy', back: 'Back of House',
-    };
-    return map[z] ?? z;
-  };
-  const prettyZone = (z: string) => pretty(z);
-
-  // screenshot / automation hook
-  (window as any).__MM = {
-    THREE,
-    scene,
-    mats,
-    renderer,
-    camera,
-    controller,
-    composer,
-    audio: ambience,
-    teleport: (x: number, z: number, yaw = 0, pitch = 0) => controller.setPose(x, z, yaw, pitch),
-    pose: (name: string) => {
-      const p = POSES[name];
-      if (p) controller.setPose(p.x, p.z, p.yaw, p.pitch ?? 0);
-    },
-    stats: () => ({
-      calls: renderer.info.render.calls,
-      triangles: renderer.info.render.triangles,
-      scale: renderScale,
-      quality: qualityId,
-      gtao: gtaoEnabled,
-      textures: renderer.info.memory.textures,
-      geometries: renderer.info.memory.geometries,
-    }),
-    setQuality: (q: QualityId) => {
-      overlay.setQuality(q);
-      applyQuality(q);
-    },
-    ready: true,
-  };
-
-  // debug: pre-compute one frame so screenshots don't catch a blank canvas
-  renderer.render(scene, camera);
+function toast(message: string, ms = 3400) {
+  if (!toastEl) return;
+  toastEl.innerHTML = `<span class="toast-mark">${icon('spark', 15)}</span><span>${esc(message)}</span>`;
+  toastEl.classList.add('is-on');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove('is-on'), ms);
 }
 
-boot().catch((err) => {
-  console.error(err);
-  const loading = document.getElementById('loading');
-  if (loading) {
-    const label = document.getElementById('load-label');
-    if (label) label.textContent = `The store failed to open — ${(err as Error)?.message ?? err}`;
+function render() {
+  topbarEl.innerHTML = topbar(S.screen);
+  const changed = lastScreen !== S.screen;
+  view.innerHTML = screenView[S.screen]();
+  document.body.dataset.screen = S.screen;
+  if (changed) {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    lastScreen = S.screen;
+  }
+}
+
+function refreshListUI() {
+  const parsed = listForPreview(S.rawList);
+  const count = document.getElementById('list-count');
+  if (count) count.textContent = parsed.items.length ? String(parsed.items.length) : '—';
+  const preview = document.getElementById('list-preview');
+  if (preview) preview.innerHTML = homePreviewHtml(S.rawList);
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+async function withVeil<T>(note: string, fn: () => T): Promise<T> {
+  const veil = document.getElementById('veil');
+  const noteEl = document.getElementById('veil-note');
+  if (!veil || !noteEl) return fn();
+  noteEl.textContent = note;
+  veil.hidden = false;
+  requestAnimationFrame(() => veil.classList.add('is-on'));
+  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  const started = performance.now();
+  let value!: T;
+  try {
+    value = fn();
+  } finally {
+    const left = Math.max(0, 460 - (performance.now() - started));
+    if (left) await wait(left);
+    veil.classList.remove('is-on');
+    window.setTimeout(() => {
+      veil.hidden = true;
+    }, 240);
+  }
+  return value;
+}
+
+function updateProfileUI() {
+  if (S.screen !== 'plan') return;
+  const ids: RouteProfileId[] = ['quickest', 'gentlest', 'bagging'];
+  const durations = ids.map((id) => S.plans[id]?.duration ?? 0);
+  const max = Math.max(...durations, 1);
+  document.querySelectorAll<HTMLElement>('.profile-tabs [data-profile]').forEach((button) => {
+    const id = button.dataset.profile as RouteProfileId;
+    const plan = S.plans[id];
+    const small = button.querySelector('small');
+    if (small) {
+      small.textContent = plan ? preciseDuration(plan.duration) : '—';
+    }
+  });
+  document.querySelectorAll<HTMLElement>('.compare-row[data-profile]').forEach((row) => {
+    const id = row.dataset.profile as RouteProfileId;
+    const plan = S.plans[id];
+    const value = row.querySelector('.compare-value');
+    if (value) value.textContent = plan ? preciseDuration(plan.duration) : '—';
+    const bar = row.querySelector<HTMLElement>('.compare-bar i');
+    if (bar) bar.style.width = plan ? `${Math.max(8, Math.round((plan.duration / max) * 100))}%` : '0%';
+  });
+}
+
+function warmProfiles() {
+  const ids: RouteProfileId[] = (['quickest', 'gentlest', 'bagging'] as RouteProfileId[]).filter(
+    (id) => !S.plans[id],
+  );
+  if (!ids.length) return;
+  const step = () => {
+    if (S.screen !== 'plan' || !S.items.length || S.startedAt) return;
+    const id = ids.shift();
+    if (!id) return;
+    try {
+      S.plans = { ...S.plans, [id]: createProfilePlan(id) };
+      updateProfileUI();
+    } catch {
+      return;
+    }
+    if (ids.length) window.setTimeout(step, 90);
+  };
+  window.setTimeout(step, 160);
+}
+
+function createProfilePlan(id: RouteProfileId) {
+  return solveRoute(S.items, id);
+}
+
+function shopSpeech(): string | null {
+  const plan = S.plan;
+  if (!plan) return null;
+  if (!S.entryDone && plan.cartStop) {
+    return `First, take a ${plan.cartStop.id === 'baskets' ? 'basket' : 'cart'}. ${plan.cartStop.shelf ?? ''}. Then we'll start the run.`;
+  }
+  const stop = currentStop();
+  if (stop) {
+    const index = currentIndex();
+    const offset = plan.cartStop ? 1 : 0;
+    const leg = plan.legs[offset + index] ?? null;
+    const direction = leg ? describeLeg(leg) : '';
+    const itemText = plural(stop.items.filter((item) => !S.doneItems.has(item.key)).length, 'item');
+    return `Stop ${S.doneStops.length + 1}. ${stop.short}. ${direction} ${itemText} to find.`;
+  }
+  if (isAtCheckout()) {
+    const lane = checkoutStop();
+    return `That's everything. Head to ${lane.name} and check out. The queue is about ${Math.round((lane.serviceWait ?? 60) / 60)} minutes.`;
+  }
+  return null;
+}
+
+function announce() {
+  if (!S.voiceOn) return;
+  const text = shopSpeech();
+  if (text) speak(text);
+}
+
+function requirePlan(): boolean {
+  if (!S.plan) {
+    toast('Add a list first — then we can plan the run.');
+    return false;
+  }
+  return true;
+}
+
+async function planFromList() {
+  const raw = S.rawList.trim();
+  if (!raw) {
+    toast('Write a few items first.');
+    document.getElementById('list-input')?.focus();
+    return;
+  }
+  const parsed = listForPreview(raw);
+  if (!parsed.items.length) {
+    toast('We could not place any of those lines yet. Pick a suggestion or add a simpler line.');
+    return;
+  }
+  const profile = S.profile;
+  await withVeil(`Placing ${plural(parsed.items.length, 'item')} across the store`, () => {
+    createPlan(raw, profile);
+  });
+  if (S.unresolved.length) {
+    toast(`${plural(S.unresolved.length, 'line')} left off — add a match from the list screen.`, 4200);
+  }
+  render();
+  warmProfiles();
+}
+
+async function handleProfile(id: RouteProfileId) {
+  if (id === S.profile) return;
+  if (!S.startedAt && S.plans[id]) {
+    S.profile = id;
+    S.plan = S.plans[id]!;
+    render();
+    return;
+  }
+  if (!requirePlan()) return;
+  await withVeil(`Weighing the ${PROFILES[id].label.toLowerCase()} profile`, () => setProfile(id));
+  render();
+  updateProfileUI();
+}
+
+async function handleOpenGroup() {
+  if (!S.items.length) {
+    toast('A list first — then we can split it.');
+    return;
+  }
+  await withVeil('Balancing three shoppers', () => openGroup());
+  render();
+}
+
+async function handleReplan(action: () => void, message: string) {
+  action();
+  closeDialogs();
+  render();
+  toast(message);
+  announce();
+}
+
+function handleAction(action: string, el: HTMLElement) {
+  const key = el.dataset.key ?? '';
+  const profile = el.dataset.profile as RouteProfileId | undefined;
+
+  switch (action) {
+    case 'home':
+      S.screen = 'home';
+      stopSpeaking();
+      render();
+      refreshListUI();
+      return;
+    case 'nav-plan':
+      if (!S.plan) {
+        toast('No route yet.');
+        return;
+      }
+      S.screen = 'plan';
+      stopSpeaking();
+      render();
+      return;
+    case 'plan':
+      if (!S.plan) return;
+      S.screen = 'plan';
+      render();
+      return;
+    case 'sample': {
+      const index = Number(el.dataset.sample ?? -1);
+      const sample = SAMPLES[index];
+      if (!sample) return;
+      S.rawList = sample.list;
+      savePrefs();
+      render();
+      return;
+    }
+    case 'resolve': {
+      const raw = el.dataset.raw ?? '';
+      const item = el.dataset.item ?? '';
+      if (!raw || !item) return;
+      S.overrides[raw] = item;
+      S.ignored = S.ignored.filter((row) => row !== raw);
+      parseCurrent();
+      refreshListUI();
+      return;
+    }
+    case 'ignore-unresolved': {
+      const raw = el.dataset.raw ?? '';
+      if (raw && !S.ignored.includes(raw)) S.ignored.push(raw);
+      refreshListUI();
+      return;
+    }
+    case 'start-shop':
+    case 'resume-shop':
+    case 'resume-or-start':
+      if (!requirePlan()) return;
+      startShop();
+      render();
+      announce();
+      return;
+    case 'pause-run':
+      S.screen = 'plan';
+      stopSpeaking();
+      render();
+      toast('Run paused. Everything is where you left it.');
+      return;
+    case 'profile':
+      if (profile) void handleProfile(profile);
+      return;
+    case 'open-group':
+      void handleOpenGroup();
+      return;
+    case 'confirm-group':
+      closeDialogs();
+      void handleOpenGroup();
+      return;
+    case 'toggle-cart': {
+      const id = el.dataset.shopper ?? '';
+      if (!id) return;
+      toggleShopperCart(id);
+      render();
+      return;
+    }
+    case 'cycle-pace': {
+      const id = el.dataset.shopper ?? '';
+      if (!id) return;
+      cycleShopperPace(id);
+      render();
+      return;
+    }
+    case 'open-twin': {
+      if (S.screen === 'group' && S.group?.shoppers.length) {
+        openTwinOverlay(S.group.shoppers[0].plan, `${S.group.shoppers[0].profile.name}'s route`);
+        return;
+      }
+      openTwinOverlay(S.plan, S.startedAt ? 'The rest of your route' : 'The route, in three dimensions');
+      return;
+    }
+    case 'open-twin-plan': {
+      const id = el.dataset.shopper ?? '';
+      const shopper = S.group?.shoppers.find((row) => row.profile.id === id);
+      if (shopper) openTwinOverlay(shopper.plan, `${shopper.profile.name}'s route`);
+      else openTwinOverlay(S.plan, 'The route in three dimensions');
+      return;
+    }
+    case 'take-cart':
+      takeCart();
+      render();
+      toast('Cart in hand. First stop is up.');
+      announce();
+      return;
+    case 'toggle-item':
+      if (!key) return;
+      toggleItem(key);
+      render();
+      return;
+    case 'done-stop':
+      doneAtCurrent();
+      render();
+      if (isAtCheckout()) {
+        toast('That is the whole list — head to the checkout.');
+        announce();
+      } else {
+        announce();
+      }
+      return;
+    case 'finish-run':
+      finishRun();
+      stopSpeaking();
+      render();
+      if (S.voiceOn) speak("That's the shop. Nicely done.");
+      return;
+    case 'lost':
+      openLostDialog();
+      return;
+    case 'reanchor': {
+      const stopId = el.dataset.stop ?? '';
+      if (!stopId) return;
+      reanchor(stopId);
+      const label = STOP_BY_ID.get(stopId)?.short ?? 'there';
+      closeDialogs();
+      render();
+      toast(`Re-anchored at ${label}. Route updated.`);
+      announce();
+      return;
+    }
+    case 'swap-prompt':
+      if (key) openSwapDialog(key);
+      return;
+    case 'choose-swap': {
+      const itemId = el.dataset.item ?? '';
+      const def = INVENTORY.find((row) => row.id === itemId);
+      if (!def) return;
+      swapItem(key, def);
+      closeDialogs();
+      render();
+      toast(`Swapped for ${def.name}. Route updated.`);
+      announce();
+      return;
+    }
+    case 'move-prompt':
+      if (key) openMoveDialog(key);
+      return;
+    case 'choose-move': {
+      const stopId = el.dataset.stop ?? '';
+      if (!stopId) return;
+      const next = moveItem(key, stopId);
+      if (!next) return;
+      const label = STOP_BY_ID.get(stopId)?.short ?? 'its new shelf';
+      closeDialogs();
+      render();
+      toast(`${next.def.name} pinned to ${label}. Route updated.`);
+      announce();
+      return;
+    }
+    case 'skip-prompt':
+      if (key) openSkipDialog(key);
+      return;
+    case 'skip-item': {
+      const reason: SkippedReason = el.dataset.reason === 'unavailable' ? 'unavailable' : 'skipped';
+      const item = skipItem(key, reason);
+      if (!item) return;
+      closeDialogs();
+      render();
+      toast(`${item.def.name} skipped. Route re-solved.`);
+      announce();
+      return;
+    }
+    case 'voice':
+      if (!speechAvailable()) {
+        toast('No voice is available in this browser. The text instructions still work.');
+        return;
+      }
+      if (S.voiceOn) {
+        setVoice(false);
+        stopSpeaking();
+        render();
+        toast('Voice guidance off.');
+      } else {
+        openVoiceDialog();
+      }
+      return;
+    case 'voice-enable':
+      primeVoice();
+      setVoice(true);
+      closeDialogs();
+      render();
+      announce();
+      toast('Voice guidance on. Tap the mic to turn it off.');
+      return;
+    case 'speak-stop': {
+      if (!speechAvailable()) {
+        toast('No voice is available in this browser.');
+        return;
+      }
+      primeVoice();
+      const text = shopSpeech();
+      if (text) speak(text);
+      return;
+    }
+    case 'start-over': {
+      createPlan(S.rawList, S.profile);
+      render();
+      toast('A fresh route is ready.');
+      return;
+    }
+    case 'open-group-intro':
+      openDialog(
+        `<div class="dialog-head"><p class="kicker"><span class="rule"></span> Split the run</p><h2>Three shoppers.<br><em>One finish line.</em></h2><p class="dialog-lede">The list is divided by weight, pace and favourites. Everyone gets a fair share.</p></div><div class="dialog-actions"><button class="btn ghost" data-close>Keep it solo</button><button class="btn primary" data-action="open-group">Plan the group run ${icon('arrow', 15)}</button></div>`,
+      );
+      return;
+    default:
+      return;
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const close = (event.target as HTMLElement).closest<HTMLElement>('[data-close]');
+  if (close) {
+    event.preventDefault();
+    closeDialogs();
+    return;
+  }
+  const target = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
+  if (!target) return;
+  event.preventDefault();
+  handleAction(target.dataset.action ?? '', target);
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target as HTMLFormElement;
+  if (form.dataset.form !== 'list') return;
+  event.preventDefault();
+  void planFromList();
+});
+
+document.addEventListener('input', (event) => {
+  const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+  if (target.id !== 'list-input') return;
+  S.rawList = target.value;
+  savePrefs();
+  const parsed = listForPreview(S.rawList);
+  const count = document.getElementById('list-count');
+  if (count) count.textContent = parsed.items.length ? String(parsed.items.length) : '—';
+  window.clearTimeout(previewTimer);
+  previewTimer = window.setTimeout(() => {
+    const preview = document.getElementById('list-preview');
+    if (preview) preview.innerHTML = homePreviewHtml(S.rawList);
+  }, 130);
+});
+
+document.addEventListener('click', (event) => {
+  const marker = (event.target as Element).closest?.('[data-map-stop]');
+  if (!marker) return;
+  const id = (marker as HTMLElement).dataset.mapStop;
+  if (!id) return;
+  const row = document.getElementById(`stop-${id}`);
+  if (!row) {
+    toast('That stop is not in the current phase. Follow the next instruction on the left.');
+    return;
+  }
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.add('is-flash');
+  window.setTimeout(() => row.classList.remove('is-flash'), 1500);
+});
+
+document.addEventListener('keydown', (event) => {
+  if ((event.key === 'Enter' || event.key === ' ') && (document.activeElement as Element)?.matches?.('.map-stop')) {
+    event.preventDefault();
+    (document.activeElement as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+  if (event.key === 'Escape') {
+    closeDialogs();
+    closeTwinOverlay();
   }
 });
+
+function buildVeil() {
+  const veil = document.createElement('div');
+  veil.id = 'veil';
+  veil.className = 'veil';
+  veil.hidden = true;
+  veil.innerHTML = `
+    <div class="veil-card">
+      <span class="veil-mark">${icon('route', 26)}</span>
+      <p class="kicker">Walking Meridian Market</p>
+      <h2>Finding the calmest<br>way round.</h2>
+      <div class="veil-route" aria-hidden="true">
+        <svg viewBox="0 0 260 74">
+          <path d="M6 62h60a14 14 0 0 0 14-14V26a12 12 0 0 1 12-12h52a12 12 0 0 0 12-12" fill="none" stroke="#d9a441" stroke-width="1.4" stroke-dasharray="4 5"/>
+          <path d="M156 2h36a12 12 0 0 1 12 12v24a14 14 0 0 0 14 14h36" fill="none" stroke="#c0603c" stroke-width="1.4" stroke-dasharray="4 5"/>
+          <circle cx="6" cy="62" r="4" fill="#10382c"/>
+          <circle cx="254" cy="52" r="4" fill="#10382c"/>
+        </svg>
+      </div>
+      <p class="veil-note" id="veil-note">Weighing distance, turns and the cold chain…</p>
+      <div class="veil-dots"><i></i><i></i><i></i></div>
+    </div>`;
+  document.body.appendChild(veil);
+}
+
+function boot() {
+  if (!S.rawList) {
+    // The demo is more inviting with a list already on the page, but we keep
+    // the field editable and do not silently plan anything.
+    S.rawList = '';
+  }
+  buildVeil();
+  ensureShoppers();
+  topbarEl.innerHTML = topbar(S.screen);
+  render();
+  // Warm the landing preview's images / fonts after the first paint.
+  window.setTimeout(() => {
+    if (S.screen === 'home') document.body.classList.add('is-ready');
+  }, 40);
+}
+
+boot();
+
+// Re-exported for quick console tinkering; the demo stays inspectable.
+(window as unknown as { __GR?: unknown }).__GR = {
+  state: S,
+  plan: () => S.plan,
+  group: () => S.group,
+  replan: () => refreshGroup(),
+};

@@ -1,0 +1,218 @@
+import { INVENTORY } from '../engine/inventory';
+import { STOP_BY_ID } from '../engine/stops';
+import { ALL_SHOPPING_STOPS } from '../engine/solver';
+import type { LineItem } from '../engine/types';
+import { activeItems, currentStop, S } from './store';
+import { esc, icon, itemTags, plural, tagRow } from './ui';
+
+const root = () => document.getElementById('overlay-root')!;
+
+export function closeDialogs() {
+  document.querySelectorAll<HTMLDialogElement>('dialog.gr-dialog').forEach((dialog) => {
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  });
+}
+
+export function openDialog(html: string, opts: { wide?: boolean } = {}): HTMLDialogElement {
+  closeDialogs();
+  const dialog = document.createElement('dialog');
+  dialog.className = `gr-dialog ${opts.wide ? 'is-wide' : ''}`;
+  dialog.innerHTML = `<button class="dialog-x" data-close aria-label="Close dialog">${icon('close', 18)}</button>${html}`;
+  root().appendChild(dialog);
+  dialog.showModal();
+  requestAnimationFrame(() => dialog.classList.add('is-open'));
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  return dialog;
+}
+
+const cloneTags = (def: LineItem['def']) => itemTags({ def });
+
+function optionCard(def: LineItem['def'], action: string, key: string): string {
+  const stop = STOP_BY_ID.get(def.stopId);
+  const tags = cloneTags(def)
+    .map((tag) => `<span class="tag tag-${tag.kind}">${esc(tag.label)}</span>`)
+    .join('');
+  return `<button class="swap-option" data-action="${action}" data-key="${esc(key)}" data-item="${esc(def.id)}">
+    <span class="swap-option-name">${esc(def.name)}</span>
+    <span class="swap-option-meta">${esc(stop?.short ?? def.category)} · ${def.weight.toFixed(2)} kg</span>
+    <span class="swap-option-tags">${tags}</span>
+  </button>`;
+}
+
+export function openSwapDialog(key: string) {
+  const item = S.items.find((row) => row.key === key);
+  if (!item) return;
+  const existing = new Set(S.items.map((row) => row.def.id));
+  const sameCategory = INVENTORY.filter(
+    (def) => def.id !== item.def.id && !existing.has(def.id) && def.category === item.def.category,
+  );
+  const sameStop = INVENTORY.filter(
+    (def) => def.id !== item.def.id && !existing.has(def.id) && def.stopId === item.def.stopId,
+  );
+  const sameTemp = INVENTORY.filter(
+    (def) =>
+      def.id !== item.def.id && !existing.has(def.id) &&
+      def.temp === item.def.temp && def.temp !== 'ambient',
+  );
+  const pool: LineItem['def'][] = [];
+  for (const def of [...sameCategory, ...sameStop, ...sameTemp]) {
+    if (!pool.some((row) => row.id === def.id)) pool.push(def);
+  }
+  const picks = pool.slice(0, 5);
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Swap it</p>
+      <h2>Something else for <br><em>${esc(item.def.name)}</em>?</h2>
+      <p class="dialog-lede">A close match, a different size, or the same thing from another shelf. The route updates from where you stand.</p>
+    </div>
+    <div class="swap-grid">
+      ${picks.map((def) => optionCard(def, 'choose-swap', key)).join('') || `<p class="empty-note">No close matches in the catalogue. Try “Moved” if it's elsewhere in the store.</p>`}
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep looking</button>
+      <button class="btn ghost" data-action="move-prompt" data-key="${esc(key)}">${icon('move', 14)} It's moved</button>
+      <button class="btn link" data-action="skip-prompt" data-key="${esc(key)}">Skip this item</button>
+    </div>
+  `, { wide: true });
+}
+
+export function openMoveDialog(key: string) {
+  const item = S.items.find((row) => row.key === key);
+  if (!item) return;
+  const stops = ALL_SHOPPING_STOPS.filter((stop) => stop.kind !== 'service' || stop.zone !== 'checkout');
+  const grouped = new Map<string, typeof stops>();
+  for (const stop of stops) {
+    const list = grouped.get(stop.zoneLabel) ?? [];
+    list.push(stop);
+    grouped.set(stop.zoneLabel, list);
+  }
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> It moved</p>
+      <h2>Where did you find <br><em>${esc(item.def.name)}</em>?</h2>
+      <p class="dialog-lede">Tap the shelf or department you're standing at. We'll pin the item there and re-solve the rest of the run.</p>
+    </div>
+    <div class="move-groups">
+      ${[...grouped.entries()].map(([zone, list]) => `
+        <div class="move-group">
+          <p class="eyebrow">${esc(zone)}</p>
+          <div class="move-grid">
+            ${list.map((stop) => `<button class="move-option ${stop.id === item.def.stopId ? 'is-current' : ''}" data-action="choose-move" data-key="${esc(key)}" data-stop="${esc(stop.id)}">
+              <strong>${esc(stop.short)}</strong><small>${esc(stop.shelf ?? '')}</small>
+            </button>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Never mind</button>
+      <button class="btn link" data-action="skip-prompt" data-key="${esc(key)}">It's not here at all</button>
+    </div>
+  `, { wide: true });
+}
+
+export function openSkipDialog(key: string) {
+  const item = S.items.find((row) => row.key === key);
+  if (!item) return;
+  const stop = currentStop();
+  const from = stop ? stop.short : S.anchor?.label ?? 'where you are';
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Change of plan</p>
+      <h2>Leave the ${esc(item.def.name)} <br><em>behind?</em></h2>
+      <p class="dialog-lede">We'll take it off the list and re-solve the rest of the run from ${esc(from)}. You can always come back to this list later.</p>
+    </div>
+    <div class="skip-summary">
+      <span>${esc(item.def.name)}</span>
+      <span>${item.qty} × ${item.def.weight.toFixed(2)} kg</span>
+      <span class="tag-row">${tagRow(item)}</span>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep it on the list</button>
+      <button class="btn ghost" data-action="swap-prompt" data-key="${esc(key)}">${icon('swap', 14)} Find a substitute</button>
+      <button class="btn primary" data-action="skip-item" data-key="${esc(key)}" data-reason="unavailable">Skip & re-route ${icon('arrow', 15)}</button>
+    </div>
+  `);
+}
+
+const SIGNS: { id: string; label: string; detail: string }[] = [
+  { id: 'entrance', label: 'The doors', detail: 'Entrance · promos' },
+  { id: 'produce-fruit', label: 'Produce', detail: 'Fruit tables · west front' },
+  { id: 'produce-veg', label: 'Produce', detail: 'West veg tables' },
+  { id: 'bakery', label: 'Bakery', detail: 'Bread wall · east front' },
+  { id: 'checkout-2', label: 'Checkout', detail: 'Tills · lane 3' },
+  { id: 'aisle-coffee', label: 'Aisle 2', detail: 'Cereal · coffee' },
+  { id: 'aisle-snacks', label: 'Aisle 3', detail: 'Snacks · candy' },
+  { id: 'aisle-sauces', label: 'Aisle 4', detail: 'Pasta · sauces' },
+  { id: 'aisle-condiments', label: 'Aisle 5', detail: 'Baking · international' },
+  { id: 'aisle-paper', label: 'Aisle 6', detail: 'Home · paper' },
+  { id: 'aisle-personal', label: 'Aisle 7', detail: 'Health · baby' },
+  { id: 'aisle-pet', label: 'Aisle 8', detail: 'Pet food' },
+  { id: 'beer-wine', label: 'Beer & Wine', detail: 'West wall' },
+  { id: 'dairy', label: 'Dairy', detail: 'North wall' },
+  { id: 'frozen', label: 'Frozen', detail: 'North wall · west' },
+  { id: 'meat', label: 'Meat & Fish', detail: 'North counter' },
+  { id: 'deli', label: 'Deli & Cheese', detail: 'East counter' },
+  { id: 'pharmacy', label: 'Pharmacy', detail: 'East desk' },
+];
+
+export function openLostDialog() {
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Where am I?</p>
+      <h2>Find the nearest <br><em>sign or shelf tag.</em></h2>
+      <p class="dialog-lede">Tap what you can see. We'll move the “you are here” pin, then re-solve the rest of the run from that point.</p>
+    </div>
+    <div class="sign-grid">
+      ${SIGNS.map((sign) => `<button class="sign-option" data-action="reanchor" data-stop="${esc(sign.id)}">
+        <span>${esc(sign.label)}</span><small>${esc(sign.detail)}</small>
+      </button>`).join('')}
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Stay on the route</button>
+      <span class="dialog-fine">${icon('compass', 13)} The pin is a local simulation; no device location is used.</span>
+    </div>
+  `, { wide: true });
+}
+
+export function openVoiceDialog() {
+  openDialog(`
+    <div class="voice-dialog">
+      <span class="voice-dialog-mark">${icon('sound', 30)}</span>
+      <p class="kicker">Hands-free</p>
+      <h2>Read each stop <br><em>out loud?</em></h2>
+      <p class="dialog-lede">GroceryRun can read the next shelf, the direction and the item count as you move. You can switch it off at any time. Nothing is sent anywhere — it uses the voice built into your browser.</p>
+      <div class="voice-points">
+        <span>${icon('pin', 14)} One instruction per stop</span>
+        <span>${icon('refresh', 14)} Updated when the route changes</span>
+        <span>${icon('lock', 14)} No account, no microphone</span>
+      </div>
+      <div class="dialog-actions centered">
+        <button class="btn ghost" data-close>Not now</button>
+        <button class="btn primary" data-action="voice-enable">${icon('sound', 16)} Turn on voice</button>
+      </div>
+    </div>
+  `);
+}
+
+export function openGroupIntro() {
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Split the run</p>
+      <h2>Three shoppers. <br><em>One finish line.</em></h2>
+      <p class="dialog-lede">The list is divided by weight, pace, favourites and who has a cart. Everyone gets a fair share of the work and meets at the same till.</p>
+    </div>
+    <div class="group-intro-points">
+      <span>${icon('users', 16)} Balanced finish times</span>
+      <span>${icon('cart', 16)} Heavy things go with a cart</span>
+      <span>${icon('flag', 16)} Shared checkout rendezvous</span>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep it solo</button>
+      <button class="btn primary" data-action="confirm-group">Plan the group run ${icon('arrow', 15)}</button>
+    </div>
+  `);
+}

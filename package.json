@@ -14,7 +14,9 @@
     "gen:signage": "node tools/gen-signage.mjs",
     "gen:textures": "node tools/prep-textures.mjs",
     "check": "tsc --noEmit",
-    "build:pages": "tsc --noEmit && GITHUB_PAGES=1 vite build && node tools/pages-post.mjs"
+    "build:pages": "tsc --noEmit && GITHUB_PAGES=1 vite build && node tools/pages-post.mjs",
+    "check:engine": "tsx tools/check-engine.ts",
+    "check:all": "npm run check && npm run check:engine"
   },
   "dependencies": {
     "three": "^0.187.0"

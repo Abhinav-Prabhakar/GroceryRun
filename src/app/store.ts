@@ -1,0 +1,446 @@
+import { NAV } from '../engine/nav';
+import { parseList, lineFromChoice, type ParsedList, type Unresolved } from '../engine/parse';
+import { planGroup, recommendedShoppers } from '../engine/group';
+import { solveRoute } from '../engine/solver';
+import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
+import type {
+  GroupPlan, LineItem, RoutePlan, RouteProfileId, ShopperProfile, TripStop, Vec2,
+} from '../engine/types';
+
+export type Screen = 'home' | 'plan' | 'shop' | 'group' | 'recap';
+
+export type SkippedReason = 'skipped' | 'unavailable' | 'moved' | 'swapped';
+
+export type SkippedRow = { item: LineItem; reason: SkippedReason };
+
+export type Anchor = { id: string; label: string; point: Vec2 };
+
+export const DEMO_LIST = `milk, eggs, sourdough, 2 onions, garlic, 4 bananas,
+avocados, cherry tomatoes, chicken breast, salmon,
+frozen peas, ice cream, coffee, olive oil, pasta,
+tomato sauce, cheddar, yoghurt, butter, dark chocolate,
+sparkling water, laundry detergent, toilet paper`;
+
+export const SAMPLES: { name: string; note: string; list: string }[] = [
+  { name: 'The weekly shop', note: '23 lines · fresh to frozen', list: DEMO_LIST },
+  {
+    name: 'Weeknight pasta',
+    note: '8 lines · one pot',
+    list: 'spaghetti, tomato sauce, parmesan, garlic, basil, olive oil, salad, sparkling water',
+  },
+  {
+    name: 'Breakfast restock',
+    note: '7 lines · slow morning',
+    list: 'sourdough, butter, eggs, milk, coffee, bananas, yoghurt',
+  },
+  {
+    name: 'A small top-up',
+    note: '5 lines · in and out',
+    list: 'milk, bananas, toilet paper, dark chocolate, frozen peas',
+  },
+];
+
+const PREFS_KEY = 'groceryrun:v1';
+
+type Prefs = {
+  rawList?: string;
+  profile?: RouteProfileId;
+  voiceOn?: boolean;
+};
+
+export type AppState = {
+  screen: Screen;
+  rawList: string;
+  overrides: Record<string, string>;
+  ignored: string[];
+  items: LineItem[];
+  unresolved: Unresolved[];
+  profile: RouteProfileId;
+  plans: Partial<Record<RouteProfileId, RoutePlan>>;
+  plan: RoutePlan | null;
+  initialItems: LineItem[];
+  initialPlan: RoutePlan | null;
+  // shop
+  startedAt: number | null;
+  entryDone: boolean;
+  current: string | null;
+  doneItems: Set<string>;
+  doneStops: string[];
+  skipped: SkippedRow[];
+  trail: Vec2[];
+  anchor: Anchor | null;
+  voiceOn: boolean;
+  // group
+  shoppers: ShopperProfile[];
+  group: GroupPlan | null;
+  notice: string | null;
+};
+
+const prefs = readPrefs();
+
+export const S: AppState = {
+  screen: 'home',
+  rawList: prefs.rawList ?? '',
+  overrides: {},
+  ignored: [],
+  items: [],
+  unresolved: [],
+  profile: prefs.profile ?? 'quickest',
+  plans: {},
+  plan: null,
+  initialItems: [],
+  initialPlan: null,
+  startedAt: null,
+  entryDone: false,
+  current: null,
+  doneItems: new Set(),
+  doneStops: [],
+  skipped: [],
+  trail: [],
+  anchor: null,
+  voiceOn: prefs.voiceOn ?? false,
+  shoppers: [],
+  group: null,
+  notice: null,
+};
+
+function readPrefs(): Prefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Prefs;
+  } catch {
+    return {};
+  }
+}
+
+export function savePrefs() {
+  try {
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({ rawList: S.rawList, profile: S.profile, voiceOn: S.voiceOn }),
+    );
+  } catch {
+    /* private mode — the demo still runs */
+  }
+}
+
+export const activeItems = (): LineItem[] => S.items.filter((item) => !S.doneItems.has(item.key));
+
+export const currentStop = (): TripStop | null => {
+  if (!S.plan || !S.current) return null;
+  return S.plan.stops.find((stop) => stop.id === S.current) ?? null;
+};
+
+export const currentIndex = (): number => {
+  if (!S.plan || !S.current) return -1;
+  return S.plan.stops.findIndex((stop) => stop.id === S.current);
+};
+
+export const initialStopCount = (): number =>
+  S.initialPlan?.stops.length ?? S.plan?.stops.length ?? 0;
+
+export const progress = (): number => {
+  if (!S.items.length) return 0;
+  const done = S.doneItems.size;
+  return Math.max(0, Math.min(1, done / S.items.length));
+};
+
+export const isAtCheckout = (): boolean => activeItems().length === 0;
+
+export const hasRun = (): boolean => S.initialPlan !== null;
+
+export function listForPreview(raw: string): ParsedList {
+  return parseList(raw, S.overrides);
+}
+
+export function parseCurrent(): ParsedList {
+  const parsed = parseList(S.rawList, S.overrides);
+  S.items = parsed.items;
+  S.unresolved = parsed.unresolved;
+  S.ignored = S.ignored.filter((raw) => parsed.unresolved.some((u) => u.raw === raw));
+  return parsed;
+}
+
+/** Parse a list and solve the first route, ready for the plan screen. */
+export function createPlan(raw: string, profile: RouteProfileId = S.profile): RoutePlan | null {
+  S.rawList = raw;
+  S.profile = profile;
+  const parsed = parseCurrent();
+  if (!parsed.items.length) return null;
+  const plan = solveRoute(parsed.items, profile);
+  resetRun();
+  S.plan = plan;
+  S.initialPlan = plan;
+  S.initialItems = parsed.items.map((item) => ({ ...item }));
+  S.plans = { [profile]: plan };
+  S.screen = 'plan';
+  savePrefs();
+  return plan;
+}
+
+export function resetRun() {
+  S.startedAt = null;
+  S.entryDone = false;
+  S.current = null;
+  S.doneItems = new Set();
+  S.doneStops = [];
+  S.skipped = [];
+  S.trail = [];
+  S.anchor = null;
+  S.notice = null;
+}
+
+export function setProfile(profile: RouteProfileId): RoutePlan | null {
+  S.profile = profile;
+  const cached = S.plans[profile];
+  if (cached && !S.startedAt) {
+    S.plan = cached;
+    return cached;
+  }
+  if (!S.items.length) return null;
+  if (S.startedAt) {
+    const plan = solveRemainder();
+    S.plans = { ...S.plans, [profile]: plan };
+    savePrefs();
+    return plan;
+  }
+  const plan = solveRoute(S.items, profile);
+  S.plan = plan;
+  S.plans = { ...S.plans, [profile]: plan };
+  savePrefs();
+  return plan;
+}
+
+/** Compute the other two profiles in the background for the comparison card. */
+export function warmProfiles(onDone: () => void) {
+  const order: RouteProfileId[] = ['quickest', 'gentlest', 'bagging'];
+  let i = 0;
+  const step = () => {
+    while (i < order.length && S.plans[order[i]]) i++;
+    if (i >= order.length) return;
+    const id = order[i];
+    if (S.startedAt) return;
+    if (!S.items.length) return;
+    const plan = solveRoute(S.items, id);
+    S.plans = { ...S.plans, [id]: plan };
+    onDone();
+    i++;
+    window.setTimeout(step, 80);
+  };
+  window.setTimeout(step, 120);
+}
+
+export function startShop() {
+  if (!S.plan || !S.items.length) return;
+  if (!S.startedAt) {
+    S.initialPlan = S.initialPlan ?? S.plan;
+    S.initialItems = S.initialItems.length ? S.initialItems : S.items.map((item) => ({ ...item }));
+    S.startedAt = Date.now();
+    S.entryDone = !S.plan.cartStop;
+    const start = S.plan.cartStop ?? S.plan.start;
+    S.anchor = {
+      id: start.id,
+      label: start.short,
+      point: { x: start.x, z: start.z },
+    };
+    S.current = S.plan.stops[0]?.id ?? null;
+    S.trail = [];
+  }
+  S.screen = 'shop';
+  savePrefs();
+}
+
+export function takeCart() {
+  if (!S.plan) return;
+  const entry = S.plan.cartStop;
+  S.entryDone = true;
+  if (entry) {
+    S.anchor = { id: entry.id, label: entry.short, point: { x: entry.x, z: entry.z } };
+  }
+  if (!S.current) S.current = S.plan.stops[0]?.id ?? null;
+}
+
+/** Move the “you are here” pin to the stop the shopper is working on. */
+export function arriveAtCurrent() {
+  const stop = currentStop();
+  if (!stop || !S.anchor) return;
+  if (S.anchor.id === stop.id) return;
+  const leg = NAV.findPath(S.anchor.point, { x: stop.x, z: stop.z });
+  appendTrail(leg);
+  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+}
+
+function appendTrail(path: Vec2[]) {
+  for (const p of path) {
+    const last = S.trail[S.trail.length - 1];
+    if (!last || Math.hypot(last.x - p.x, last.z - p.z) > 0.05) S.trail.push(p);
+  }
+}
+
+function anchorForSolve(): Anchor {
+  if (S.anchor) return S.anchor;
+  const fallback = S.plan?.start ?? { id: 'entrance', x: 0, z: 12.85, short: 'Entrance' };
+  return {
+    id: fallback.id,
+    label: 'The doors',
+    point: { x: fallback.x, z: fallback.z },
+  };
+}
+
+export function solveRemainder(): RoutePlan | null {
+  if (!S.plan) return null;
+  const items = activeItems();
+  if (!items.length) {
+    S.current = null;
+    return null;
+  }
+  const anchor = anchorForSolve();
+  // Once a cart or basket is in hand, keep that choice through every replan.
+  // The remaining volume shrinks as items are ticked off, but you are not
+  // suddenly carrying a basket instead of the cart you collected.
+  const chosen = S.initialPlan?.bagPlan;
+  const container = chosen ? (chosen.cart ? 'cart' : 'basket') : undefined;
+  const plan = solveRoute(items, S.profile, {
+    start: { point: anchor.point, id: anchor.id, label: anchor.label },
+    previous: S.plan,
+    container,
+  });
+  S.plan = plan;
+  S.current = plan.stops[0]?.id ?? null;
+  return plan;
+}
+
+/** Finish the current stop, re-solve the remainder from here, move on. */
+export function doneAtCurrent() {
+  if (S.plan?.cartStop && !S.entryDone) {
+    takeCart();
+    return;
+  }
+  const stop = currentStop();
+  if (!stop) return;
+  arriveAtCurrent();
+  for (const item of stop.items) S.doneItems.add(item.key);
+  if (!S.doneStops.includes(stop.id)) S.doneStops.push(stop.id);
+  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+  solveRemainder();
+  if (S.current) {
+    S.current = S.plan?.stops[0]?.id ?? null;
+  }
+}
+
+export function toggleItem(key: string) {
+  if (S.doneItems.has(key)) S.doneItems.delete(key);
+  else S.doneItems.add(key);
+}
+
+export function skipItem(key: string, reason: SkippedReason = 'skipped'): LineItem | null {
+  const item = S.items.find((row) => row.key === key);
+  if (!item) return null;
+  arriveAtCurrent();
+  S.doneItems.add(key);
+  S.skipped.push({ item, reason });
+  solveRemainder();
+  return item;
+}
+
+export function swapItem(key: string, next: LineItem['def']): LineItem | null {
+  const index = S.items.findIndex((row) => row.key === key);
+  if (index < 0) return null;
+  arriveAtCurrent();
+  const before = S.items[index];
+  S.skipped.push({ item: before, reason: 'swapped' });
+  S.items = S.items.map((row) =>
+    row.key === key ? { ...row, def: next, raw: next.name } : row,
+  );
+  solveRemainder();
+  return S.items[index];
+}
+
+export function substituteLine(raw: string, def: LineItem['def']): LineItem {
+  return lineFromChoice(raw, def);
+}
+
+export function moveItem(key: string, stopId: string): LineItem | null {
+  const index = S.items.findIndex((row) => row.key === key);
+  if (index < 0) return null;
+  const stop = STOP_BY_ID.get(stopId);
+  if (!stop) return null;
+  arriveAtCurrent();
+  S.items = S.items.map((row) =>
+    row.key === key
+      ? { ...row, def: { ...row.def, stopId, category: row.def.category } }
+      : row,
+  );
+  solveRemainder();
+  return S.items[index];
+}
+
+export function reanchor(stopId: string) {
+  const stop = STOP_BY_ID.get(stopId);
+  if (!stop) return;
+  S.anchor = { id: stop.id, label: stop.short, point: { x: stop.x, z: stop.z } };
+  S.entryDone = true;
+  solveRemainder();
+}
+
+export function finishRun() {
+  if (!S.current && !isAtCheckout()) return;
+  S.current = null;
+  S.screen = 'recap';
+}
+
+export function setScreen(screen: Screen) {
+  S.screen = screen;
+}
+
+export function setVoice(on: boolean) {
+  S.voiceOn = on;
+  savePrefs();
+}
+
+export function ensureShoppers(): ShopperProfile[] {
+  if (!S.shoppers.length) S.shoppers = recommendedShoppers();
+  return S.shoppers;
+}
+
+export function refreshGroup() {
+  ensureShoppers();
+  const items = S.startedAt ? activeItems() : S.items;
+  S.group = planGroup(items, S.shoppers);
+  return S.group;
+}
+
+export function openGroup() {
+  const items = S.startedAt ? activeItems() : S.items;
+  if (!items.length) return null;
+  ensureShoppers();
+  S.group = planGroup(items, S.shoppers);
+  S.screen = 'group';
+  return S.group;
+}
+
+export function toggleShopperCart(id: string) {
+  S.shoppers = S.shoppers.map((shopper) =>
+    shopper.id === id ? { ...shopper, hasCart: !shopper.hasCart } : shopper,
+  );
+  return refreshGroup();
+}
+
+export function cycleShopperPace(id: string) {
+  const order: ShopperProfile['pace'][] = ['gentle', 'steady', 'brisk'];
+  S.shoppers = S.shoppers.map((shopper) => {
+    if (shopper.id !== id) return shopper;
+    const i = order.indexOf(shopper.pace);
+    return { ...shopper, pace: order[(i + 1) % order.length] };
+  });
+  return refreshGroup();
+}
+
+export const checkoutStop = () =>
+  S.plan?.checkout ?? S.initialPlan?.checkout ?? CHECKOUT_STOPS[0];
+
+export const suggestionRows = (raw: string): LineItem['def'][] => {
+  const parsed = parseList(raw);
+  return parsed.unresolved[0]?.suggestions ?? [];
+};
