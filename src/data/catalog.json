@@ -1,0 +1,2352 @@
+{
+  "atlases": [
+    {
+      "file": "/products/atlas-0.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    },
+    {
+      "file": "/products/atlas-1.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    },
+    {
+      "file": "/products/atlas-2.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    },
+    {
+      "file": "/products/atlas-3.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    },
+    {
+      "file": "/products/atlas-4.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    },
+    {
+      "file": "/products/atlas-5.webp",
+      "size": 2048,
+      "cols": 4,
+      "rows": 4,
+      "cell": 512
+    }
+  ],
+  "products": [
+    {
+      "id": "harvest-oat-maple-almond",
+      "name": "Harvest Oat",
+      "variant": "Maple & Almond",
+      "brand": "Field & Fold",
+      "category": "cereal",
+      "shape": "box",
+      "dims": [
+        0.195,
+        0.3,
+        0.065
+      ],
+      "atlas": 0,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#e9dfcb",
+      "topColor": "#e9dfca",
+      "finish": "matte",
+      "price": 5.49,
+      "unitPrice": "$0.31 / oz",
+      "weight": "18 oz"
+    },
+    {
+      "id": "toasted-wheat-brown-sugar",
+      "name": "Toasted Wheat",
+      "variant": "Brown Sugar",
+      "brand": "Harvest Lane",
+      "category": "cereal",
+      "shape": "box",
+      "dims": [
+        0.195,
+        0.3,
+        0.065
+      ],
+      "atlas": 1,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#d5aa91",
+      "topColor": "#d0a288",
+      "finish": "matte",
+      "price": 4.79,
+      "unitPrice": "$0.24 / oz",
+      "weight": "20 oz"
+    },
+    {
+      "id": "clean-start-cinnamon-oat",
+      "name": "Clean Start",
+      "variant": "Cinnamon Oat Squares",
+      "brand": "Northlight",
+      "category": "cereal",
+      "shape": "box",
+      "dims": [
+        0.195,
+        0.3,
+        0.065
+      ],
+      "atlas": 2,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#eae9e2",
+      "topColor": "#809289",
+      "finish": "matte",
+      "price": 5.99,
+      "unitPrice": "$0.43 / oz",
+      "weight": "14 oz"
+    },
+    {
+      "id": "orchard-crunch-apple",
+      "name": "Orchard Crunch",
+      "variant": "Honeycrisp Apple",
+      "brand": "Field & Fold",
+      "category": "cereal",
+      "shape": "box",
+      "dims": [
+        0.195,
+        0.3,
+        0.065
+      ],
+      "atlas": 3,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#e1d2b7",
+      "topColor": "#e1d2b6",
+      "finish": "matte",
+      "price": 5.29,
+      "unitPrice": "$0.33 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "summit-granola-chocolate-cherry",
+      "name": "Summit Granola",
+      "variant": "Dark Chocolate & Cherry",
+      "brand": "Peak Provisions",
+      "category": "cereal",
+      "shape": "pouch",
+      "dims": [
+        0.17,
+        0.24,
+        0.06
+      ],
+      "atlas": 4,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#42515b",
+      "topColor": "#818787",
+      "finish": "satin",
+      "price": 6.49,
+      "unitPrice": "$0.54 / oz",
+      "weight": "12 oz"
+    },
+    {
+      "id": "honey-graham-crunch",
+      "name": "Honey Graham",
+      "variant": "Cinnamon Crunch",
+      "brand": "Sugar House",
+      "category": "cereal",
+      "shape": "box",
+      "dims": [
+        0.195,
+        0.3,
+        0.065
+      ],
+      "atlas": 5,
+      "cell": [
+        0,
+        0
+      ],
+      "sideColor": "#d5ded0",
+      "topColor": "#e8e5d4",
+      "finish": "matte",
+      "price": 4.29,
+      "unitPrice": "$0.30 / oz",
+      "weight": "14.4 oz"
+    },
+    {
+      "id": "ridge-runner-sea-salt",
+      "name": "Ridge Runner",
+      "variant": "Sea Salt Kettle Chips",
+      "brand": "Peak Provisions",
+      "category": "snacks",
+      "shape": "bag",
+      "dims": [
+        0.24,
+        0.32,
+        0.09
+      ],
+      "atlas": 0,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#404e55",
+      "topColor": "#808584",
+      "finish": "satin",
+      "price": 3.99,
+      "unitPrice": "$0.50 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "seeded-square-rosemary",
+      "name": "Seeded Square",
+      "variant": "Rosemary & Olive Oil",
+      "brand": "Field & Fold",
+      "category": "snacks",
+      "shape": "box",
+      "dims": [
+        0.175,
+        0.245,
+        0.06
+      ],
+      "atlas": 1,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#ede3ce",
+      "topColor": "#ede3ce",
+      "finish": "matte",
+      "price": 4.49,
+      "unitPrice": "$0.69 / oz",
+      "weight": "6.5 oz"
+    },
+    {
+      "id": "after-school-cheddar",
+      "name": "After School",
+      "variant": "Cheddar Squares",
+      "brand": "Tandem",
+      "category": "snacks",
+      "shape": "bag",
+      "dims": [
+        0.215,
+        0.285,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#d7ab58",
+      "topColor": "#e0c288",
+      "finish": "satin",
+      "price": 3.59,
+      "unitPrice": "$0.48 / oz",
+      "weight": "7.5 oz"
+    },
+    {
+      "id": "plantain-crisps-sea-salt",
+      "name": "Plantain Crisps",
+      "variant": "Sea Salt",
+      "brand": "Sunny Isle",
+      "category": "snacks",
+      "shape": "bag",
+      "dims": [
+        0.215,
+        0.285,
+        0.08
+      ],
+      "atlas": 3,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#dda659",
+      "topColor": "#e4bf88",
+      "finish": "satin",
+      "price": 3.29,
+      "unitPrice": "$0.66 / oz",
+      "weight": "5 oz"
+    },
+    {
+      "id": "trail-day-fruit-nut",
+      "name": "Trail Day",
+      "variant": "Fruit & Nut Mix",
+      "brand": "Peak Provisions",
+      "category": "snacks",
+      "shape": "pouch",
+      "dims": [
+        0.17,
+        0.24,
+        0.06
+      ],
+      "atlas": 4,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#465761",
+      "topColor": "#848b8b",
+      "finish": "satin",
+      "price": 6.99,
+      "unitPrice": "$0.70 / oz",
+      "weight": "10 oz"
+    },
+    {
+      "id": "copper-kettle-corn",
+      "name": "Kettle Corn",
+      "variant": "Brown Butter & Sea Salt",
+      "brand": "Copper Kettle",
+      "category": "snacks",
+      "shape": "bag",
+      "dims": [
+        0.24,
+        0.32,
+        0.09
+      ],
+      "atlas": 5,
+      "cell": [
+        1,
+        0
+      ],
+      "sideColor": "#e9ddc6",
+      "topColor": "#e9ddc6",
+      "finish": "satin",
+      "price": 4.29,
+      "unitPrice": "$0.61 / oz",
+      "weight": "7 oz"
+    },
+    {
+      "id": "pub-pretzels-sourdough",
+      "name": "Pub Pretzels",
+      "variant": "Sourdough",
+      "brand": "Old Mill",
+      "category": "snacks",
+      "shape": "bag",
+      "dims": [
+        0.215,
+        0.285,
+        0.08
+      ],
+      "atlas": 0,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#e1d2b5",
+      "topColor": "#e2d2b5",
+      "finish": "matte",
+      "price": 3.79,
+      "unitPrice": "$0.42 / oz",
+      "weight": "9 oz"
+    },
+    {
+      "id": "island-spark-lime",
+      "name": "Island Spark",
+      "variant": "Lime & Sea Salt",
+      "brand": "Sunny Isle",
+      "category": "beverages",
+      "shape": "can",
+      "dims": [
+        0.066,
+        0.122,
+        0.066
+      ],
+      "atlas": 1,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#5f857b",
+      "topColor": "#97ab9e",
+      "finish": "satin",
+      "price": 1.89,
+      "unitPrice": "$0.16 / fl oz",
+      "weight": "12 fl oz"
+    },
+    {
+      "id": "sun-press-orange",
+      "name": "Sun Press",
+      "variant": "Orange",
+      "brand": "Daybreak",
+      "category": "beverages",
+      "shape": "carton",
+      "dims": [
+        0.115,
+        0.285,
+        0.115
+      ],
+      "atlas": 2,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#edd2ac",
+      "topColor": "#f0e2c9",
+      "finish": "satin",
+      "price": 4.49,
+      "unitPrice": "$0.09 / fl oz",
+      "weight": "52 fl oz"
+    },
+    {
+      "id": "sun-press-grapefruit",
+      "name": "Sun Press",
+      "variant": "Ruby Grapefruit",
+      "brand": "Daybreak",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.115,
+        0.325,
+        0.115
+      ],
+      "atlas": 3,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#ecd2bc",
+      "topColor": "#efe1cb",
+      "finish": "satin",
+      "price": 4.29,
+      "unitPrice": "$0.09 / fl oz",
+      "weight": "46 fl oz"
+    },
+    {
+      "id": "northlight-still-water",
+      "name": "Still Water",
+      "variant": "Mountain Spring",
+      "brand": "Northlight",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 4,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#e3e6e1",
+      "topColor": "#93a7a9",
+      "finish": "gloss",
+      "price": 1.99,
+      "unitPrice": "$0.06 / fl oz",
+      "weight": "33.8 fl oz"
+    },
+    {
+      "id": "orchard-fizz-apple",
+      "name": "Orchard Fizz",
+      "variant": "Sparkling Apple",
+      "brand": "Field & Fold",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 5,
+      "cell": [
+        2,
+        0
+      ],
+      "sideColor": "#eee8d9",
+      "topColor": "#eee8d9",
+      "finish": "gloss",
+      "price": 3.49,
+      "unitPrice": "$0.14 / fl oz",
+      "weight": "25.4 fl oz"
+    },
+    {
+      "id": "mango-coast-nectar",
+      "name": "Mango Coast",
+      "variant": "Mango Nectar",
+      "brand": "Sunny Isle",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 0,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#dda75a",
+      "topColor": "#e4bf89",
+      "finish": "gloss",
+      "price": 3.99,
+      "unitPrice": "$0.12 / fl oz",
+      "weight": "33.8 fl oz"
+    },
+    {
+      "id": "cinder-cold-brew-black",
+      "name": "Cold Brew",
+      "variant": "Black",
+      "brand": "Cinder & Oak",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 1,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#62482f",
+      "topColor": "#2b211c",
+      "finish": "gloss",
+      "price": 4.99,
+      "unitPrice": "$0.16 / fl oz",
+      "weight": "32 fl oz"
+    },
+    {
+      "id": "marrow-tomato-tonic",
+      "name": "Tomato Tonic",
+      "variant": "Garden Bloody Mary",
+      "brand": "Marrow & Sage",
+      "category": "beverages",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 2,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#123526",
+      "topColor": "#123526",
+      "finish": "satin",
+      "price": 4.99,
+      "unitPrice": "$0.16 / fl oz",
+      "weight": "32 fl oz"
+    },
+    {
+      "id": "herons-catch-albacore",
+      "name": "Heron's Catch",
+      "variant": "Albacore Tuna in Olive Oil",
+      "brand": "Blue Heron",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.085,
+        0.12,
+        0.085
+      ],
+      "atlas": 3,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#203a47",
+      "topColor": "#4e5b5f",
+      "finish": "satin",
+      "price": 3.49,
+      "unitPrice": "$0.70 / oz",
+      "weight": "5 oz"
+    },
+    {
+      "id": "herons-catch-pink-salmon",
+      "name": "Heron's Catch",
+      "variant": "Wild Pink Salmon",
+      "brand": "Blue Heron",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.085,
+        0.12,
+        0.085
+      ],
+      "atlas": 4,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#25414d",
+      "topColor": "#516063",
+      "finish": "satin",
+      "price": 4.29,
+      "unitPrice": "$0.72 / oz",
+      "weight": "6 oz"
+    },
+    {
+      "id": "garden-heart-diced-tomatoes",
+      "name": "Garden Heart",
+      "variant": "Diced Tomatoes",
+      "brand": "Marrow & Sage",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.102,
+        0.155,
+        0.102
+      ],
+      "atlas": 5,
+      "cell": [
+        3,
+        0
+      ],
+      "sideColor": "#153b2b",
+      "topColor": "#153b2b",
+      "finish": "satin",
+      "price": 2.99,
+      "unitPrice": "$0.11 / oz",
+      "weight": "28 oz"
+    },
+    {
+      "id": "garden-heart-chickpeas",
+      "name": "Garden Heart",
+      "variant": "Chickpeas",
+      "brand": "Marrow & Sage",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.085,
+        0.12,
+        0.085
+      ],
+      "atlas": 0,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#183e2e",
+      "topColor": "#183e2e",
+      "finish": "satin",
+      "price": 1.79,
+      "unitPrice": "$0.12 / oz",
+      "weight": "15 oz"
+    },
+    {
+      "id": "orchard-lane-sliced-peaches",
+      "name": "Orchard Lane",
+      "variant": "Sliced Peaches",
+      "brand": "Harvest Lane",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.085,
+        0.12,
+        0.085
+      ],
+      "atlas": 1,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#ccb392",
+      "topColor": "#c7ab89",
+      "finish": "satin",
+      "price": 2.49,
+      "unitPrice": "$0.17 / oz",
+      "weight": "15 oz"
+    },
+    {
+      "id": "herons-catch-sardines",
+      "name": "Heron's Catch",
+      "variant": "Sardines in Olive Oil",
+      "brand": "Blue Heron",
+      "category": "canned",
+      "shape": "can",
+      "dims": [
+        0.105,
+        0.04,
+        0.075
+      ],
+      "atlas": 2,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#203b47",
+      "topColor": "#4d5b5f",
+      "finish": "satin",
+      "price": 2.79,
+      "unitPrice": "$0.74 / oz",
+      "weight": "3.75 oz"
+    },
+    {
+      "id": "oldmill-rigatoni",
+      "name": "Rigatoni",
+      "variant": "Bronze Cut",
+      "brand": "Old Mill",
+      "category": "pasta-rice",
+      "shape": "box",
+      "dims": [
+        0.115,
+        0.255,
+        0.055
+      ],
+      "atlas": 3,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#d3bf9e",
+      "topColor": "#d4c09f",
+      "finish": "matte",
+      "price": 2.49,
+      "unitPrice": "$0.16 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "oldmill-spaghetti",
+      "name": "Spaghetti",
+      "variant": "No. 5",
+      "brand": "Old Mill",
+      "category": "pasta-rice",
+      "shape": "box",
+      "dims": [
+        0.105,
+        0.265,
+        0.045
+      ],
+      "atlas": 4,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#cebb9a",
+      "topColor": "#ceba99",
+      "finish": "matte",
+      "price": 1.99,
+      "unitPrice": "$0.12 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "oldmill-arborio-rice",
+      "name": "Arborio Rice",
+      "variant": "Carnaroli",
+      "brand": "Old Mill",
+      "category": "pasta-rice",
+      "shape": "pouch",
+      "dims": [
+        0.17,
+        0.24,
+        0.06
+      ],
+      "atlas": 5,
+      "cell": [
+        0,
+        1
+      ],
+      "sideColor": "#e2d2b5",
+      "topColor": "#e2d3b6",
+      "finish": "matte",
+      "price": 6.49,
+      "unitPrice": "$0.20 / oz",
+      "weight": "32 oz"
+    },
+    {
+      "id": "northlight-jasmine-rice",
+      "name": "Jasmine Rice",
+      "variant": "Fragrant Long Grain",
+      "brand": "Northlight",
+      "category": "pasta-rice",
+      "shape": "bag",
+      "dims": [
+        0.2,
+        0.3,
+        0.08
+      ],
+      "atlas": 0,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#e7e8e0",
+      "topColor": "#91a396",
+      "finish": "matte",
+      "price": 8.99,
+      "unitPrice": "$1.80 / lb",
+      "weight": "5 lb"
+    },
+    {
+      "id": "marrow-farro-pearled",
+      "name": "Farro",
+      "variant": "Pearled",
+      "brand": "Marrow & Sage",
+      "category": "pasta-rice",
+      "shape": "pouch",
+      "dims": [
+        0.17,
+        0.24,
+        0.06
+      ],
+      "atlas": 1,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#153b2b",
+      "topColor": "#143a2a",
+      "finish": "matte",
+      "price": 4.49,
+      "unitPrice": "$0.28 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "island-gold-coconut-rice",
+      "name": "Island Gold",
+      "variant": "Coconut Jasmine Rice",
+      "brand": "Sunny Isle",
+      "category": "pasta-rice",
+      "shape": "pouch",
+      "dims": [
+        0.17,
+        0.24,
+        0.06
+      ],
+      "atlas": 2,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#c07258",
+      "topColor": "#d39f88",
+      "finish": "matte",
+      "price": 5.49,
+      "unitPrice": "$0.17 / oz",
+      "weight": "32 oz"
+    },
+    {
+      "id": "groveside-olive-oil",
+      "name": "Groveside",
+      "variant": "Extra Virgin Olive Oil",
+      "brand": "Copper Kettle",
+      "category": "sauces-oils",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "atlas": 3,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#e9ddc5",
+      "topColor": "#e9ddc6",
+      "finish": "gloss",
+      "price": 12.99,
+      "unitPrice": "$0.77 / fl oz",
+      "weight": "16.9 fl oz"
+    },
+    {
+      "id": "grove-ember-tomato-basil",
+      "name": "Grove & Ember",
+      "variant": "Tomato Basil Sauce",
+      "brand": "Copper Kettle",
+      "category": "sauces-oils",
+      "shape": "jar",
+      "dims": [
+        0.1,
+        0.17,
+        0.1
+      ],
+      "atlas": 4,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#e4d9c1",
+      "topColor": "#e4d8c0",
+      "finish": "satin",
+      "price": 7.49,
+      "unitPrice": "$0.31 / oz",
+      "weight": "24 oz"
+    },
+    {
+      "id": "sage-sea-pesto",
+      "name": "Sage & Sea",
+      "variant": "Basil Pesto",
+      "brand": "Marrow & Sage",
+      "category": "sauces-oils",
+      "shape": "jar",
+      "dims": [
+        0.09,
+        0.145,
+        0.09
+      ],
+      "atlas": 5,
+      "cell": [
+        1,
+        1
+      ],
+      "sideColor": "#143a2a",
+      "topColor": "#143b2a",
+      "finish": "satin",
+      "price": 6.99,
+      "unitPrice": "$0.87 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "island-heat-scotch-bonnet",
+      "name": "Island Heat",
+      "variant": "Scotch Bonnet Hot Sauce",
+      "brand": "Sunny Isle",
+      "category": "sauces-oils",
+      "shape": "bottle",
+      "dims": [
+        0.055,
+        0.205,
+        0.055
+      ],
+      "atlas": 0,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#bf7258",
+      "topColor": "#d2a089",
+      "finish": "gloss",
+      "price": 4.99,
+      "unitPrice": "$1.00 / fl oz",
+      "weight": "5 fl oz"
+    },
+    {
+      "id": "sunday-gravy-roasted-garlic",
+      "name": "Sunday Gravy",
+      "variant": "Roasted Garlic Sauce",
+      "brand": "Copper Kettle",
+      "category": "sauces-oils",
+      "shape": "jar",
+      "dims": [
+        0.1,
+        0.17,
+        0.1
+      ],
+      "atlas": 1,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#ece3d0",
+      "topColor": "#ebe3cf",
+      "finish": "satin",
+      "price": 7.99,
+      "unitPrice": "$0.33 / oz",
+      "weight": "24 oz"
+    },
+    {
+      "id": "orchard-lane-cider-vinegar",
+      "name": "Orchard Lane",
+      "variant": "Apple Cider Vinegar",
+      "brand": "Harvest Lane",
+      "category": "sauces-oils",
+      "shape": "bottle",
+      "dims": [
+        0.075,
+        0.24,
+        0.075
+      ],
+      "atlas": 2,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#cba187",
+      "topColor": "#c6987e",
+      "finish": "gloss",
+      "price": 4.99,
+      "unitPrice": "$0.31 / fl oz",
+      "weight": "16 fl oz"
+    },
+    {
+      "id": "oldmill-all-purpose-flour",
+      "name": "Stone Ground Flour",
+      "variant": "All-Purpose",
+      "brand": "Old Mill",
+      "category": "baking",
+      "shape": "bag",
+      "dims": [
+        0.16,
+        0.26,
+        0.09
+      ],
+      "atlas": 3,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#d3bf9e",
+      "topColor": "#d4bf9f",
+      "finish": "matte",
+      "price": 5.49,
+      "unitPrice": "$1.10 / lb",
+      "weight": "5 lb"
+    },
+    {
+      "id": "sugar-house-vanilla-paste",
+      "name": "Vanilla Bean Paste",
+      "variant": "Madagascar Bourbon",
+      "brand": "Sugar House",
+      "category": "baking",
+      "shape": "bottle",
+      "dims": [
+        0.05,
+        0.135,
+        0.05
+      ],
+      "atlas": 4,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#e8dac3",
+      "topColor": "#eee3d0",
+      "finish": "gloss",
+      "price": 9.99,
+      "unitPrice": "$2.50 / fl oz",
+      "weight": "4 fl oz"
+    },
+    {
+      "id": "field-fold-cane-sugar",
+      "name": "Cane Sugar",
+      "variant": "Organic Granulated",
+      "brand": "Field & Fold",
+      "category": "baking",
+      "shape": "pouch",
+      "dims": [
+        0.155,
+        0.225,
+        0.07
+      ],
+      "atlas": 5,
+      "cell": [
+        2,
+        1
+      ],
+      "sideColor": "#eee8d9",
+      "topColor": "#ede7d9",
+      "finish": "matte",
+      "price": 4.29,
+      "unitPrice": "$2.15 / lb",
+      "weight": "2 lb"
+    },
+    {
+      "id": "deep-dutch-cocoa",
+      "name": "Deep Dutch",
+      "variant": "Dutch Process Cocoa",
+      "brand": "Copper Kettle",
+      "category": "baking",
+      "shape": "tub",
+      "dims": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "atlas": 0,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#e4d8c0",
+      "topColor": "#e4d8c0",
+      "finish": "satin",
+      "price": 5.99,
+      "unitPrice": "$0.75 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "sugar-house-chocolate-chunks",
+      "name": "Chocolate Chunks",
+      "variant": "Dark 70%",
+      "brand": "Sugar House",
+      "category": "baking",
+      "shape": "pouch",
+      "dims": [
+        0.145,
+        0.205,
+        0.06
+      ],
+      "atlas": 1,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#d5ded0",
+      "topColor": "#e8e5d4",
+      "finish": "satin",
+      "price": 5.49,
+      "unitPrice": "$0.55 / oz",
+      "weight": "10 oz"
+    },
+    {
+      "id": "ember-roast-dark-french",
+      "name": "Ember Roast",
+      "variant": "Dark French",
+      "brand": "Cinder & Oak",
+      "category": "coffee-tea",
+      "shape": "bag",
+      "dims": [
+        0.15,
+        0.245,
+        0.09
+      ],
+      "atlas": 2,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#62482f",
+      "topColor": "#2c231e",
+      "finish": "matte",
+      "price": 14.99,
+      "unitPrice": "$1.25 / oz",
+      "weight": "12 oz"
+    },
+    {
+      "id": "morning-ledger-house-blend",
+      "name": "Morning Ledger",
+      "variant": "House Blend",
+      "brand": "Cinder & Oak",
+      "category": "coffee-tea",
+      "shape": "bag",
+      "dims": [
+        0.15,
+        0.245,
+        0.09
+      ],
+      "atlas": 3,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#5c4028",
+      "topColor": "#251d19",
+      "finish": "matte",
+      "price": 12.99,
+      "unitPrice": "$1.08 / oz",
+      "weight": "12 oz"
+    },
+    {
+      "id": "sumatra-single-origin",
+      "name": "Single Origin",
+      "variant": "Sumatra Mandheling",
+      "brand": "Cinder & Oak",
+      "category": "coffee-tea",
+      "shape": "bag",
+      "dims": [
+        0.145,
+        0.235,
+        0.085
+      ],
+      "atlas": 4,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#6b5233",
+      "topColor": "#31251e",
+      "finish": "matte",
+      "price": 16.99,
+      "unitPrice": "$1.70 / oz",
+      "weight": "10 oz"
+    },
+    {
+      "id": "quiet-hour-chamomile",
+      "name": "Quiet Hour",
+      "variant": "Chamomile & Lemon Balm",
+      "brand": "Wildroot",
+      "category": "coffee-tea",
+      "shape": "box",
+      "dims": [
+        0.135,
+        0.2,
+        0.07
+      ],
+      "atlas": 5,
+      "cell": [
+        3,
+        1
+      ],
+      "sideColor": "#615d3d",
+      "topColor": "#1e3329",
+      "finish": "matte",
+      "price": 5.99,
+      "unitPrice": "$0.30 / bag",
+      "weight": "20 bags / 1.2 oz"
+    },
+    {
+      "id": "green-field-sencha",
+      "name": "Green Field",
+      "variant": "Sencha",
+      "brand": "Wildroot",
+      "category": "coffee-tea",
+      "shape": "pouch",
+      "dims": [
+        0.145,
+        0.21,
+        0.06
+      ],
+      "atlas": 0,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#5c5737",
+      "topColor": "#1a2d24",
+      "finish": "matte",
+      "price": 11.99,
+      "unitPrice": "$3.43 / oz",
+      "weight": "3.5 oz"
+    },
+    {
+      "id": "first-light-earl-grey",
+      "name": "First Light",
+      "variant": "Earl Grey",
+      "brand": "Northlight",
+      "category": "coffee-tea",
+      "shape": "tub",
+      "dims": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "atlas": 1,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#e7e8e0",
+      "topColor": "#879a90",
+      "finish": "satin",
+      "price": 7.99,
+      "unitPrice": "$0.53 / bag",
+      "weight": "15 bags / 1.1 oz"
+    },
+    {
+      "id": "cream-top-whole-milk",
+      "name": "Cream Top",
+      "variant": "Whole Milk",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "carton",
+      "dims": [
+        0.115,
+        0.285,
+        0.115
+      ],
+      "atlas": 2,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#ede7d9",
+      "topColor": "#ede4d6",
+      "finish": "satin",
+      "price": 5.29,
+      "unitPrice": "$0.04 / fl oz",
+      "weight": "1 gal"
+    },
+    {
+      "id": "cream-top-two-percent",
+      "name": "Cream Top",
+      "variant": "2% Reduced Fat",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "carton",
+      "dims": [
+        0.115,
+        0.285,
+        0.115
+      ],
+      "atlas": 3,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#ebe6d9",
+      "topColor": "#e6e4da",
+      "finish": "satin",
+      "price": 5.19,
+      "unitPrice": "$0.04 / fl oz",
+      "weight": "1 gal"
+    },
+    {
+      "id": "meadow-yogurt-plain",
+      "name": "Meadow Yogurt",
+      "variant": "Plain Whole Milk",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "tub",
+      "dims": [
+        0.115,
+        0.135,
+        0.115
+      ],
+      "atlas": 4,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#eeeadd",
+      "topColor": "#e8e7dd",
+      "finish": "satin",
+      "price": 4.99,
+      "unitPrice": "$0.16 / oz",
+      "weight": "32 oz"
+    },
+    {
+      "id": "sweet-cream-butter",
+      "name": "Sweet Cream",
+      "variant": "Salted Butter",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "box",
+      "dims": [
+        0.13,
+        0.075,
+        0.06
+      ],
+      "atlas": 5,
+      "cell": [
+        0,
+        2
+      ],
+      "sideColor": "#ebe6d9",
+      "topColor": "#ebe4d5",
+      "finish": "satin",
+      "price": 6.49,
+      "unitPrice": "$6.49 / lb",
+      "weight": "1 lb"
+    },
+    {
+      "id": "cave-aged-cheddar",
+      "name": "Cave Aged",
+      "variant": "Sharp Cheddar",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "box",
+      "dims": [
+        0.14,
+        0.085,
+        0.075
+      ],
+      "atlas": 0,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#ede7d8",
+      "topColor": "#ede6d4",
+      "finish": "satin",
+      "price": 7.99,
+      "unitPrice": "$1.00 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "meadow-half-and-half",
+      "name": "Half & Half",
+      "variant": "Ultra Pasteurized",
+      "brand": "Meadow Milk",
+      "category": "dairy",
+      "shape": "carton",
+      "dims": [
+        0.08,
+        0.19,
+        0.08
+      ],
+      "atlas": 1,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#f0ebde",
+      "topColor": "#ebe9dd",
+      "finish": "satin",
+      "price": 3.49,
+      "unitPrice": "$0.11 / fl oz",
+      "weight": "1 qt"
+    },
+    {
+      "id": "base-camp-three-cheese-pizza",
+      "name": "Base Camp",
+      "variant": "Three Cheese Pizza",
+      "brand": "Peak Provisions",
+      "category": "frozen",
+      "shape": "box",
+      "dims": [
+        0.28,
+        0.28,
+        0.045
+      ],
+      "atlas": 2,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#42515b",
+      "topColor": "#818787",
+      "finish": "matte",
+      "price": 7.99,
+      "unitPrice": "$0.44 / oz",
+      "weight": "18 oz"
+    },
+    {
+      "id": "morning-round-buttermilk-waffles",
+      "name": "Morning Round",
+      "variant": "Buttermilk Waffles",
+      "brand": "Daybreak",
+      "category": "frozen",
+      "shape": "box",
+      "dims": [
+        0.2,
+        0.24,
+        0.075
+      ],
+      "atlas": 3,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#ecd2bc",
+      "topColor": "#efe1cb",
+      "finish": "matte",
+      "price": 4.49,
+      "unitPrice": "$0.45 / ea",
+      "weight": "10 ct"
+    },
+    {
+      "id": "summit-bowl-chicken-rice",
+      "name": "Summit Bowl",
+      "variant": "Chicken & Rice",
+      "brand": "Peak Provisions",
+      "category": "frozen",
+      "shape": "tray",
+      "dims": [
+        0.2,
+        0.06,
+        0.15
+      ],
+      "atlas": 4,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#465761",
+      "topColor": "#848b8b",
+      "finish": "satin",
+      "price": 6.49,
+      "unitPrice": "$0.59 / oz",
+      "weight": "11 oz"
+    },
+    {
+      "id": "island-scoop-mango-sorbet",
+      "name": "Island Scoop",
+      "variant": "Mango Sorbet",
+      "brand": "Sunny Isle",
+      "category": "frozen",
+      "shape": "tub",
+      "dims": [
+        0.115,
+        0.135,
+        0.115
+      ],
+      "atlas": 5,
+      "cell": [
+        1,
+        2
+      ],
+      "sideColor": "#dda558",
+      "topColor": "#e4be88",
+      "finish": "satin",
+      "price": 5.49,
+      "unitPrice": "$0.34 / fl oz",
+      "weight": "16 fl oz"
+    },
+    {
+      "id": "green-garden-peas",
+      "name": "Green Garden",
+      "variant": "Sweet Peas",
+      "brand": "Northlight",
+      "category": "frozen",
+      "shape": "bag",
+      "dims": [
+        0.18,
+        0.26,
+        0.07
+      ],
+      "atlas": 0,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#e7e7df",
+      "topColor": "#879a8f",
+      "finish": "satin",
+      "price": 2.99,
+      "unitPrice": "$0.19 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "berry-bright-mixed-berries",
+      "name": "Berry Bright",
+      "variant": "Mixed Berries",
+      "brand": "Daybreak",
+      "category": "frozen",
+      "shape": "bag",
+      "dims": [
+        0.18,
+        0.24,
+        0.07
+      ],
+      "atlas": 1,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#eac9b0",
+      "topColor": "#efdfc9",
+      "finish": "satin",
+      "price": 4.99,
+      "unitPrice": "$0.42 / oz",
+      "weight": "12 oz"
+    },
+    {
+      "id": "forge-heavy-duty-degreaser",
+      "name": "Forge",
+      "variant": "Heavy-Duty Degreaser",
+      "brand": "Iron & Ember",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.28,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#aea89b",
+      "topColor": "#8b867c",
+      "finish": "gloss",
+      "price": 5.99,
+      "unitPrice": "$0.23 / fl oz",
+      "weight": "26 fl oz"
+    },
+    {
+      "id": "clear-day-lemon-dish",
+      "name": "Clear Day",
+      "variant": "Lemon Dish Soap",
+      "brand": "Clean Slate",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.09,
+        0.25,
+        0.09
+      ],
+      "atlas": 3,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#f0eee8",
+      "topColor": "#82948b",
+      "finish": "gloss",
+      "price": 4.49,
+      "unitPrice": "$0.20 / fl oz",
+      "weight": "22 fl oz"
+    },
+    {
+      "id": "deep-clean-laundry",
+      "name": "Deep Clean",
+      "variant": "Heavy-Duty Laundry Detergent",
+      "brand": "Iron & Ember",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.16,
+        0.3,
+        0.12
+      ],
+      "atlas": 4,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#aca699",
+      "topColor": "#8a867c",
+      "finish": "gloss",
+      "price": 13.99,
+      "unitPrice": "$0.22 / fl oz",
+      "weight": "64 fl oz"
+    },
+    {
+      "id": "clear-glass-cleaner",
+      "name": "Clear Glass",
+      "variant": "Glass & Surface Cleaner",
+      "brand": "Clean Slate",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.27,
+        0.08
+      ],
+      "atlas": 5,
+      "cell": [
+        2,
+        2
+      ],
+      "sideColor": "#eeece4",
+      "topColor": "#87998e",
+      "finish": "gloss",
+      "price": 3.99,
+      "unitPrice": "$0.25 / fl oz",
+      "weight": "16 fl oz"
+    },
+    {
+      "id": "scrub-hand-pumice",
+      "name": "Scrub Hand",
+      "variant": "Pumice Hand Soap",
+      "brand": "Iron & Ember",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.07,
+        0.19,
+        0.07
+      ],
+      "atlas": 0,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#afaa9d",
+      "topColor": "#8a867c",
+      "finish": "satin",
+      "price": 3.49,
+      "unitPrice": "$0.29 / fl oz",
+      "weight": "12 fl oz"
+    },
+    {
+      "id": "fresh-air-linen-mist",
+      "name": "Fresh Air",
+      "variant": "Linen Mist",
+      "brand": "Clean Slate",
+      "category": "household",
+      "shape": "bottle",
+      "dims": [
+        0.06,
+        0.24,
+        0.06
+      ],
+      "atlas": 1,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#f0f0e9",
+      "topColor": "#889b91",
+      "finish": "gloss",
+      "price": 5.49,
+      "unitPrice": "$0.69 / fl oz",
+      "weight": "8 fl oz"
+    },
+    {
+      "id": "field-wash-cedar-sage",
+      "name": "Field Wash",
+      "variant": "Cedar & Sage Body Wash",
+      "brand": "Wildroot",
+      "category": "personal-care",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.24,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#5c5737",
+      "topColor": "#192c23",
+      "finish": "gloss",
+      "price": 9.99,
+      "unitPrice": "$0.62 / fl oz",
+      "weight": "16 fl oz"
+    },
+    {
+      "id": "soft-cotton-oat-lotion",
+      "name": "Soft Cotton",
+      "variant": "Oat Milk Body Lotion",
+      "brand": "Pip & Petal",
+      "category": "personal-care",
+      "shape": "bottle",
+      "dims": [
+        0.07,
+        0.2,
+        0.07
+      ],
+      "atlas": 3,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#ecdace",
+      "topColor": "#efe0d4",
+      "finish": "satin",
+      "price": 11.49,
+      "unitPrice": "$0.96 / fl oz",
+      "weight": "12 fl oz"
+    },
+    {
+      "id": "plain-care-sensitive-shampoo",
+      "name": "Plain Care",
+      "variant": "Sensitive Shampoo",
+      "brand": "Clean Slate",
+      "category": "personal-care",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.23,
+        0.08
+      ],
+      "atlas": 4,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#eeece4",
+      "topColor": "#889a8f",
+      "finish": "gloss",
+      "price": 8.99,
+      "unitPrice": "$0.75 / fl oz",
+      "weight": "12 fl oz"
+    },
+    {
+      "id": "forest-bar-pine-tar",
+      "name": "Forest Bar",
+      "variant": "Pine Tar Soap",
+      "brand": "Wildroot",
+      "category": "personal-care",
+      "shape": "box",
+      "dims": [
+        0.09,
+        0.06,
+        0.04
+      ],
+      "atlas": 5,
+      "cell": [
+        3,
+        2
+      ],
+      "sideColor": "#615e3d",
+      "topColor": "#1d3228",
+      "finish": "matte",
+      "price": 5.49,
+      "unitPrice": "$1.22 / oz",
+      "weight": "4.5 oz"
+    },
+    {
+      "id": "good-dog-chicken",
+      "name": "Good Dog",
+      "variant": "Free-Range Chicken Recipe",
+      "brand": "Tandem",
+      "category": "pet",
+      "shape": "bag",
+      "dims": [
+        0.24,
+        0.34,
+        0.11
+      ],
+      "atlas": 0,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#d7ab59",
+      "topColor": "#e1c288",
+      "finish": "satin",
+      "price": 18.99,
+      "unitPrice": "$4.75 / lb",
+      "weight": "4 lb"
+    },
+    {
+      "id": "good-cat-ocean-fish",
+      "name": "Good Cat",
+      "variant": "Ocean Fish Recipe",
+      "brand": "Tandem",
+      "category": "pet",
+      "shape": "bag",
+      "dims": [
+        0.22,
+        0.32,
+        0.1
+      ],
+      "atlas": 1,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#d2a961",
+      "topColor": "#dec28e",
+      "finish": "satin",
+      "price": 16.99,
+      "unitPrice": "$5.66 / lb",
+      "weight": "3 lb"
+    },
+    {
+      "id": "busy-biscuit-peanut-butter",
+      "name": "Busy Biscuit",
+      "variant": "Peanut Butter",
+      "brand": "Tandem",
+      "category": "pet",
+      "shape": "box",
+      "dims": [
+        0.18,
+        0.24,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#d9af5d",
+      "topColor": "#e2c58b",
+      "finish": "matte",
+      "price": 6.49,
+      "unitPrice": "$0.41 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "soft-chew-salmon-bites",
+      "name": "Soft Chew",
+      "variant": "Salmon Bites",
+      "brand": "Tandem",
+      "category": "pet",
+      "shape": "pouch",
+      "dims": [
+        0.18,
+        0.235,
+        0.06
+      ],
+      "atlas": 3,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#d7ab58",
+      "topColor": "#e0c288",
+      "finish": "satin",
+      "price": 7.99,
+      "unitPrice": "$1.33 / oz",
+      "weight": "6 oz"
+    },
+    {
+      "id": "little-pip-fragrance-free-wipes",
+      "name": "Little Pip",
+      "variant": "Fragrance Free Wipes",
+      "brand": "Pip & Petal",
+      "category": "baby",
+      "shape": "pouch",
+      "dims": [
+        0.18,
+        0.1,
+        0.12
+      ],
+      "atlas": 4,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#eeded2",
+      "topColor": "#efe2d6",
+      "finish": "satin",
+      "price": 5.99,
+      "unitPrice": "$0.08 / ea",
+      "weight": "72 ct"
+    },
+    {
+      "id": "little-pip-oat-cereal",
+      "name": "Little Pip",
+      "variant": "Oat Baby Cereal",
+      "brand": "Pip & Petal",
+      "category": "baby",
+      "shape": "box",
+      "dims": [
+        0.15,
+        0.2,
+        0.06
+      ],
+      "atlas": 5,
+      "cell": [
+        0,
+        3
+      ],
+      "sideColor": "#ecdace",
+      "topColor": "#efe0d4",
+      "finish": "matte",
+      "price": 4.49,
+      "unitPrice": "$0.56 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "little-pip-diaper-balm",
+      "name": "Little Pip",
+      "variant": "Diaper Balm",
+      "brand": "Pip & Petal",
+      "category": "baby",
+      "shape": "jar",
+      "dims": [
+        0.07,
+        0.065,
+        0.07
+      ],
+      "atlas": 0,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#e5e2d2",
+      "topColor": "#eae6d7",
+      "finish": "satin",
+      "price": 8.99,
+      "unitPrice": "$3.00 / oz",
+      "weight": "3 oz"
+    },
+    {
+      "id": "little-pip-gentle-shampoo",
+      "name": "Little Pip",
+      "variant": "Gentle Shampoo",
+      "brand": "Pip & Petal",
+      "category": "baby",
+      "shape": "bottle",
+      "dims": [
+        0.07,
+        0.19,
+        0.07
+      ],
+      "atlas": 1,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#eeded2",
+      "topColor": "#f0e2d7",
+      "finish": "gloss",
+      "price": 8.49,
+      "unitPrice": "$0.85 / fl oz",
+      "weight": "10 fl oz"
+    },
+    {
+      "id": "goa-gold-basmati",
+      "name": "Goa Gold",
+      "variant": "Aged Basmati Rice",
+      "brand": "Sunny Isle",
+      "category": "international",
+      "shape": "bag",
+      "dims": [
+        0.2,
+        0.3,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#9dac6a",
+      "topColor": "#bec394",
+      "finish": "matte",
+      "price": 10.99,
+      "unitPrice": "$2.20 / lb",
+      "weight": "5 lb"
+    },
+    {
+      "id": "mesa-verde-black-beans",
+      "name": "Mesa Verde",
+      "variant": "Black Beans",
+      "brand": "Sunny Isle",
+      "category": "international",
+      "shape": "can",
+      "dims": [
+        0.085,
+        0.12,
+        0.085
+      ],
+      "atlas": 3,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#cc935c",
+      "topColor": "#dab38b",
+      "finish": "satin",
+      "price": 1.99,
+      "unitPrice": "$0.13 / oz",
+      "weight": "15 oz"
+    },
+    {
+      "id": "olive-vine-tahini",
+      "name": "Olive & Vine",
+      "variant": "Stone Ground Tahini",
+      "brand": "Marrow & Sage",
+      "category": "international",
+      "shape": "jar",
+      "dims": [
+        0.09,
+        0.145,
+        0.09
+      ],
+      "atlas": 4,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#183e2e",
+      "topColor": "#183e2d",
+      "finish": "satin",
+      "price": 7.99,
+      "unitPrice": "$0.50 / oz",
+      "weight": "16 oz"
+    },
+    {
+      "id": "tokyo-pantry-miso",
+      "name": "Tokyo Pantry",
+      "variant": "White Miso Paste",
+      "brand": "Sunny Isle",
+      "category": "international",
+      "shape": "tub",
+      "dims": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "atlas": 5,
+      "cell": [
+        1,
+        3
+      ],
+      "sideColor": "#c07359",
+      "topColor": "#d3a089",
+      "finish": "satin",
+      "price": 6.49,
+      "unitPrice": "$0.54 / oz",
+      "weight": "12 oz"
+    },
+    {
+      "id": "lisboa-piri-piri",
+      "name": "Lisboa",
+      "variant": "Piri Piri Sauce",
+      "brand": "Copper Kettle",
+      "category": "international",
+      "shape": "bottle",
+      "dims": [
+        0.055,
+        0.205,
+        0.055
+      ],
+      "atlas": 0,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#e9dec6",
+      "topColor": "#e9ddc6",
+      "finish": "gloss",
+      "price": 4.99,
+      "unitPrice": "$1.00 / fl oz",
+      "weight": "5 fl oz"
+    },
+    {
+      "id": "velvet-bar-sea-salt-dark",
+      "name": "Velvet Bar",
+      "variant": "Sea Salt Dark Chocolate",
+      "brand": "Sugar House",
+      "category": "candy",
+      "shape": "box",
+      "dims": [
+        0.095,
+        0.16,
+        0.022
+      ],
+      "atlas": 1,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#d5ded0",
+      "topColor": "#e8e4d4",
+      "finish": "gloss",
+      "price": 4.99,
+      "unitPrice": "$1.43 / oz",
+      "weight": "3.5 oz"
+    },
+    {
+      "id": "sour-orchard-cherry",
+      "name": "Sour Orchard",
+      "variant": "Sour Cherry",
+      "brand": "Sugar House",
+      "category": "candy",
+      "shape": "pouch",
+      "dims": [
+        0.16,
+        0.22,
+        0.06
+      ],
+      "atlas": 2,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#ecd7ca",
+      "topColor": "#efe3d2",
+      "finish": "satin",
+      "price": 3.99,
+      "unitPrice": "$0.57 / oz",
+      "weight": "7 oz"
+    },
+    {
+      "id": "butter-toffee-sea-salt",
+      "name": "Butter Toffee",
+      "variant": "Sea Salt",
+      "brand": "Sugar House",
+      "category": "candy",
+      "shape": "box",
+      "dims": [
+        0.16,
+        0.12,
+        0.06
+      ],
+      "atlas": 3,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#e8dac3",
+      "topColor": "#eee4d0",
+      "finish": "satin",
+      "price": 5.49,
+      "unitPrice": "$0.69 / oz",
+      "weight": "8 oz"
+    },
+    {
+      "id": "coconut-chew-toasted",
+      "name": "Coconut Chew",
+      "variant": "Toasted Coconut",
+      "brand": "Sunny Isle",
+      "category": "candy",
+      "shape": "pouch",
+      "dims": [
+        0.16,
+        0.22,
+        0.05
+      ],
+      "atlas": 4,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#dda558",
+      "topColor": "#e4bf88",
+      "finish": "satin",
+      "price": 3.49,
+      "unitPrice": "$0.58 / oz",
+      "weight": "6 oz"
+    },
+    {
+      "id": "bread-butter-pickles",
+      "name": "Bread & Butter",
+      "variant": "Sweet & Tangy Pickles",
+      "brand": "Harvest Lane",
+      "category": "condiments",
+      "shape": "jar",
+      "dims": [
+        0.1,
+        0.17,
+        0.1
+      ],
+      "atlas": 5,
+      "cell": [
+        2,
+        3
+      ],
+      "sideColor": "#cba187",
+      "topColor": "#c6997e",
+      "finish": "satin",
+      "price": 4.49,
+      "unitPrice": "$0.19 / oz",
+      "weight": "24 oz"
+    },
+    {
+      "id": "alehouse-whole-grain-mustard",
+      "name": "Alehouse",
+      "variant": "Whole Grain Mustard",
+      "brand": "Marrow & Sage",
+      "category": "condiments",
+      "shape": "jar",
+      "dims": [
+        0.09,
+        0.145,
+        0.09
+      ],
+      "atlas": 0,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#123526",
+      "topColor": "#123526",
+      "finish": "satin",
+      "price": 4.99,
+      "unitPrice": "$0.50 / oz",
+      "weight": "10 oz"
+    },
+    {
+      "id": "red-house-ketchup",
+      "name": "Red House",
+      "variant": "Classic Ketchup",
+      "brand": "Harvest Lane",
+      "category": "condiments",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.24,
+        0.08
+      ],
+      "atlas": 1,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#d5aa91",
+      "topColor": "#d0a288",
+      "finish": "gloss",
+      "price": 3.99,
+      "unitPrice": "$0.20 / oz",
+      "weight": "20 oz"
+    },
+    {
+      "id": "smoke-signal-bbq",
+      "name": "Smoke Signal",
+      "variant": "Smoky BBQ Sauce",
+      "brand": "Copper Kettle",
+      "category": "condiments",
+      "shape": "bottle",
+      "dims": [
+        0.08,
+        0.24,
+        0.08
+      ],
+      "atlas": 2,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#ece3cf",
+      "topColor": "#ece3cf",
+      "finish": "gloss",
+      "price": 5.49,
+      "unitPrice": "$0.31 / oz",
+      "weight": "18 oz"
+    },
+    {
+      "id": "everyday-paper-12-rolls",
+      "name": "Everyday Paper",
+      "variant": "Bath Tissue",
+      "brand": "Clean Slate",
+      "category": "paper-goods",
+      "shape": "box",
+      "dims": [
+        0.28,
+        0.22,
+        0.14
+      ],
+      "atlas": 3,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#efeee7",
+      "topColor": "#82948b",
+      "finish": "matte",
+      "price": 12.99,
+      "unitPrice": "$1.08 / roll",
+      "weight": "12 rolls"
+    },
+    {
+      "id": "kitchen-cloth-2-rolls",
+      "name": "Kitchen Cloth",
+      "variant": "Paper Towels",
+      "brand": "Clean Slate",
+      "category": "paper-goods",
+      "shape": "box",
+      "dims": [
+        0.28,
+        0.14,
+        0.12
+      ],
+      "atlas": 4,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#efede5",
+      "topColor": "#879a8f",
+      "finish": "matte",
+      "price": 5.49,
+      "unitPrice": "$2.75 / roll",
+      "weight": "2 rolls"
+    },
+    {
+      "id": "workshop-wipes-heavy-duty",
+      "name": "Workshop Wipes",
+      "variant": "Heavy Duty",
+      "brand": "Iron & Ember",
+      "category": "paper-goods",
+      "shape": "box",
+      "dims": [
+        0.22,
+        0.1,
+        0.12
+      ],
+      "atlas": 5,
+      "cell": [
+        3,
+        3
+      ],
+      "sideColor": "#aca698",
+      "topColor": "#8a867c",
+      "finish": "matte",
+      "price": 8.99,
+      "unitPrice": "$0.15 / ea",
+      "weight": "60 ct"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="980" viewBox="0 0 1300 980">
+<rect width="1300" height="980" fill="#FBF8F0"/>
+<rect x="70" y="70" width="1160" height="812" rx="4" fill="#F6F1E6" stroke="#10382C" stroke-width="5"/>
+<rect x="84.5" y="689.2" width="420.5" height="175.5" rx="2" fill="#DCE7D5" stroke="none" stroke-width="0" opacity="0.66"/>
+<rect x="795.0" y="702.2" width="217.5" height="162.4" rx="2" fill="#F1E3CB" stroke="none" stroke-width="0" opacity="0.8"/>
+<rect x="1012.5" y="708.0" width="203.0" height="162.4" rx="2" fill="#EFE4D3" stroke="none" stroke-width="0" opacity="0.8"/>
+<rect x="104.8" y="709.5" width="104.4" height="55.1" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="108.3" y="712.9" width="97.4" height="48.1" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="104.8" y="796.5" width="104.4" height="55.1" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="108.3" y="799.9" width="97.4" height="48.1" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="252.7" y="709.5" width="98.6" height="55.1" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="256.2" y="712.9" width="91.6" height="48.1" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="252.7" y="796.5" width="98.6" height="55.1" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="256.2" y="799.9" width="91.6" height="48.1" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="389.0" y="713.8" width="81.2" height="52.2" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="392.5" y="717.3" width="74.2" height="45.2" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<rect x="389.0" y="797.9" width="81.2" height="52.2" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="392.5" y="801.4" width="74.2" height="45.2" rx="2" fill="#C9A878" stroke="none" stroke-width="0" opacity="0.55"/>
+<text x="296.2" y="780.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.2" fill="#10382C" text-anchor="middle" opacity="0.9">PRODUCE</text>
+<text x="296.2" y="790.9" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0.6" fill="#5e6d5c" text-anchor="middle" opacity="0.9">West market hall</text>
+<rect x="809.5" y="770.3" width="192.9" height="27.5" rx="3" fill="#A9784C" stroke="#7d5734" stroke-width="0.9" opacity="1"/>
+<text x="908.1" y="751.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.2" fill="#10382C" text-anchor="middle" opacity="0.9">BAKERY</text>
+<text x="908.1" y="762.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" letter-spacing="0.6" fill="#6d5a42" text-anchor="middle" opacity="0.9">Bread wall · pastry case</text>
+<rect x="980.6" y="710.9" width="21.8" height="52.2" rx="2" fill="#8A5A3A" stroke="none" stroke-width="0" opacity="0.75"/>
+<circle cx="1058.9" cy="745.7" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<circle cx="1143.0" cy="745.7" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<circle cx="1058.9" cy="806.6" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<circle cx="1143.0" cy="806.6" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<circle cx="1096.6" cy="844.3" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<circle cx="1177.8" cy="774.7" r="12.2" fill="#D9C7A4" stroke="#A9784C" stroke-width="1"/>
+<rect x="1166.2" y="705.1" width="55.1" height="23.2" rx="3" fill="#10382C" stroke="none" stroke-width="0" opacity="0.9"/>
+<text x="1193.8" y="720.2" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6" font-weight="600" letter-spacing="0.5" fill="#F3EEE3" text-anchor="middle" opacity="0.9">ESPRESSO</text>
+<rect x="1029.9" y="855.9" width="185.6" height="20.3" rx="3" fill="#CFC0A6" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<text x="1100.9" y="782.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.2" fill="#10382C" text-anchor="middle" opacity="0.9">CAFÉ</text>
+<rect x="197.0" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="209.2" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">01</text>
+<rect x="278.2" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="290.4" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">02</text>
+<rect x="359.4" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="371.6" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">03</text>
+<rect x="440.6" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="452.8" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">04</text>
+<rect x="521.8" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="534.0" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">05</text>
+<rect x="603.0" y="608.0" width="24.4" height="72.5" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1.1" opacity="1"/>
+<text x="615.2" y="650.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.7">06</text>
+<text x="406.4" y="698.7" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="2.2" fill="#10382C" text-anchor="middle" opacity="0.9">CHECKOUT</text>
+<rect x="698.7" y="629.7" width="24.4" height="27.6" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1" opacity="1"/>
+<text x="710.9" y="648.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="0.3" fill="#10382C" text-anchor="middle" opacity="0.55">SC</text>
+<rect x="765.4" y="629.7" width="24.4" height="27.6" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1" opacity="1"/>
+<text x="777.6" y="648.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="0.3" fill="#10382C" text-anchor="middle" opacity="0.55">SC</text>
+<rect x="832.1" y="629.7" width="24.4" height="27.6" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1" opacity="1"/>
+<text x="844.3" y="648.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="0.3" fill="#10382C" text-anchor="middle" opacity="0.55">SC</text>
+<rect x="898.8" y="629.7" width="24.4" height="27.6" rx="2" fill="#FFF9EC" stroke="#10382C" stroke-width="1" opacity="1"/>
+<text x="911.0" y="648.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="0.3" fill="#10382C" text-anchor="middle" opacity="0.55">SC</text>
+<text x="811.0" y="606.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#10382C" text-anchor="middle" opacity="0.9">SELF CHECKOUT</text>
+<rect x="1053.1" y="629.7" width="98.6" height="29.0" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="1" opacity="1"/>
+<text x="1102.4" y="649.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="#4a3428" text-anchor="middle" opacity="0.9">SERVICE</text>
+<rect x="557.2" y="835.6" width="185.6" height="46.4" rx="2" fill="#E5DDCB" stroke="#B9A98C" stroke-width="1" opacity="1"/>
+<rect x="557.2" y="835.6" width="8.7" height="46.4" rx="1" fill="#FFFFFF" stroke="#A9784C" stroke-width="0.7" opacity="1"/>
+<rect x="734.1" y="835.6" width="8.7" height="46.4" rx="1" fill="#FFFFFF" stroke="#A9784C" stroke-width="0.7" opacity="1"/>
+<text x="650.0" y="865.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="2" fill="#10382C" text-anchor="middle" opacity="0.9">ENTRANCE</text>
+<rect x="461.5" y="813.8" width="72.5" height="31.9" rx="2" fill="#E9E4D7" stroke="#8b8778" stroke-width="0.9" opacity="1"/>
+<text x="497.8" y="833.6" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="600" letter-spacing="0.8" fill="#5e5a4c" text-anchor="middle" opacity="0.9">CARTS</text>
+<rect x="773.3" y="819.7" width="20.3" height="14.5" rx="1" fill="#E9E4D7" stroke="#8b8778" stroke-width="0.8" opacity="1"/>
+<circle cx="525.3" cy="741.3" r="18.9" fill="#C0603C" opacity="0.78"/>
+<circle cx="525.3" cy="805.2" r="18.9" fill="#C0603C" opacity="0.78"/>
+<text x="525.3" y="854.5" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.6" fill="#8a4a34" text-anchor="middle" opacity="0.8">promos</text>
+<rect x="757.3" y="731.2" width="75.4" height="34.8" rx="2" fill="#A9784C" stroke="none" stroke-width="0" opacity="0.85"/>
+<text x="795.0" y="753.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="600" letter-spacing="0.7" fill="#FFF9EC" text-anchor="middle" opacity="0.9">MARKET TABLE</text>
+<rect x="226.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="226.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="226.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="226.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="244.0" y1="270.1" x2="244.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="342.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="342.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="342.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="342.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="360.0" y1="270.1" x2="360.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="458.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="458.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="458.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="458.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="476.0" y1="270.1" x2="476.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="574.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="574.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="574.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="574.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="592.0" y1="270.1" x2="592.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="690.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="690.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="690.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="690.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="708.0" y1="270.1" x2="708.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="806.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="806.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="806.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="806.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="824.0" y1="270.1" x2="824.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="922.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="922.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="922.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="922.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="940.0" y1="270.1" x2="940.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<rect x="1038.3" y="258.5" width="35.4" height="319.0" rx="2" fill="#10382C" stroke="none" stroke-width="0" opacity="0.92"/>
+<rect x="1038.3" y="258.5" width="35.4" height="319.0" rx="2" fill="none" stroke="#0b2a21" stroke-width="0.7" opacity="1"/>
+<rect x="1038.3" y="577.5" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<rect x="1038.3" y="245.4" width="35.4" height="13.1" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.8" opacity="1"/>
+<line x1="1056.0" y1="270.1" x2="1056.0" y2="565.9" stroke="#F3EEE3" stroke-width="1" opacity="0.45"/>
+<text x="157.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 01</text>
+<text x="302.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 02</text>
+<text x="418.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 03</text>
+<text x="534.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 04</text>
+<text x="650.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 05</text>
+<text x="766.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 06</text>
+<text x="882.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 07</text>
+<text x="998.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 08</text>
+<text x="1143.0" y="522.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="500" letter-spacing="0.8" fill="#6b6a5e" text-anchor="middle" opacity="0.65">AISLE 09</text>
+<rect x="87.4" y="70.0" width="234.9" height="26.1" rx="2" fill="#DCE8EC" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="204.9" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#10382C" text-anchor="middle" opacity="0.9">FROZEN</text>
+<rect x="357.1" y="70.0" width="308.0" height="26.1" rx="2" fill="#EDF0E4" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="511.1" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#10382C" text-anchor="middle" opacity="0.9">DAIRY &amp; EGGS</text>
+<rect x="712.6" y="70.0" width="294.1" height="26.1" rx="2" fill="#F0DFD6" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="859.7" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2" fill="#10382C" text-anchor="middle" opacity="0.9">MEAT &amp; SEAFOOD</text>
+<rect x="1006.7" y="70.0" width="124.7" height="26.1" rx="2" fill="#EFE7D2" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="1069.1" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.2" fill="#10382C" text-anchor="middle" opacity="0.9">DELI</text>
+<rect x="1134.3" y="70.0" width="81.2" height="26.1" rx="2" fill="#E9DCC9" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="1174.9" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.2" fill="#10382C" text-anchor="middle" opacity="0.9">CHEESE</text>
+<rect x="672.6" y="70.3" width="35.4" height="22.9" rx="1" fill="#10382C" stroke="#0b2a21" stroke-width="0.8" opacity="0.92"/>
+<text x="690.3" y="83.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6" font-weight="600" letter-spacing="0.5" fill="#F3EEE3" text-anchor="middle" opacity="0.9">STOCK</text>
+<rect x="867.5" y="128.0" width="116.0" height="29.0" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.9" opacity="1"/>
+<text x="925.5" y="143.1" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="600" letter-spacing="0.8" fill="#4a3428" text-anchor="middle" opacity="0.9">BUTCHER</text>
+<rect x="1006.7" y="128.0" width="124.7" height="29.0" rx="2" fill="#E8D6BD" stroke="#A9784C" stroke-width="0.9" opacity="1"/>
+<text x="1069.1" y="143.1" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7" font-weight="600" letter-spacing="0.8" fill="#4a3428" text-anchor="middle" opacity="0.9">DELI COUNTER</text>
+<rect x="1134.3" y="101.9" width="81.2" height="14.5" rx="1" fill="#A9784C" stroke="#7d5734" stroke-width="0.8" opacity="1"/>
+<rect x="70.0" y="151.2" width="34.8" height="232.0" rx="1" fill="#DCE8EC" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="83.0" y="264.3" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(-90 83.0 264.3)">CHILLERS</text>
+<rect x="70.0" y="383.2" width="29.0" height="179.8" rx="1" fill="#E9DCC9" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="84.5" y="476.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" letter-spacing="0.8" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(-90 84.5 476.0)">BEER &amp; WINE</text>
+<rect x="70.0" y="673.2" width="37.7" height="194.3" rx="1" fill="#DCE7D5" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="88.8" y="771.8" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6.5" font-weight="600" letter-spacing="0.6" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(-90 88.8 771.8)">PRODUCE WALL</text>
+<rect x="1195.2" y="139.6" width="34.8" height="272.6" rx="1" fill="#DCE8EC" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="1212.6" y="275.9" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6.5" font-weight="600" letter-spacing="0.6" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(90 1212.6 275.9)">CHILLED</text>
+<rect x="1195.2" y="412.2" width="34.8" height="118.9" rx="1" fill="#E9DCC9" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="1212.6" y="470.2" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6.5" font-weight="600" letter-spacing="0.6" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(90 1212.6 470.2)">BEAUTY</text>
+<rect x="1195.2" y="542.7" width="34.8" height="78.3" rx="1" fill="#DCE8EC" stroke="#10382C" stroke-width="0.8" opacity="1"/>
+<text x="1212.6" y="580.4" font-family="Inter, Helvetica, Arial, sans-serif" font-size="6" font-weight="600" letter-spacing="0.4" fill="#10382C" text-anchor="middle" opacity="0.9" transform="rotate(90 1212.6 580.4)">PHARMACY</text>
+<line x1="75.8" y1="880.3" x2="557.2" y2="880.3" stroke="#A9C3BE" stroke-width="4"/>
+<line x1="742.8" y1="880.3" x2="1224.2" y2="880.3" stroke="#A9C3BE" stroke-width="4"/>
+<line x1="84" y1="922" x2="229" y2="922" stroke="#10382C" stroke-width="2"/>
+<line x1="84" y1="918" x2="84" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<line x1="113" y1="918" x2="113" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<line x1="142" y1="918" x2="142" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<line x1="171" y1="918" x2="171" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<line x1="200" y1="918" x2="200" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<line x1="229" y1="918" x2="229" y2="926" stroke="#10382C" stroke-width="1.4"/>
+<text x="84" y="943" font-family="Inter, Helvetica, sans-serif" font-size="9" letter-spacing="1.4" fill="#5e5a4c">0</text>
+<text x="229" y="943" text-anchor="middle" font-family="Inter, Helvetica, sans-serif" font-size="9" letter-spacing="1.4" fill="#5e5a4c">5 M</text>
+<g transform="translate(1252 918)"><line x1="0" y1="26" x2="0" y2="0" stroke="#10382C" stroke-width="1.6"/><path d="M0,-6 L-5,6 L0,3 L5,6 Z" fill="#10382C"/><text x="0" y="42" text-anchor="middle" font-family="Inter, Helvetica, sans-serif" font-size="9" font-weight="600" letter-spacing="2" fill="#10382C">N</text></g>
+<text x="70" y="41" font-family="Inter, Helvetica, sans-serif" font-size="11" font-weight="600" letter-spacing="3" fill="#10382C">MERIDIAN MARKET</text>
+<text x="70" y="58" font-family="Fraunces, Georgia, serif" font-size="17" fill="#5e5a4c" font-style="italic">Floor plan · 1,120 m² of sales floor</text>
+<text x="1230" y="52" text-anchor="end" font-family="Inter, Helvetica, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2" fill="#8a8676">40 × 28 M · 9 AISLES · 6 LANES</text>
+</svg>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1f17" />
+    <meta
+      name="description"
+      content="Meridian Market — a photo-real, walkable supermarket interior. A study in everyday light, built in the browser."
+    />
+    <title>Meridian Market — A Walkable Supermarket</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="preload" href="/fonts/Fraunces-Variable.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="ui">
+      <section id="start" class="screen">
+        <div class="veil"></div>
+        <div class="start-inner">
+          <div class="start-copy">
+            <div class="brandline">
+              <span class="mark">M</span>
+              <span class="wordmark">Meridian Market</span>
+              <span class="est">Est. 2016</span>
+            </div>
+            <h1>Everyday<br />light.</h1>
+            <p class="deck">
+              A neighbourhood grocery at dusk — twelve departments, forty metres of
+              terrazzo, and one very good loaf of bread. Built to be walked, not just
+              looked at.
+            </p>
+            <button id="enter" class="primary">
+              <span>Enter the store</span>
+              <span class="arrow">→</span>
+            </button>
+            <div class="options">
+              <div class="opt">
+                <span class="opt-label">Render quality</span>
+                <div class="seg" id="quality" role="group" aria-label="Render quality">
+                  <button data-q="auto" class="on">Auto</button>
+                  <button data-q="high">High</button>
+                  <button data-q="balanced">Balanced</button>
+                  <button data-q="performance">Fast</button>
+                </div>
+              </div>
+            </div>
+            <div class="hintline">
+              <span><kbd>WASD</kbd> walk</span>
+              <span><kbd>Mouse</kbd> look</span>
+              <span><kbd>Shift</kbd> hurry</span>
+              <span><kbd>Esc</kbd> pause</span>
+            </div>
+            <p class="fine">
+              Headphones recommended. 60 FPS target, tuned for Apple silicon.
+            </p>
+          </div>
+          <div class="start-side">
+            <div class="side-note">
+              <span class="side-label">The walk</span>
+              Produce → bakery → café → nine aisles → deli → checkout
+            </div>
+            <div class="side-rule"></div>
+            <div class="side-note">
+              <span class="side-label">The light</span>
+              Overcast dusk outside. 4000 K interior. Produce lit like jewellery.
+            </div>
+          </div>
+        </div>
+        <div class="credit">MERIDIAN MARKET · A DIGITAL FLAGSHIP · NOT A REAL STORE, YET</div>
+      </section>
+
+      <section id="loading" class="screen active">
+        <div class="load-inner">
+          <div class="load-mark">M</div>
+          <div class="load-title">Meridian Market</div>
+          <div class="load-meta">
+            <span id="load-label">Unlocking the doors</span>
+            <span id="load-pct">0%</span>
+          </div>
+          <div class="bar"><i id="load-bar"></i></div>
+          <p class="fine">Preparing light, terrazzo, and very good bread.</p>
+        </div>
+      </section>
+
+      <section id="pause" class="screen hidden">
+        <div class="pause-card">
+          <div class="brandline small">
+            <span class="mark">M</span><span class="wordmark">Meridian Market</span>
+          </div>
+          <h2>Paused</h2>
+          <p class="pause-deck">Take a breath. The produce will wait.</p>
+          <button id="resume" class="primary"><span>Return to the store</span><span class="arrow">→</span></button>
+          <div class="pause-opts">
+            <div class="opt">
+              <span class="opt-label">Render quality</span>
+              <div class="seg quality-pause" role="group" aria-label="Render quality">
+                <button data-q="auto" class="on">Auto</button>
+                <button data-q="high">High</button>
+                <button data-q="balanced">Balanced</button>
+                <button data-q="performance">Fast</button>
+              </div>
+            </div>
+            <div class="opt">
+              <span class="opt-label">Mouse sensitivity</span>
+              <input id="sensitivity" type="range" min="0.4" max="2.2" step="0.05" value="1" />
+            </div>
+            <div class="opt">
+              <span class="opt-label">Ambience</span>
+              <button id="audio-toggle" class="toggle on" aria-pressed="true">
+                <span class="knob"></span><span>On</span>
+              </button>
+            </div>
+          </div>
+          <div class="pause-tools">
+            <button id="photo" class="ghost">Photo mode</button>
+            <button id="help-toggle" class="ghost">Controls</button>
+          </div>
+          <p class="fine">Press Esc to return. <kbd>I</kbd> toggles the performance overlay.</p>
+        </div>
+      </section>
+
+      <div id="hud" class="pointer-none hidden">
+        <div class="hud-brand">
+          <span class="mark">M</span>
+          <span class="hud-word">Meridian Market</span>
+          <span class="hud-dept" id="hud-dept">Entrance</span>
+        </div>
+        <div class="hud-bottom">
+          <div class="hud-hint" id="hud-hint">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk
+            <span class="dot">·</span> mouse to look
+            <span class="dot">·</span> <kbd>Shift</kbd> hurry
+            <span class="dot">·</span> <kbd>Esc</kbd> pause
+          </div>
+        </div>
+        <div id="stats" class="hidden">
+          <div class="stat"><span class="stat-k">fps</span><span class="stat-v" id="stat-fps">60</span></div>
+          <div class="stat"><span class="stat-k">frame</span><span class="stat-v" id="stat-ms">16.6 ms</span></div>
+          <div class="stat"><span class="stat-k">draws</span><span class="stat-v" id="stat-calls">0</span></div>
+          <div class="stat"><span class="stat-k">tris</span><span class="stat-v" id="stat-tris">0</span></div>
+          <div class="stat"><span class="stat-k">scale</span><span class="stat-v" id="stat-scale">1.00</span></div>
+          <div class="stat"><span class="stat-k">mode</span><span class="stat-v" id="stat-mode">auto</span></div>
+        </div>
+      </div>
+
+      <div id="crosshair" class="pointer-none hidden"><i></i></div>
+      <div id="toast" class="pointer-none"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
+<title id="t">Meridian Market — monogram, reverse</title>
+<desc id="d">The monogram in cream for use on forest green.</desc>
+
+  <g stroke="#F3EEE3" fill="none" stroke-linecap="butt" stroke-linejoin="miter" shape-rendering="geometricPrecision">
+    <line x1="256" y1="52" x2="256" y2="460" stroke-width="3.6"/>
+    <path d="M128 390 L128 122 L256 330 L384 122 L384 390" stroke-width="29"/>
+  </g>
+</svg>

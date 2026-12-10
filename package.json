@@ -1,0 +1,30 @@
+{
+  "name": "meridian-market",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A photo-real, walkable supermarket interior built with Three.js",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "bake": "tsx tools/bake-floor.ts",
+    "gen:products": "node tools/gen-products.mjs",
+    "gen:signage": "node tools/gen-signage.mjs",
+    "gen:textures": "node tools/prep-textures.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.187.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.2"
+  }
+}

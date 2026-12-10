@@ -1,0 +1,1288 @@
+{
+  "file": "/products/tags.webp",
+  "size": 2048,
+  "cols": 8,
+  "rows": 16,
+  "items": [
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "label": "Harvest Oat Maple & Almond",
+      "price": 4.99,
+      "unitPrice": "$0.28 / oz",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        1,
+        0
+      ],
+      "label": "Toasted Wheat Brown Sugar",
+      "price": 4.79,
+      "unitPrice": "$0.24 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        0
+      ],
+      "label": "Clean Start Cinnamon Oat Squares",
+      "price": "2 FOR $10",
+      "unitPrice": "$5.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        3,
+        0
+      ],
+      "label": "Orchard Crunch Honeycrisp Apple",
+      "price": 5.29,
+      "unitPrice": "$0.33 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        0
+      ],
+      "label": "Summit Granola Dark Chocolate & Cherry",
+      "price": 6.49,
+      "unitPrice": "$0.54 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        0
+      ],
+      "label": "Honey Graham Cinnamon Crunch",
+      "price": 4.29,
+      "unitPrice": "$0.30 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        0
+      ],
+      "label": "Ridge Runner Sea Salt Kettle Chips",
+      "price": "2 FOR $7",
+      "unitPrice": "$3.50 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        7,
+        0
+      ],
+      "label": "Seeded Square Rosemary & Olive Oil",
+      "price": 4.49,
+      "unitPrice": "$0.69 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        1
+      ],
+      "label": "After School Cheddar Squares",
+      "price": 3.59,
+      "unitPrice": "$0.48 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        1
+      ],
+      "label": "Plantain Crisps Sea Salt",
+      "price": 3.29,
+      "unitPrice": "$0.66 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        1
+      ],
+      "label": "Trail Day Fruit & Nut Mix",
+      "price": "2 FOR $12",
+      "unitPrice": "$6.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        3,
+        1
+      ],
+      "label": "Kettle Corn Brown Butter & Sea Salt",
+      "price": 3.79,
+      "unitPrice": "$0.54 / oz",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        4,
+        1
+      ],
+      "label": "Pub Pretzels Sourdough",
+      "price": 3.79,
+      "unitPrice": "$0.42 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        1
+      ],
+      "label": "Island Spark Lime & Sea Salt",
+      "price": "4 FOR $6",
+      "unitPrice": "$1.50 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        6,
+        1
+      ],
+      "label": "Sun Press Orange",
+      "price": "2 FOR $8",
+      "unitPrice": "$4.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        7,
+        1
+      ],
+      "label": "Sun Press Ruby Grapefruit",
+      "price": 4.29,
+      "unitPrice": "$0.09 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        2
+      ],
+      "label": "Still Water Mountain Spring",
+      "price": 1.99,
+      "unitPrice": "$0.06 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "label": "Orchard Fizz Sparkling Apple",
+      "price": 3.49,
+      "unitPrice": "$0.14 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "label": "Mango Coast Mango Nectar",
+      "price": 3.99,
+      "unitPrice": "$0.12 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        2
+      ],
+      "label": "Cold Brew Black",
+      "price": 4.99,
+      "unitPrice": "$0.16 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        2
+      ],
+      "label": "Tomato Tonic Garden Bloody Mary",
+      "price": 4.99,
+      "unitPrice": "$0.16 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        2
+      ],
+      "label": "Heron's Catch Albacore Tuna in Olive Oil",
+      "price": 2.99,
+      "unitPrice": "$0.60 / oz",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        6,
+        2
+      ],
+      "label": "Heron's Catch Wild Pink Salmon",
+      "price": 4.29,
+      "unitPrice": "$0.72 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        2
+      ],
+      "label": "Garden Heart Diced Tomatoes",
+      "price": 2.99,
+      "unitPrice": "$0.11 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        3
+      ],
+      "label": "Garden Heart Chickpeas",
+      "price": 1.79,
+      "unitPrice": "$0.12 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        3
+      ],
+      "label": "Orchard Lane Sliced Peaches",
+      "price": 2.49,
+      "unitPrice": "$0.17 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "label": "Heron's Catch Sardines in Olive Oil",
+      "price": 2.79,
+      "unitPrice": "$0.74 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        3
+      ],
+      "label": "Rigatoni Bronze Cut",
+      "price": "2 FOR $4",
+      "unitPrice": "$2.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        4,
+        3
+      ],
+      "label": "Spaghetti No. 5",
+      "price": 1.99,
+      "unitPrice": "$0.12 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        3
+      ],
+      "label": "Arborio Rice Carnaroli",
+      "price": 6.49,
+      "unitPrice": "$0.20 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        3
+      ],
+      "label": "Jasmine Rice Fragrant Long Grain",
+      "price": 8.99,
+      "unitPrice": "$1.80 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        3
+      ],
+      "label": "Farro Pearled",
+      "price": 4.49,
+      "unitPrice": "$0.28 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        4
+      ],
+      "label": "Island Gold Coconut Jasmine Rice",
+      "price": 5.49,
+      "unitPrice": "$0.17 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        4
+      ],
+      "label": "Groveside Extra Virgin Olive Oil",
+      "price": 12.69,
+      "unitPrice": "$0.75 / fl oz",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "label": "Grove & Ember Tomato Basil Sauce",
+      "price": 7.49,
+      "unitPrice": "$0.31 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        4
+      ],
+      "label": "Sage & Sea Basil Pesto",
+      "price": 6.99,
+      "unitPrice": "$0.87 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        4
+      ],
+      "label": "Island Heat Scotch Bonnet Hot Sauce",
+      "price": 4.99,
+      "unitPrice": "$1.00 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        4
+      ],
+      "label": "Sunday Gravy Roasted Garlic Sauce",
+      "price": 7.99,
+      "unitPrice": "$0.33 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        4
+      ],
+      "label": "Orchard Lane Apple Cider Vinegar",
+      "price": 4.99,
+      "unitPrice": "$0.31 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        4
+      ],
+      "label": "Stone Ground Flour All-Purpose",
+      "price": 5.49,
+      "unitPrice": "$1.10 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        5
+      ],
+      "label": "Vanilla Bean Paste Madagascar Bourbon",
+      "price": 9.99,
+      "unitPrice": "$2.50 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        5
+      ],
+      "label": "Cane Sugar Organic Granulated",
+      "price": 4.29,
+      "unitPrice": "$2.15 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        5
+      ],
+      "label": "Deep Dutch Dutch Process Cocoa",
+      "price": 5.99,
+      "unitPrice": "$0.75 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        5
+      ],
+      "label": "Chocolate Chunks Dark 70%",
+      "price": 5.49,
+      "unitPrice": "$0.55 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        5
+      ],
+      "label": "Ember Roast Dark French",
+      "price": 14.99,
+      "unitPrice": "$1.25 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        5
+      ],
+      "label": "Morning Ledger House Blend",
+      "price": 12.99,
+      "unitPrice": "$1.08 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        5
+      ],
+      "label": "Single Origin Sumatra Mandheling",
+      "price": 16.99,
+      "unitPrice": "$1.70 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        5
+      ],
+      "label": "Quiet Hour Chamomile & Lemon Balm",
+      "price": 5.99,
+      "unitPrice": "$0.30 / bag",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        6
+      ],
+      "label": "Green Field Sencha",
+      "price": 11.99,
+      "unitPrice": "$3.43 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        6
+      ],
+      "label": "First Light Earl Grey",
+      "price": 7.99,
+      "unitPrice": "$0.53 / bag",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        6
+      ],
+      "label": "Cream Top Whole Milk",
+      "price": 5.29,
+      "unitPrice": "$0.04 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        6
+      ],
+      "label": "Cream Top 2% Reduced Fat",
+      "price": 5.19,
+      "unitPrice": "$0.04 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        6
+      ],
+      "label": "Meadow Yogurt Plain Whole Milk",
+      "price": 4.49,
+      "unitPrice": "$0.14 / oz",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        5,
+        6
+      ],
+      "label": "Sweet Cream Salted Butter",
+      "price": 6.49,
+      "unitPrice": "$6.49 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        6
+      ],
+      "label": "Cave Aged Sharp Cheddar",
+      "price": 7.99,
+      "unitPrice": "$1.00 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        6
+      ],
+      "label": "Half & Half Ultra Pasteurized",
+      "price": 3.49,
+      "unitPrice": "$0.11 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        7
+      ],
+      "label": "Base Camp Three Cheese Pizza",
+      "price": 7.99,
+      "unitPrice": "$0.44 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        7
+      ],
+      "label": "Morning Round Buttermilk Waffles",
+      "price": 4.49,
+      "unitPrice": "$0.45 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        7
+      ],
+      "label": "Summit Bowl Chicken & Rice",
+      "price": 6.49,
+      "unitPrice": "$0.59 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        7
+      ],
+      "label": "Island Scoop Mango Sorbet",
+      "price": 5.49,
+      "unitPrice": "$0.34 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        7
+      ],
+      "label": "Green Garden Sweet Peas",
+      "price": 2.99,
+      "unitPrice": "$0.19 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        7
+      ],
+      "label": "Berry Bright Mixed Berries",
+      "price": 4.99,
+      "unitPrice": "$0.42 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        7
+      ],
+      "label": "Forge Heavy-Duty Degreaser",
+      "price": 5.99,
+      "unitPrice": "$0.23 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        7
+      ],
+      "label": "Clear Day Lemon Dish Soap",
+      "price": "2 FOR $8",
+      "unitPrice": "$4.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        0,
+        8
+      ],
+      "label": "Deep Clean Heavy-Duty Laundry Detergent",
+      "price": 13.99,
+      "unitPrice": "$0.22 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        8
+      ],
+      "label": "Clear Glass Glass & Surface Cleaner",
+      "price": 3.99,
+      "unitPrice": "$0.25 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        8
+      ],
+      "label": "Scrub Hand Pumice Hand Soap",
+      "price": 3.49,
+      "unitPrice": "$0.29 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        8
+      ],
+      "label": "Fresh Air Linen Mist",
+      "price": 5.49,
+      "unitPrice": "$0.69 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        8
+      ],
+      "label": "Field Wash Cedar & Sage Body Wash",
+      "price": 9.99,
+      "unitPrice": "$0.62 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        8
+      ],
+      "label": "Soft Cotton Oat Milk Body Lotion",
+      "price": 11.49,
+      "unitPrice": "$0.96 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        8
+      ],
+      "label": "Plain Care Sensitive Shampoo",
+      "price": 8.99,
+      "unitPrice": "$0.75 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        8
+      ],
+      "label": "Forest Bar Pine Tar Soap",
+      "price": 5.49,
+      "unitPrice": "$1.22 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        9
+      ],
+      "label": "Good Dog Free-Range Chicken Recipe",
+      "price": 18.49,
+      "unitPrice": "$4.62 / lb",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        1,
+        9
+      ],
+      "label": "Good Cat Ocean Fish Recipe",
+      "price": 16.99,
+      "unitPrice": "$5.66 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        9
+      ],
+      "label": "Busy Biscuit Peanut Butter",
+      "price": 6.49,
+      "unitPrice": "$0.41 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        9
+      ],
+      "label": "Soft Chew Salmon Bites",
+      "price": 7.99,
+      "unitPrice": "$1.33 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        9
+      ],
+      "label": "Little Pip Fragrance Free Wipes",
+      "price": "2 FOR $10",
+      "unitPrice": "$5.00 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        5,
+        9
+      ],
+      "label": "Little Pip Oat Baby Cereal",
+      "price": 4.49,
+      "unitPrice": "$0.56 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        9
+      ],
+      "label": "Little Pip Diaper Balm",
+      "price": 8.99,
+      "unitPrice": "$3.00 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        9
+      ],
+      "label": "Little Pip Gentle Shampoo",
+      "price": 8.49,
+      "unitPrice": "$0.85 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        10
+      ],
+      "label": "Goa Gold Aged Basmati Rice",
+      "price": 10.99,
+      "unitPrice": "$2.20 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        10
+      ],
+      "label": "Mesa Verde Black Beans",
+      "price": 1.99,
+      "unitPrice": "$0.13 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        10
+      ],
+      "label": "Olive & Vine Stone Ground Tahini",
+      "price": 7.99,
+      "unitPrice": "$0.50 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        10
+      ],
+      "label": "Tokyo Pantry White Miso Paste",
+      "price": 6.49,
+      "unitPrice": "$0.54 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        10
+      ],
+      "label": "Lisboa Piri Piri Sauce",
+      "price": 4.99,
+      "unitPrice": "$1.00 / fl oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        10
+      ],
+      "label": "Velvet Bar Sea Salt Dark Chocolate",
+      "price": 4.99,
+      "unitPrice": "$1.43 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        10
+      ],
+      "label": "Sour Orchard Sour Cherry",
+      "price": "2 FOR $7",
+      "unitPrice": "$3.50 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        7,
+        10
+      ],
+      "label": "Butter Toffee Sea Salt",
+      "price": "2 FOR $9",
+      "unitPrice": "$4.50 / ea",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        0,
+        11
+      ],
+      "label": "Coconut Chew Toasted Coconut",
+      "price": 3.49,
+      "unitPrice": "$0.58 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        11
+      ],
+      "label": "Bread & Butter Sweet & Tangy Pickles",
+      "price": 4.49,
+      "unitPrice": "$0.19 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        11
+      ],
+      "label": "Alehouse Whole Grain Mustard",
+      "price": 4.99,
+      "unitPrice": "$0.50 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        11
+      ],
+      "label": "Red House Classic Ketchup",
+      "price": 3.99,
+      "unitPrice": "$0.20 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        11
+      ],
+      "label": "Smoke Signal Smoky BBQ Sauce",
+      "price": 5.49,
+      "unitPrice": "$0.31 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        11
+      ],
+      "label": "Everyday Paper Bath Tissue",
+      "price": 12.49,
+      "unitPrice": "$1.04 / roll",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        6,
+        11
+      ],
+      "label": "Kitchen Cloth Paper Towels",
+      "price": 5.19,
+      "unitPrice": "$2.60 / roll",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        7,
+        11
+      ],
+      "label": "Workshop Wipes Heavy Duty",
+      "price": 8.99,
+      "unitPrice": "$0.15 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        12
+      ],
+      "label": "Honeycrisp Apples",
+      "price": 3.49,
+      "unitPrice": "$3.49 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        12
+      ],
+      "label": "Bananas",
+      "price": 0.79,
+      "unitPrice": "$0.79 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        12
+      ],
+      "label": "Avocados",
+      "price": 2.49,
+      "unitPrice": "$2.49 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        12
+      ],
+      "label": "Strawberries 1 lb",
+      "price": 4.99,
+      "unitPrice": "$4.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        12
+      ],
+      "label": "Blueberries 1 pt",
+      "price": "2 FOR $7",
+      "unitPrice": "$3.50 / pt",
+      "kind": "sale"
+    },
+    {
+      "cell": [
+        5,
+        12
+      ],
+      "label": "Sourdough Loaf",
+      "price": 4.99,
+      "unitPrice": "$4.99 / ea",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        6,
+        12
+      ],
+      "label": "Butter Croissant",
+      "price": 3.25,
+      "unitPrice": "$3.25 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        12
+      ],
+      "label": "Bagels 6 ct",
+      "price": 4.49,
+      "unitPrice": "$0.75 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        13
+      ],
+      "label": "Rotisserie Chicken",
+      "price": 9.49,
+      "unitPrice": "$9.49 / ea",
+      "kind": "member"
+    },
+    {
+      "cell": [
+        1,
+        13
+      ],
+      "label": "Turkey Breast",
+      "price": 11.99,
+      "unitPrice": "$11.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        13
+      ],
+      "label": "Atlantic Salmon",
+      "price": 14.99,
+      "unitPrice": "$14.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        13
+      ],
+      "label": "Ground Beef 80/20",
+      "price": 6.49,
+      "unitPrice": "$6.49 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        13
+      ],
+      "label": "Sharp Cheddar",
+      "price": 7.99,
+      "unitPrice": "$7.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        13
+      ],
+      "label": "Fresh Mozzarella",
+      "price": 6.99,
+      "unitPrice": "$6.99 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        13
+      ],
+      "label": "Local Eggs 12 ct",
+      "price": 5.49,
+      "unitPrice": "$0.46 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        13
+      ],
+      "label": "Cilantro",
+      "price": 1.99,
+      "unitPrice": "$1.99 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        14
+      ],
+      "label": "Baby Spinach 5 oz",
+      "price": 3.99,
+      "unitPrice": "$0.80 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        14
+      ],
+      "label": "Roma Tomatoes",
+      "price": 2.99,
+      "unitPrice": "$2.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        14
+      ],
+      "label": "Yellow Onions",
+      "price": 1.49,
+      "unitPrice": "$1.49 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        14
+      ],
+      "label": "Garlic Bulb",
+      "price": 0.99,
+      "unitPrice": "$0.99 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        14
+      ],
+      "label": "Lemons",
+      "price": 1.29,
+      "unitPrice": "$1.29 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        14
+      ],
+      "label": "Fresh Basil",
+      "price": 2.49,
+      "unitPrice": "$2.49 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        14
+      ],
+      "label": "Greek Yogurt 32 oz",
+      "price": 5.49,
+      "unitPrice": "$0.17 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        14
+      ],
+      "label": "Fresh Pasta 12 oz",
+      "price": 4.99,
+      "unitPrice": "$0.42 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        0,
+        15
+      ],
+      "label": "Pizza Dough",
+      "price": 3.49,
+      "unitPrice": "$3.49 / ea",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        1,
+        15
+      ],
+      "label": "Deli Ham",
+      "price": 9.99,
+      "unitPrice": "$9.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        2,
+        15
+      ],
+      "label": "Roast Beef",
+      "price": 12.99,
+      "unitPrice": "$12.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        3,
+        15
+      ],
+      "label": "Potato Salad 1 lb",
+      "price": 4.49,
+      "unitPrice": "$4.49 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        4,
+        15
+      ],
+      "label": "Coleslaw 1 lb",
+      "price": 3.99,
+      "unitPrice": "$3.99 / lb",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        5,
+        15
+      ],
+      "label": "Fresh Salsa 16 oz",
+      "price": 4.49,
+      "unitPrice": "$0.28 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        6,
+        15
+      ],
+      "label": "Guacamole 12 oz",
+      "price": 5.99,
+      "unitPrice": "$0.50 / oz",
+      "kind": "regular"
+    },
+    {
+      "cell": [
+        7,
+        15
+      ],
+      "label": "Lemonade 32 fl oz",
+      "price": 3.49,
+      "unitPrice": "$0.11 / fl oz",
+      "kind": "regular"
+    }
+  ]
+}

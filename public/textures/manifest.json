@@ -1,0 +1,304 @@
+{
+  "generator": "tools/prep-textures.mjs",
+  "baseDir": "public/textures",
+  "licenseNote": "All sources are CC0 1.0. Albedo is sRGB; normal/roughness/metalness are linear data. Normal maps are tangent-space OpenGL (+Y), three.js compatible.",
+  "totalMaterials": 13,
+  "materials": [
+    {
+      "id": "floor.terrazzo",
+      "name": "Polished terrazzo, warm light grey",
+      "files": {
+        "albedo": "floor/terrazzo_albedo.webp",
+        "normal": "floor/terrazzo_normal.webp",
+        "roughness": "floor/terrazzo_roughness.webp"
+      },
+      "tileMeters": 2.8,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Hero floor. 2k, 2.8 m repeat; fine aggregate, warm cement base, near-flat polished normal. Slight warming/desaturation in albedo. If the floor reads repetitive at distance, layer a second offset sample of the albedo at ~7.9 m with low weight.",
+      "source": "https://ambientcg.com/a/Terrazzo001",
+      "sourceTitle": "Terrazzo 001",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, slight desaturation and warm balance"
+    },
+    {
+      "id": "floor.concrete_honed",
+      "name": "Honed concrete, light grey",
+      "files": {
+        "albedo": "floor/concrete_honed_albedo.webp",
+        "normal": "floor/concrete_honed_normal.webp",
+        "roughness": "floor/concrete_honed_roughness.webp"
+      },
+      "tileMeters": 2,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Back-of-house/stockroom. Smooth trowelled concrete with fine pores; normal softened for a honed finish.",
+      "source": "https://ambientcg.com/a/Concrete034",
+      "sourceTitle": "Concrete 034",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, normal strength 0.55"
+    },
+    {
+      "id": "metal.stainless",
+      "name": "Brushed stainless steel",
+      "files": {
+        "albedo": "metal/stainless_albedo.webp",
+        "normal": "metal/stainless_normal.webp",
+        "roughness": "metal/stainless_roughness.webp",
+        "metalness": "metal/stainless_metalness.webp"
+      },
+      "tileMeters": 1,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)",
+        "metalness": "linear (grayscale data)"
+      },
+      "metalness": 1,
+      "note": "Fine horizontal brush grain with light wear. Metalness map is constant white; set metalness=1 and skip the sampler if desired.",
+      "source": "https://ambientcg.com/a/Metal009",
+      "sourceTitle": "Metal 009",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, normal strength 1.2, roughness remapped"
+    },
+    {
+      "id": "metal.painted_white",
+      "name": "Powder-coated steel, warm white",
+      "files": {
+        "albedo": "metal/painted_white_albedo.webp",
+        "normal": "metal/painted_white_normal.webp",
+        "roughness": "metal/painted_white_roughness.webp"
+      },
+      "tileMeters": 1,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Fixture steel. Recoloured from a near-black powder-coat scan to Chalk white; orange-peel normal retained. Metalness 0 (paint).",
+      "source": "https://ambientcg.com/a/Metal029",
+      "sourceTitle": "Metal 029",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, recoloured from black powder coat to warm white, roughness remapped"
+    },
+    {
+      "id": "metal.painted_dark",
+      "name": "Powder-coated steel, near-black",
+      "files": {
+        "albedo": "metal/painted_dark_albedo.webp",
+        "normal": "metal/painted_dark_normal.webp",
+        "roughness": "metal/painted_dark_roughness.webp"
+      },
+      "tileMeters": 1,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Shelf ends and dark fixture steel. Satin powder coat with fine orange peel; metalness 0 (paint).",
+      "source": "https://ambientcg.com/a/Metal029",
+      "sourceTitle": "Metal 029",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, slight lift for near-black steel, roughness remapped"
+    },
+    {
+      "id": "wood.oak",
+      "name": "Varnished oak planks",
+      "files": {
+        "albedo": "wood/oak_albedo.webp",
+        "normal": "wood/oak_normal.webp",
+        "roughness": "wood/oak_roughness.webp"
+      },
+      "tileMeters": 1.2,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Warm oak with fine grain and subtle varnish sheen. Source sample is 1.2 m across; matches fixture and café cladding use.",
+      "source": "https://polyhaven.com/a/oak_wood_planks",
+      "sourceTitle": "Oak Wood Planks",
+      "author": "Dimitrios Savva",
+      "library": "Poly Haven",
+      "license": "CC0 1.0 Universal (https://polyhaven.com/license)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, normal strength 1.4"
+    },
+    {
+      "id": "wood.walnut",
+      "name": "Dark walnut veneer",
+      "files": {
+        "albedo": "wood/walnut_albedo.webp",
+        "normal": "wood/walnut_normal.webp",
+        "roughness": "wood/walnut_roughness.webp"
+      },
+      "tileMeters": 1.8,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Wine-rack walnut. Vertical grain, deepened toward the brand walnut token while keeping grain contrast.",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "sourceTitle": "Walnut Veneer",
+      "author": "Jenelle van Heerden",
+      "library": "Poly Haven",
+      "license": "CC0 1.0 Universal (https://polyhaven.com/license)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, darkened toward brand walnut, roughness remapped"
+    },
+    {
+      "id": "wall.plaster_warm",
+      "name": "Warm off-white plaster",
+      "files": {
+        "albedo": "wall/plaster_warm_albedo.webp",
+        "normal": "wall/plaster_warm_normal.webp",
+        "roughness": "wall/plaster_warm_roughness.webp"
+      },
+      "tileMeters": 2,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Fine lime-plaster texture, lifted to Cream and warmed. Normal softened so it reads as a painted wall, not stucco.",
+      "source": "https://polyhaven.com/a/plastered_wall",
+      "sourceTitle": "Plastered Wall",
+      "author": "Amal Kumar",
+      "library": "Poly Haven",
+      "license": "CC0 1.0 Universal (https://polyhaven.com/license)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, lifted to warm cream, normal strength 0.5"
+    },
+    {
+      "id": "ceiling.acoustic",
+      "name": "White acoustic ceiling tile",
+      "files": {
+        "albedo": "ceiling/acoustic_albedo.webp",
+        "normal": "ceiling/acoustic_normal.webp",
+        "roughness": "ceiling/acoustic_roughness.webp"
+      },
+      "tileMeters": 4.8,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "4 x 4 suspended acoustic tiles per map; 1.2 m module = 4.8 m repeat. Faint perforation/fissure surface and grid.",
+      "source": "https://ambientcg.com/a/OfficeCeiling001",
+      "sourceTitle": "Office Ceiling 001",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, normal strength 0.8"
+    },
+    {
+      "id": "cardboard.kraft",
+      "name": "Kraft corrugated cardboard",
+      "files": {
+        "albedo": "cardboard/kraft_albedo.webp",
+        "normal": "cardboard/kraft_normal.webp",
+        "roughness": "cardboard/kraft_roughness.webp"
+      },
+      "tileMeters": 1,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Clean single-wall kraft board with visible flutes. The orange-leaning scan is pulled toward a natural tan kraft tone.",
+      "source": "https://ambientcg.com/a/Cardboard002",
+      "sourceTitle": "Cardboard 002",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, orange scan pulled toward tan kraft"
+    },
+    {
+      "id": "stone.quartz",
+      "name": "White quartz countertop",
+      "files": {
+        "albedo": "stone/quartz_albedo.webp",
+        "normal": "stone/quartz_normal.webp",
+        "roughness": "stone/quartz_roughness.webp"
+      },
+      "tileMeters": 1.6,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Polished white engineered-stone look with faint warm veining. Roughness raised slightly to avoid a mirror finish.",
+      "source": "https://ambientcg.com/a/Marble021",
+      "sourceTitle": "Marble 021",
+      "author": "ambientCG",
+      "library": "ambientCG",
+      "license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, roughness remapped"
+    },
+    {
+      "id": "fabric.linen",
+      "name": "Neutral slub linen",
+      "files": {
+        "albedo": "fabric/linen_albedo.webp",
+        "normal": "fabric/linen_normal.webp",
+        "roughness": "fabric/linen_roughness.webp"
+      },
+      "tileMeters": 0.27,
+      "colorSpace": {
+        "albedo": "srgb",
+        "normal": "linear (tangent-space OpenGL +Y)",
+        "roughness": "linear (grayscale data)"
+      },
+      "metalness": 0,
+      "note": "Café banquette upholstery. Real slub weave, desaturated from blue to a warm oatmeal/greige. 0.27 m source scale.",
+      "source": "https://polyhaven.com/a/rough_linen",
+      "sourceTitle": "Rough Linen",
+      "author": "colormass (photography), Rico Cilliers (processing)",
+      "library": "Poly Haven",
+      "license": "CC0 1.0 Universal (https://polyhaven.com/license)",
+      "modifications": "resized with sharp, metadata stripped, WebP encode, desaturated from blue to neutral oatmeal, normal strength 0.8"
+    },
+    {
+      "id": "outdoor.dusk_city",
+      "name": "Dusk city street (equirectangular)",
+      "files": {
+        "equirect": "../outdoor/dusk_city.jpg"
+      },
+      "tileMeters": null,
+      "colorSpace": {
+        "equirect": "srgb"
+      },
+      "note": "2:1 equirectangular tonemapped preview of a blue-hour European office street. Visual backdrop for storefront glass; not used as an IBL/lighting source. 2048 x 1024.",
+      "source": "https://polyhaven.com/a/modern_evening_street",
+      "sourceTitle": "Modern Evening Street",
+      "author": "Grzegorz Wronkowski",
+      "library": "Poly Haven",
+      "license": "CC0 1.0 Universal (https://polyhaven.com/license)",
+      "modifications": "tonemapped JPG resized to 2048 x 1024, metadata stripped"
+    }
+  ]
+}

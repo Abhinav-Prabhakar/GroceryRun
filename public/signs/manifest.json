@@ -1,0 +1,1876 @@
+{
+  "name": "Meridian Market — Environmental Graphics",
+  "version": "1.0.0",
+  "generated": "2026-12-09",
+  "designScale": 2,
+  "palette": "../brand/palette.json",
+  "brand": {
+    "logos": [
+      "../brand/logo.svg",
+      "../brand/logo-wordmark.svg",
+      "../brand/logo-mark.svg",
+      "../brand/logo-mark-reverse.svg",
+      "../brand/logo-roundel.svg",
+      "../brand/favicon.svg",
+      "../brand/logo.png",
+      "../brand/logo@1600.png",
+      "../brand/logo-mark.png",
+      "../brand/logo-mark-reverse.png",
+      "../brand/logo-roundel.png",
+      "../brand/logo-wordmark.png",
+      "../brand/brand-sheet.jpg"
+    ],
+    "palette": "../brand/palette.json",
+    "notes": "../brand/brand-notes.md"
+  },
+  "counts": {
+    "total": 91,
+    "byCategory": {
+      "department": 48,
+      "aisle": 9,
+      "poster": 6,
+      "price-board": 6,
+      "wayfinding": 6,
+      "shelf-talker": 1,
+      "window": 3,
+      "floor": 8,
+      "menu": 4
+    }
+  },
+  "contactSheet": "contact-sheet.jpg",
+  "entries": [
+    {
+      "id": "dept-produce",
+      "label": "FRESH PRODUCE",
+      "file": "dept/produce.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — West front — island tables and wall tables. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West front — island tables and wall tables",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-produce-cream",
+      "label": "FRESH PRODUCE · CREAM FIELD",
+      "file": "dept/produce--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — West front — island tables and wall tables. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West front — island tables and wall tables",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-produce-editorial",
+      "label": "FRESH PRODUCE · EDITORIAL",
+      "file": "dept/produce--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — West front — island tables and wall tables. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West front — island tables and wall tables",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-bakery",
+      "label": "BAKERY",
+      "file": "dept/bakery.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — East front — bread wall and cake case. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front — bread wall and cake case",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-bakery-forest",
+      "label": "BAKERY · FOREST FIELD",
+      "file": "dept/bakery--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East front — bread wall and cake case. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front — bread wall and cake case",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-bakery-editorial",
+      "label": "BAKERY · EDITORIAL",
+      "file": "dept/bakery--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East front — bread wall and cake case. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front — bread wall and cake case",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-cafe",
+      "label": "CAFÉ",
+      "file": "dept/cafe.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — East front corner — espresso bar and six tables. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front corner — espresso bar and six tables",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-cafe-cream",
+      "label": "CAFÉ · CREAM FIELD",
+      "file": "dept/cafe--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East front corner — espresso bar and six tables. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front corner — espresso bar and six tables",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-cafe-editorial",
+      "label": "CAFÉ · EDITORIAL",
+      "file": "dept/cafe--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East front corner — espresso bar and six tables. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East front corner — espresso bar and six tables",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-deli",
+      "label": "DELI & PREPARED",
+      "file": "dept/deli.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — East wall — service cases, hot bar, rotisserie. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — service cases, hot bar, rotisserie",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-deli-cream",
+      "label": "DELI & PREPARED · CREAM FIELD",
+      "file": "dept/deli--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — service cases, hot bar, rotisserie. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — service cases, hot bar, rotisserie",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-deli-editorial",
+      "label": "DELI & PREPARED · EDITORIAL",
+      "file": "dept/deli--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — service cases, hot bar, rotisserie. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — service cases, hot bar, rotisserie",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-meat-seafood",
+      "label": "MEAT & SEAFOOD",
+      "file": "dept/meat-seafood.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — North wall — glass service cases and ice bed. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — glass service cases and ice bed",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-meat-seafood-cream",
+      "label": "MEAT & SEAFOOD · CREAM FIELD",
+      "file": "dept/meat-seafood--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall — glass service cases and ice bed. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — glass service cases and ice bed",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-meat-seafood-editorial",
+      "label": "MEAT & SEAFOOD · EDITORIAL",
+      "file": "dept/meat-seafood--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall — glass service cases and ice bed. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — glass service cases and ice bed",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-dairy",
+      "label": "DAIRY & EGGS",
+      "file": "dept/dairy.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — North wall — multi-deck chillers. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — multi-deck chillers",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-dairy-forest",
+      "label": "DAIRY & EGGS · FOREST FIELD",
+      "file": "dept/dairy--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall — multi-deck chillers. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — multi-deck chillers",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-dairy-editorial",
+      "label": "DAIRY & EGGS · EDITORIAL",
+      "file": "dept/dairy--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall — multi-deck chillers. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall — multi-deck chillers",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-frozen",
+      "label": "FROZEN",
+      "file": "dept/frozen.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — North wall west — chest freezers and glass-door freezers. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall west — chest freezers and glass-door freezers",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-frozen-cream",
+      "label": "FROZEN · CREAM FIELD",
+      "file": "dept/frozen--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall west — chest freezers and glass-door freezers. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall west — chest freezers and glass-door freezers",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-frozen-editorial",
+      "label": "FROZEN · EDITORIAL",
+      "file": "dept/frozen--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — North wall west — chest freezers and glass-door freezers. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "North wall west — chest freezers and glass-door freezers",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-pantry",
+      "label": "PANTRY",
+      "file": "dept/pantry.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — Centre aisles 3–5 — pasta, rice, sauces, baking. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 3–5 — pasta, rice, sauces, baking",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-pantry-forest",
+      "label": "PANTRY · FOREST FIELD",
+      "file": "dept/pantry--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Centre aisles 3–5 — pasta, rice, sauces, baking. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 3–5 — pasta, rice, sauces, baking",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-pantry-editorial",
+      "label": "PANTRY · EDITORIAL",
+      "file": "dept/pantry--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Centre aisles 3–5 — pasta, rice, sauces, baking. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 3–5 — pasta, rice, sauces, baking",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-beer-wine",
+      "label": "BEER & WINE",
+      "file": "dept/beer-wine.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — West wall — walnut racks, z −3 to 5.5. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West wall — walnut racks, z −3 to 5.5",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-beer-wine-cream",
+      "label": "BEER & WINE · CREAM FIELD",
+      "file": "dept/beer-wine--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — West wall — walnut racks, z −3 to 5.5. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West wall — walnut racks, z −3 to 5.5",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-beer-wine-editorial",
+      "label": "BEER & WINE · EDITORIAL",
+      "file": "dept/beer-wine--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — West wall — walnut racks, z −3 to 5.5. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "West wall — walnut racks, z −3 to 5.5",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-health-beauty",
+      "label": "HEALTH & BEAUTY",
+      "file": "dept/health-beauty.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — East wall — health and beauty fixtures. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — health and beauty fixtures",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-health-beauty-forest",
+      "label": "HEALTH & BEAUTY · FOREST FIELD",
+      "file": "dept/health-beauty--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — health and beauty fixtures. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — health and beauty fixtures",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-health-beauty-editorial",
+      "label": "HEALTH & BEAUTY · EDITORIAL",
+      "file": "dept/health-beauty--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — health and beauty fixtures. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — health and beauty fixtures",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-home-pet",
+      "label": "HOME & PET",
+      "file": "dept/home-pet.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — Centre aisles 6–8 — household, pet, baby. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 6–8 — household, pet, baby",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-home-pet-forest",
+      "label": "HOME & PET · FOREST FIELD",
+      "file": "dept/home-pet--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Centre aisles 6–8 — household, pet, baby. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 6–8 — household, pet, baby",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-home-pet-editorial",
+      "label": "HOME & PET · EDITORIAL",
+      "file": "dept/home-pet--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Centre aisles 6–8 — household, pet, baby. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Centre aisles 6–8 — household, pet, baby",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-checkout",
+      "label": "CHECKOUT",
+      "file": "dept/checkout.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — Front concourse — seven lanes and self-checkout. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Front concourse — seven lanes and self-checkout",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-checkout-forest",
+      "label": "CHECKOUT · FOREST FIELD",
+      "file": "dept/checkout--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Front concourse — seven lanes and self-checkout. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Front concourse — seven lanes and self-checkout",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-checkout-cream",
+      "label": "CHECKOUT · CREAM FIELD",
+      "file": "dept/checkout--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Front concourse — seven lanes and self-checkout. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Front concourse — seven lanes and self-checkout",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-customer-service",
+      "label": "CUSTOMER SERVICE",
+      "file": "dept/customer-service.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — South-east — service desk beside self-checkout. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east — service desk beside self-checkout",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-customer-service-forest",
+      "label": "CUSTOMER SERVICE · FOREST FIELD",
+      "file": "dept/customer-service--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — South-east — service desk beside self-checkout. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east — service desk beside self-checkout",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-customer-service-editorial",
+      "label": "CUSTOMER SERVICE · EDITORIAL",
+      "file": "dept/customer-service--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — South-east — service desk beside self-checkout. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east — service desk beside self-checkout",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-pharmacy",
+      "label": "PHARMACY",
+      "file": "dept/pharmacy.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — East wall — pharmacy counter, z 2.4 to 5.2. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — pharmacy counter, z 2.4 to 5.2",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-pharmacy-cream",
+      "label": "PHARMACY · CREAM FIELD",
+      "file": "dept/pharmacy--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — pharmacy counter, z 2.4 to 5.2. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — pharmacy counter, z 2.4 to 5.2",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-pharmacy-editorial",
+      "label": "PHARMACY · EDITORIAL",
+      "file": "dept/pharmacy--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — East wall — pharmacy counter, z 2.4 to 5.2. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "East wall — pharmacy counter, z 2.4 to 5.2",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-restrooms",
+      "label": "RESTROOMS",
+      "file": "dept/restrooms.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — South-east corridor. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east corridor",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-restrooms-forest",
+      "label": "RESTROOMS · FOREST FIELD",
+      "file": "dept/restrooms--forest.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — South-east corridor. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east corridor",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-restrooms-cream",
+      "label": "RESTROOMS · CREAM FIELD",
+      "file": "dept/restrooms--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — South-east corridor. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "South-east corridor",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-floral",
+      "label": "FLORAL",
+      "file": "dept/floral.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Primary department sign — Entrance — floral island. Forest field: Primary exterior and destination signs. Cream type, ochre illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "forest",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Entrance — floral island",
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "dept-floral-cream",
+      "label": "FLORAL · CREAM FIELD",
+      "file": "dept/floral--cream.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Entrance — floral island. Cream field: Warm interior zones and service counters. Forest type, terracotta rule.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "cream",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Entrance — floral island",
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "dept-floral-editorial",
+      "label": "FLORAL · EDITORIAL",
+      "file": "dept/floral--editorial.webp",
+      "width": 3200,
+      "height": 1200,
+      "transparent": false,
+      "intendedUse": "Alternate department sign — Entrance — floral island. Editorial: Quiet zones and corridors. Museum-label grid, over-scale index, no illustration.",
+      "aspect": "8:3",
+      "category": "department",
+      "variant": "editorial",
+      "designWidth": 1600,
+      "designHeight": 600,
+      "scale": 2,
+      "zone": "Entrance — floral island",
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "aisle-01",
+      "label": "AISLE 01",
+      "file": "aisle/aisle-01.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 01. Categories: Cereal · Oatmeal · Granola · Breakfast Bars · Spreads · Honey. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-02",
+      "label": "AISLE 02",
+      "file": "aisle/aisle-02.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 02. Categories: Chips · Pretzels · Chocolate · Candy · Nuts & Trail Mix · Crackers. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-03",
+      "label": "AISLE 03",
+      "file": "aisle/aisle-03.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 03. Categories: Pasta · Rice · Grains · Tomato Sauce · Pesto · Olive Oil. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-04",
+      "label": "AISLE 04",
+      "file": "aisle/aisle-04.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 04. Categories: Canned Goods · Beans · Soups · Mexican · Asian · Indian. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-05",
+      "label": "AISLE 05",
+      "file": "aisle/aisle-05.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 05. Categories: Flour · Sugar · Chocolate Chips · Coffee · Tea · Spices. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-06",
+      "label": "AISLE 06",
+      "file": "aisle/aisle-06.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 06. Categories: Cleaning · Paper Towels · Toilet Paper · Laundry · Dish · Trash Bags. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-07",
+      "label": "AISLE 07",
+      "file": "aisle/aisle-07.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 07. Categories: Vitamins · Skin Care · Hair Care · Oral Care · First Aid · Bath. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-08",
+      "label": "AISLE 08",
+      "file": "aisle/aisle-08.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 08. Categories: Dog · Cat · Pet Food · Baby Food · Diapers · Wipes. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "aisle-09",
+      "label": "AISLE 09",
+      "file": "aisle/aisle-09.webp",
+      "width": 3200,
+      "height": 880,
+      "transparent": false,
+      "intendedUse": "Double-sided hanging aisle sign, aisle 09. Categories: Water · Soda · Juice · Beer · Wine · Spirits. Same artwork on both faces.",
+      "aspect": "40:11",
+      "category": "aisle",
+      "designWidth": 1600,
+      "designHeight": 440,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "poster-coffee",
+      "label": "POSTER 01 · MORNING, SLOWLY",
+      "file": "poster/coffee.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Morning, slowly”. Hangs on endcaps, back-of-house walls and the café. forest field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "poster-holiday",
+      "label": "POSTER 02 · GIVE SOMETHING GOOD",
+      "file": "poster/holiday.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Give something good”. Hangs on endcaps, back-of-house walls and the café. forest field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "poster-wine",
+      "label": "POSTER 03 · SOMETHING WORTH OPENING",
+      "file": "poster/wine.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Something worth opening”. Hangs on endcaps, back-of-house walls and the café. walnut field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#4A3428",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "poster-bakery",
+      "label": "POSTER 04 · FLOUR, WATER, TIME",
+      "file": "poster/bakery.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Flour, water, time”. Hangs on endcaps, back-of-house walls and the café. cream field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#A9784C"
+      ]
+    },
+    {
+      "id": "poster-produce",
+      "label": "POSTER 05 · PICKED YESTERDAY",
+      "file": "poster/produce.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Picked yesterday”. Hangs on endcaps, back-of-house walls and the café. cream field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#A9784C"
+      ]
+    },
+    {
+      "id": "poster-fresh-cut-fruit",
+      "label": "POSTER 06 · CUT FRESH DAILY",
+      "file": "poster/fresh-cut-fruit.webp",
+      "width": 2400,
+      "height": 3600,
+      "transparent": false,
+      "intendedUse": "Portrait poster — “Cut fresh daily”. Hangs on endcaps, back-of-house walls and the café. chalk field.",
+      "aspect": "2:3",
+      "category": "poster",
+      "designWidth": 1200,
+      "designHeight": 1800,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-frozen",
+      "label": "PRICE BOARD · FROZEN",
+      "file": "price-board/frozen.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the frozen case — North wall west. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-dairy",
+      "label": "PRICE BOARD · DAIRY & EGGS",
+      "file": "price-board/dairy.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the dairy & eggs case — North wall. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-meat",
+      "label": "PRICE BOARD · MEAT & SEAFOOD",
+      "file": "price-board/meat.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the meat & seafood case — North wall. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-deli",
+      "label": "PRICE BOARD · DELI & PREPARED",
+      "file": "price-board/deli.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the deli & prepared case — East wall. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-produce",
+      "label": "PRICE BOARD · FRESH PRODUCE",
+      "file": "price-board/produce.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the fresh produce case — West front. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "price-bakery",
+      "label": "PRICE BOARD · BAKERY",
+      "file": "price-board/bakery.webp",
+      "width": 4000,
+      "height": 1040,
+      "transparent": false,
+      "intendedUse": "Case price board above the bakery case — East front. Lists six sample prices with units.",
+      "aspect": "50:13",
+      "category": "price-board",
+      "designWidth": 2000,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "wayfinding-restrooms",
+      "label": "RESTROOMS",
+      "file": "wayfinding/restrooms.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "RESTROOMS wayfinding plaque — Corridor and back-wall wayfinding. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "wayfinding-customer-service",
+      "label": "CUSTOMER SERVICE",
+      "file": "wayfinding/customer-service.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "CUSTOMER SERVICE wayfinding plaque — Front concourse and service desk. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "wayfinding-exit",
+      "label": "EXIT",
+      "file": "wayfinding/exit.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "EXIT wayfinding plaque — Exit doors and corridor. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "wayfinding-team-only",
+      "label": "TEAM MEMBERS ONLY",
+      "file": "wayfinding/team-only.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "TEAM MEMBERS ONLY wayfinding plaque — Back-of-house swing doors. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "wayfinding-cart-return",
+      "label": "CART RETURN",
+      "file": "wayfinding/cart-return.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "CART RETURN wayfinding plaque — Cart bay and car park. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "wayfinding-scan-and-go",
+      "label": "SCAN & GO",
+      "file": "wayfinding/scan-and-go.png",
+      "width": 1800,
+      "height": 1800,
+      "transparent": false,
+      "intendedUse": "SCAN & GO wayfinding plaque — Self-checkout bank. Cream disc, forest pictogram, cream type on forest.",
+      "aspect": "1:1",
+      "category": "wayfinding",
+      "designWidth": 900,
+      "designHeight": 900,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "shelf-talkers-atlas",
+      "label": "SHELF-TALKER ATLAS · 16",
+      "file": "shelf-talkers/atlas.png",
+      "width": 2048,
+      "height": 2048,
+      "transparent": false,
+      "intendedUse": "Shelf-talker print atlas — 4 × 4 grid of 512 × 512 cards. Trim on cell edges. Sixteen designs: organic, local, staff pick, new, 2 for $6, save $2, limited, Meridian Select, small batch, peak season, no added sugar, family size, taste of the week, refill & save, only 12 left, ask for a taste.",
+      "aspect": "1:1",
+      "category": "shelf-talker",
+      "designWidth": 2048,
+      "designHeight": 2048,
+      "scale": 1,
+      "cell": 512,
+      "columns": 4,
+      "rows": 4,
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#C0603C",
+        "#D9A441",
+        "#151515",
+        "#FBFAF6"
+      ]
+    },
+    {
+      "id": "window-holiday-hours",
+      "label": "HOLIDAY HOURS DECAL",
+      "file": "window/holiday-hours.png",
+      "width": 2000,
+      "height": 2800,
+      "transparent": true,
+      "intendedUse": "Holiday-hours window decal — rounded cream cling, forest type, terracotta highlight for Dec 25. Transparent outside the panel.",
+      "aspect": "5:7",
+      "category": "window",
+      "designWidth": 1000,
+      "designHeight": 1400,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#C0603C",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "window-open-hours",
+      "label": "OPEN HOURS PANEL",
+      "file": "window/open-hours.png",
+      "width": 2000,
+      "height": 2800,
+      "transparent": true,
+      "intendedUse": "Regular-hours window panel — “OPEN” over the weekly hours and café/pharmacy times. Transparent outside the rounded panel.",
+      "aspect": "5:7",
+      "category": "window",
+      "designWidth": 1000,
+      "designHeight": 1400,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#C0603C",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "window-glass-decal",
+      "label": "MERIDIAN GLASS DECAL",
+      "file": "window/meridian-glass.png",
+      "width": 4800,
+      "height": 2400,
+      "transparent": true,
+      "intendedUse": "Large storefront glass decal — MERIDIAN wordmark, MARKET descriptor, produce line motif and roundel seal. Completely transparent background.",
+      "aspect": "2:1",
+      "category": "window",
+      "designWidth": 2400,
+      "designHeight": 1200,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#C0603C",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "floor-arrow-produce-cream",
+      "label": "ARROW · FRESH PRODUCE · CREAM",
+      "file": "floor/arrow-produce-cream.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to fresh produce — cream on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C"
+      ]
+    },
+    {
+      "id": "floor-arrow-produce-forest",
+      "label": "ARROW · FRESH PRODUCE · FOREST",
+      "file": "floor/arrow-produce-forest.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to fresh produce — forest on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3"
+      ]
+    },
+    {
+      "id": "floor-arrow-cafe-cream",
+      "label": "ARROW · CAFÉ · CREAM",
+      "file": "floor/arrow-cafe-cream.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to café — cream on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C"
+      ]
+    },
+    {
+      "id": "floor-arrow-cafe-forest",
+      "label": "ARROW · CAFÉ · FOREST",
+      "file": "floor/arrow-cafe-forest.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to café — forest on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3"
+      ]
+    },
+    {
+      "id": "floor-arrow-checkout-cream",
+      "label": "ARROW · CHECKOUT · CREAM",
+      "file": "floor/arrow-checkout-cream.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to checkout — cream on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C"
+      ]
+    },
+    {
+      "id": "floor-arrow-checkout-forest",
+      "label": "ARROW · CHECKOUT · FOREST",
+      "file": "floor/arrow-checkout-forest.png",
+      "width": 2400,
+      "height": 1040,
+      "transparent": true,
+      "intendedUse": "Floor direction arrow to checkout — forest on transparent. Use the cream version on dark flooring, forest on light.",
+      "aspect": "30:13",
+      "category": "floor",
+      "designWidth": 1200,
+      "designHeight": 520,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3"
+      ]
+    },
+    {
+      "id": "floor-cart-corral",
+      "label": "CART CORRAL",
+      "file": "floor/cart-corral.png",
+      "width": 2000,
+      "height": 2600,
+      "transparent": false,
+      "intendedUse": "Cart-corral sign for the car park and trolley bay — cream field, ochre disc and forest cart pictogram.",
+      "aspect": "10:13",
+      "category": "floor",
+      "designWidth": 1000,
+      "designHeight": 1300,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#D9A441",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "wall-pattern-m",
+      "label": "M WALL PATTERN",
+      "file": "floor/wall-pattern-m.png",
+      "width": 1024,
+      "height": 1024,
+      "transparent": false,
+      "intendedUse": "Seamless 1024 wall pattern — tonal monogram grid, forest on forest. Tiles edge to edge for the café wall and back-of-house corridors.",
+      "aspect": "1:1",
+      "category": "floor",
+      "designWidth": 1024,
+      "designHeight": 1024,
+      "scale": 1,
+      "seamless": true,
+      "colors": [
+        "#10382C",
+        "#1B4A3C",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "menu-cafe",
+      "label": "CAFÉ MENU",
+      "file": "menu/cafe-menu.png",
+      "width": 4000,
+      "height": 2400,
+      "transparent": false,
+      "intendedUse": "Café menu board above the espresso bar — espresso, filter and bakery sections with prices.",
+      "aspect": "5:3",
+      "category": "menu",
+      "designWidth": 2000,
+      "designHeight": 1200,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#F3EEE3",
+        "#C0603C",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "menu-bread",
+      "label": "BREAD BOARD",
+      "file": "menu/bread-board.png",
+      "width": 3200,
+      "height": 2000,
+      "transparent": false,
+      "intendedUse": "Bakery bread board — “SOURDOUGH · $6.50” hero and five further loaves.",
+      "aspect": "8:5",
+      "category": "menu",
+      "designWidth": 1600,
+      "designHeight": 1000,
+      "scale": 2,
+      "colors": [
+        "#F3EEE3",
+        "#10382C",
+        "#D9A441",
+        "#C0603C"
+      ]
+    },
+    {
+      "id": "menu-deli",
+      "label": "DELI BOARD",
+      "file": "menu/deli-board.png",
+      "width": 3200,
+      "height": 2000,
+      "transparent": false,
+      "intendedUse": "Deli counter board — six sliced-to-order items with lb/each units, cream on forest.",
+      "aspect": "8:5",
+      "category": "menu",
+      "designWidth": 1600,
+      "designHeight": 1000,
+      "scale": 2,
+      "colors": [
+        "#10382C",
+        "#F3EEE3",
+        "#D9A441"
+      ]
+    },
+    {
+      "id": "menu-meat",
+      "label": "MEAT BOARD",
+      "file": "menu/meat-board.png",
+      "width": 3200,
+      "height": 2000,
+      "transparent": false,
+      "intendedUse": "Butcher counter board — six cuts with prices and units, USDA Choice stamp, chalk field.",
+      "aspect": "8:5",
+      "category": "menu",
+      "designWidth": 1600,
+      "designHeight": 1000,
+      "scale": 2,
+      "colors": [
+        "#FBFAF6",
+        "#10382C",
+        "#C0603C"
+      ]
+    }
+  ]
+}
