@@ -6,14 +6,15 @@ import type { RouteProfileId } from './engine/types';
 import { describeLeg } from './app/directions';
 import {
   openLostDialog, openMoveDialog, openSkipDialog, openSwapDialog, openVoiceDialog, closeDialogs,
-  openDialog, openHandoffDialog,
+  openDialog, openHandoffDialog, openClaimDialog, openLeaveDialog, openRebalanceDialog, openDelayDialog,
 } from './app/dialogs';
 import { closeTwinOverlay, openTwinOverlay } from './app/twin';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
   isAtCheckout, listForPreview, moveItem, openGroup, parseCurrent, reanchor, refreshGroup, SAMPLES,
-  adoptGroupRun, advanceGroupShopper, beginJoinRoom, cancelJoinRoom, finishGroupRun, handoffGroupNext, briefKey, resumeGroupRun, savePrefs, S, setGroupAuto,
+  adoptGroupRun, advanceGroupShopper, beginJoinRoom, cancelJoinRoom, claimGroupItem, finishGroupRun, handoffGroupNext, briefKey, leaveGroupRun, rebalanceGroupRun, resumeGroupRun, savePrefs, S, setGroupAuto,
   setProfile, setPtt, setSyncStatus, setVoice, skipItem, startGroupRun, startShop, swapItem, takeCart,
+  setGroupDelay,
   toggleItem, toggleShopperCart, checkoutStop, type SkippedReason,
 } from './app/store';
 import { groupRunSnapshot, runIsDone } from './app/group-run';
@@ -92,6 +93,10 @@ function publishRun(kind: 'start' | 'snapshot' = 'snapshot') {
   if (S.groupRun && room) room.publish(groupRunSnapshot(S.groupRun), kind);
 }
 
+function groupShopperName(id: string): string {
+  return S.group?.shoppers.find((row) => row.profile.id === id)?.profile.name ?? 'That shopper';
+}
+
 function stopGroupAuto() {
   window.clearInterval(groupAutoTimer);
   groupAutoTimer = 0;
@@ -105,7 +110,10 @@ function startGroupAuto() {
       return;
     }
     const group = S.group;
-    const active = group.shoppers.filter((row) => S.groupRun?.live[row.profile.id]?.status !== 'done');
+    const active = group.shoppers.filter((row) => {
+      const status = S.groupRun?.live[row.profile.id]?.status;
+      return status === 'shopping' || status === 'checkout';
+    });
     if (!active.length) {
       stopGroupAuto();
       return;
@@ -672,6 +680,83 @@ function handleAction(action: string, el: HTMLElement) {
     case 'handoff-prompt': {
       const id = el.dataset.shopper ?? '';
       if (id) openHandoffDialog(id);
+      return;
+    }
+    case 'claim-prompt': {
+      const id = el.dataset.shopper ?? '';
+      if (id) openClaimDialog(id);
+      return;
+    }
+    case 'claim-item': {
+      const from = el.dataset.from ?? '';
+      const to = el.dataset.to ?? '';
+      const key = el.dataset.key ?? '';
+      const result = claimGroupItem(from, to, key);
+      if (!result) {
+        toast('That line already moved. Check the room and try again.');
+        return;
+      }
+      closeDialogs();
+      publishRun();
+      render();
+      toast(`${result.item.def.name} claimed by ${result.to.name}.${result.emptied ? ` ${result.from.name}'s stop is cleared.` : ''} Both routes re-solved.`, 4200);
+      return;
+    }
+    case 'rebalance-prompt': {
+      openRebalanceDialog();
+      return;
+    }
+    case 'rebalance-run': {
+      const result = rebalanceGroupRun();
+      if (!result) {
+        closeDialogs();
+        toast('There is nothing left to re-split. Everyone is at the till or finished.');
+        return;
+      }
+      closeDialogs();
+      publishRun();
+      render();
+      toast(`${plural(result.rebalance.stops, 'stop')} re-split${result.moved ? `, ${result.moved} moved across shoppers` : ''}. Longest finish ${result.longest < 90 ? `${Math.round(result.longest)} sec` : `${Math.round(result.longest / 60)} min`}.`, 4800);
+      return;
+    }
+    case 'delay-prompt': {
+      openDelayDialog();
+      return;
+    }
+    case 'set-delay': {
+      const id = el.dataset.shopper ?? '';
+      const seconds = Number(el.dataset.seconds ?? 0);
+      const run = setGroupDelay(id, seconds);
+      if (!run) {
+        toast('That shopper is no longer on the floor.');
+        return;
+      }
+      const live = run.live[id];
+      publishRun();
+      render();
+      openDelayDialog();
+      toast(live?.delay
+        ? `${groupShopperName(id)} is marked ${Math.round((live.delay ?? 0) / 60)} min late. Re-split the rest to rebalance.`
+        : `${groupShopperName(id)} is back on time.`);
+      return;
+    }
+    case 'leave-prompt': {
+      const id = el.dataset.shopper ?? '';
+      if (id) openLeaveDialog(id);
+      return;
+    }
+    case 'leave-run': {
+      const id = el.dataset.shopper ?? '';
+      const result = leaveGroupRun(id);
+      if (!result) {
+        closeDialogs();
+        toast('That shopper cannot leave now. Check the room.');
+        return;
+      }
+      closeDialogs();
+      publishRun();
+      render();
+      toast(`${result.left.name} left the run. ${plural(result.moved, 'stop')} moved to the floor; both routes rebuilt.`, 4600);
       return;
     }
     case 'handoff-stop': {

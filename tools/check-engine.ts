@@ -4,8 +4,9 @@
  */
 import { estimateTravel, levelOf, PORTALS, routeBetween } from '../src/engine/floors';
 import { parseList } from '../src/engine/parse';
-import { planGroup, recommendedShoppers } from '../src/engine/group';
-import { advanceShopper, createGroupRun, handoffNextStop, mergeRuns, recordHandoff, routesFromGroup } from '../src/app/group-run';
+import { paceSpeed, planGroup, recommendedShoppers } from '../src/engine/group';
+import { advanceShopper, claimNextItem, createGroupRun, handoffNextStop, leaveGroup, mergeRuns, rebalanceRemaining, recordClaim, recordHandoff, remainingSeconds, routesFromGroup } from '../src/app/group-run';
+import { applyClaimsToGroup } from '../src/engine/rebuild';
 import { solveAllProfiles, solveRoute } from '../src/engine/solver';
 import { ALL_STOPS, STOP_BY_ID } from '../src/engine/stops';
 
@@ -228,6 +229,98 @@ check('the room starts with the full route map', Object.keys(withBrief.routes ??
 const briefMerged = mergeRuns({ ...withBrief, brief: undefined }, withBrief);
 check('a snapshot restores a missing brief', briefMerged.brief?.rawList === LIST);
 check('every shopper gets an ordered route', Object.values(routesFromGroup(group)).every((ids) => ids.length > 0));
+
+section('Item claims');
+const alexShopper = group.shoppers[0];
+const samShopper = group.shoppers[1];
+const alexNext = alexShopper.plan.stops[0];
+const claimKey = alexNext.items[0]?.key;
+const claimsRun = createGroupRun(group, 4000, brief, routesFromGroup(group));
+const claim = claimKey ? claimNextItem(group, claimsRun, alexShopper.profile.id, samShopper.profile.id, claimKey, 4100) : null;
+check('a line can be claimed from the next stop', Boolean(claim), claim?.item.def.name ?? 'none');
+if (claim) {
+  const held = claim.group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  check('a claim preserves every line', held === parsed.items.length, `${parsed.items.length} → ${held}`);
+  const targetHas = claim.group.shoppers.find((row) => row.profile.id === samShopper.profile.id)!
+    .plan.stops.some((stop) => stop.items.some((item) => item.key === claimKey));
+  check('the receiver gets the line', targetHas);
+  const sourceStops = claim.group.shoppers.find((row) => row.profile.id === alexShopper.profile.id)!.plan.stops;
+  check(
+    'the giver keeps the stop only if lines remain',
+    alexNext.items.length > 1 ? sourceStops.some((stop) => stop.id === alexNext.id) : !sourceStops.some((stop) => stop.id === alexNext.id),
+  );
+  check('the claim lands in the receiver route', claim.routes[samShopper.profile.id].some((id) => id === claim.stop.id || id.startsWith(`${claim.stop.id}~`)));
+  const claimedOnce = claim.group;
+  const claimedTwice = applyClaimsToGroup(claimedOnce, claim.routes, [claim.claim], { speedFor: paceSpeed });
+  const countOnce = claimedOnce.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  const countTwice = claimedTwice.group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  check('a replayed claim cannot duplicate the line', countOnce === countTwice && countOnce === parsed.items.length);
+  const recorded = recordClaim(claimsRun, claim.routes, claim.claim);
+  const mergedClaims = mergeRuns(recorded, claimsRun);
+  check('a stale snapshot cannot erase a claim', mergedClaims.claims?.length === 1);
+  check('a claim advances the route revision', recorded.seq === claim.claim.seq && recorded.seq === 1);
+}
+
+section('Live re-split');
+const liveStart = createGroupRun(group, 5000, brief, routesFromGroup(group));
+const walked = advanceShopper(liveStart, group, alexShopper.profile.id, 5100);
+const alexLive = walked.live[alexShopper.profile.id];
+check('a delay moves the shopper ETA', remainingSeconds(alexShopper, { ...alexLive, delay: 120 }) === remainingSeconds(alexShopper, alexLive) + 120);
+const rebalanced = rebalanceRemaining(group, walked, 5200);
+check('a live re-split returns a room', Boolean(rebalanced), rebalanced ? `${rebalanced.rebalance.stops} stops` : 'none');
+if (rebalanced) {
+  const totalAgain = rebalanced.group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  check('a re-split keeps every line', totalAgain === parsed.items.length, `${parsed.items.length} → ${totalAgain}`);
+  const prefixKept = rebalanced.routes[alexShopper.profile.id][0] === routesFromGroup(group)[alexShopper.profile.id][0];
+  check('a re-split leaves finished stops alone', prefixKept);
+  const allIds = Object.values(rebalanced.routes).flat();
+  check('no stop appears twice after a re-split', new Set(allIds).size === allIds.length, `${allIds.length} stops`);
+  const heavyOffCart = rebalanced.group.shoppers.some((shopper) => {
+    if (shopper.profile.hasCart) return false;
+    return shopper.plan.stops.some((stop) => stop.items.some((item) => item.def.heavy || item.def.bulky));
+  });
+  check('heavy stops still sit with a cart', !heavyOffCart);
+  check('a re-split carries a route revision', rebalanced.rebalance.seq === 1 && Boolean(rebalanced.group.rendezvous));
+}
+
+section('Leaving the room');
+const leaveStart = advanceShopper(liveStart, group, alexShopper.profile.id, 5300);
+const left = leaveGroup(group, leaveStart, samShopper.profile.id, 5400);
+check('a shopper can leave the room', Boolean(left), left?.left.name ?? 'none');
+if (left) {
+  check('the leaver keeps only the finished prefix', left.routes[samShopper.profile.id].length === 0);
+  const leftLive = left.live[samShopper.profile.id];
+  check('the leaver is marked out', leftLive.status === 'left');
+  const reassigned = left.group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+  check('leaving hands over every unvisited line', reassigned === parsed.items.length, `${parsed.items.length} → ${reassigned}`);
+  const ids = Object.values(left.routes).flat();
+  check('leaving does not duplicate a stop', new Set(ids).size === ids.length, `${ids.length} stops`);
+  check('the room keeps a shopper on the floor', left.group.shoppers.some((row) => left.live[row.profile.id]?.status === 'shopping'));
+
+  if (claim) {
+    const claimedRoom = createGroupRun(group, 6000, brief, routesFromGroup(group));
+    const claimedRun = recordClaim(claimedRoom, claim.routes, claim.claim);
+    const leftAfterClaim = leaveGroup(claim.group, { ...claimedRun, live: walked.live }, samShopper.profile.id, 6100);
+    check('a claim survives a leave', Boolean(leftAfterClaim));
+    if (leftAfterClaim) {
+      const reb = rebalanceRemaining(leftAfterClaim.group, {
+        ...claimedRun, live: leftAfterClaim.live, routes: leftAfterClaim.routes,
+      }, 6200);
+      check('a claimed room can re-split', Boolean(reb));
+      if (reb) {
+        const canonical = applyClaimsToGroup(
+          planGroup(parsed.items, recommendedShoppers()),
+          reb.routes,
+          [claim.claim],
+          { speedFor: paceSpeed },
+        ).group;
+        const canonicalTotal = canonical.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
+        const leftItems = canonical.shoppers.find((row) => row.profile.id === samShopper.profile.id)!.plan.items.length;
+        check('a reconnecting phone rebuilds a claimed, leaver-free room', canonicalTotal === parsed.items.length && leftItems === 0, `${canonicalTotal} lines · leaver ${leftItems}`);
+      }
+    }
+  }
+}
 
 section('Store data');
 const dupes = new Set<string>();

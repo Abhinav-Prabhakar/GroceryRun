@@ -62,11 +62,13 @@ client → { type: "snapshot" | "start", run: GroupRun, client }
 ```
 
 `GroupRun` is the small object in `src/app/group-run.ts`: a code, start/end
-times, the host's list and shopper split, an ordered stop list per shopper, and
-a per-shopper `{ index, status, updatedAt }`. Merges are per-shopper
-last-write-wins, so a late reconnect cannot rewind someone else's stop. A
-handoff increments `seq` and replaces the route map; the per-shopper progress
-still merges independently.
+times, the host's list and shopper split, an ordered stop list per shopper, the
+claimed lines, and a per-shopper `{ index, status, delay, updatedAt }`. Merges
+are per-shopper last-write-wins, so a late reconnect cannot rewind someone
+else's stop. A stop handoff, item claim, leave or live re-split increments `seq`
+and replaces the route map; per-shopper progress still merges independently. A
+phone that joins late gets the brief, the claimed lines and the current routes,
+so it rebuilds the same routes locally without sharing prices or receipts.
 
 ## Free-plan notes
 
@@ -85,6 +87,7 @@ still merges independently.
 - raw audio, ever.
 
 The room does carry the **shopping list and shopper names** so a phone can join
-without retyping it. Treat the room code like an invite. The next sync step is
-late leave/delay handling: redistributing a departed shopper's remaining stops
-without restarting the run.
+without retyping it. Treat the room code like an invite. Leaving, delays, item
+claims and live re-splits are already handled locally and travel as route
+revisions; the next hardening step is deterministic conflict resolution when two
+phones claim the same line at the same instant.

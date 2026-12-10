@@ -803,6 +803,7 @@ export function groupView(): string {
 // ------------------------------------------------------------------ group live
 
 function liveStatusLabel(live: ShopperLive): string {
+  if (live.status === 'left') return 'Left the room';
   if (live.status === 'done') return 'Finished';
   if (live.status === 'checkout') return 'At the till';
   if (live.index === 0) return 'First stop';
@@ -810,6 +811,7 @@ function liveStatusLabel(live: ShopperLive): string {
 }
 
 function liveNextLine(shopper: ShopperPlan, live: ShopperLive): string {
+  if (live.status === 'left') return 'Stops handed to the floor';
   if (live.status === 'done') return 'Checked out · waiting at the rendezvous';
   const next = nextTripStop(shopper, live);
   if (!next) return 'Route complete';
@@ -817,7 +819,14 @@ function liveNextLine(shopper: ShopperPlan, live: ShopperLive): string {
   return `${next.short} · ${plural(next.items.length, 'item')}${levelOf(next.level) > 0 ? ` · ${levelShort(next.level)}` : ''}`;
 }
 
-function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
+function itemsPreview(stop: TripStop | null): string {
+  if (!stop || !stop.items.length) return '';
+  const names = stop.items.slice(0, 2).map((item) => item.def.name);
+  const extra = stop.items.length - names.length;
+  return `${names.join(', ')}${extra > 0 ? ` +${extra}` : ''}`;
+}
+
+function groupLiveCard(shopper: ShopperPlan, live: ShopperLive, run: GroupRun): string {
   const plan = shopper.plan;
   const total = plan.stops.length;
   const done = stopsDone(shopper, live);
@@ -825,17 +834,22 @@ function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
   const remaining = remainingSeconds(shopper, live);
   const width = total ? Math.max(live.status === 'shopping' && done === 0 ? 3 : 0, Math.round((done / total) * 100)) : 0;
   const next = nextTripStop(shopper, live);
-  const cta = live.status === 'done' ? 'Finished' : live.status === 'checkout' ? 'Mark checked out' : 'Got it';
-  return `<article class="gl-card ${live.status === 'done' ? 'is-done' : ''}" style="--shopper:${shopper.profile.colour}">
+  const cta = live.status === 'left' ? 'Left the run' : live.status === 'done' ? 'Finished' : live.status === 'checkout' ? 'Mark checked out' : 'Got it';
+  const canClaim = Boolean(
+    next && live.status === 'shopping' && next.items.length &&
+    S.group?.shoppers.some((row) => row.profile.id !== shopper.profile.id && run.live[row.profile.id]?.status === 'shopping'),
+  );
+  return `<article class="gl-card ${live.status === 'done' ? 'is-done' : ''} ${live.status === 'left' ? 'is-left' : ''}" style="--shopper:${shopper.profile.colour}">
     <header class="gl-card-head">
       <span class="avatar">${esc(shopper.profile.initials)}</span>
       <div class="gl-card-id"><h3>${esc(shopper.profile.name)}</h3><span>${liveStatusLabel(live)}</span></div>
       <span class="gl-carry">${icon(shopper.profile.hasCart ? 'cart' : 'basket', 13)} ${shopper.profile.hasCart ? 'Cart' : 'Basket'}</span>
     </header>
     <div class="gl-next">
-      <span class="gl-next-label">${live.status === 'done' ? 'At the rendezvous' : live.status === 'checkout' ? 'Next' : 'Next stop'}</span>
+      <span class="gl-next-label">${live.status === 'done' ? 'At the rendezvous' : live.status === 'left' ? 'Off the floor' : live.status === 'checkout' ? 'Next' : 'Next stop'}</span>
       <strong>${esc(liveNextLine(shopper, live))}</strong>
-      ${next && live.status === 'shopping' ? `<small>${esc(next.zoneLabel)}${next.shelf ? ` · ${esc(next.shelf)}` : ''}</small>` : `<small>${esc(plan.checkout.short)} · the group meets here</small>`}
+      ${next && live.status === 'shopping' ? `<small>${esc(next.zoneLabel)}${next.shelf ? ` · ${esc(next.shelf)}` : ''}</small>` : `<small>${live.status === 'left' ? 'Their remaining stops were handed over.' : `${esc(plan.checkout.short)} · the group meets here`}</small>`}
+      ${next && live.status === 'shopping' && next.items.length ? `<span class="gl-next-items">${esc(itemsPreview(next))}</span>` : ''}
     </div>
     <div class="gl-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${esc(shopper.profile.name)}'s stops">
       <i style="width:${width}%"></i>
@@ -843,13 +857,15 @@ function groupLiveCard(shopper: ShopperPlan, live: ShopperLive): string {
     <div class="gl-meta">
       <span><strong>${done}</strong> / ${total} stops</span>
       <span><strong>${picked}</strong> / ${plan.items.length} items</span>
-      <span>${live.status === 'done' ? 'Done' : `~${compactDuration(remaining)} left`}</span>
+      <span class="${live.delay ? 'is-late' : ''}">${live.status === 'done' ? 'Done' : live.status === 'left' ? 'Out' : `~${compactDuration(remaining)} left${live.delay ? ` · +${compactDuration(live.delay)}` : ''}`}</span>
     </div>
     <div class="gl-card-foot">
-      <button class="btn ${live.status === 'done' ? 'ghost' : 'primary'} small" data-action="group-advance" data-shopper="${esc(shopper.profile.id)}" ${live.status === 'done' ? 'disabled' : ''}>
-        ${icon(live.status === 'done' ? 'check' : 'arrow', 14)} ${cta}
+      <button class="btn ${live.status === 'done' || live.status === 'left' ? 'ghost' : 'primary'} small" data-action="group-advance" data-shopper="${esc(shopper.profile.id)}" ${live.status === 'done' || live.status === 'left' ? 'disabled' : ''}>
+        ${icon(live.status === 'done' || live.status === 'left' ? 'check' : 'arrow', 14)} ${cta}
       </button>
+      ${canClaim ? `<button class="mini-action" data-action="claim-prompt" data-shopper="${esc(shopper.profile.id)}">${icon('tag', 13)} Claim item</button>` : ''}
       ${live.status === 'shopping' && next ? `<button class="mini-action" data-action="handoff-prompt" data-shopper="${esc(shopper.profile.id)}">${icon('users', 13)} Hand off</button>` : ''}
+      ${live.status === 'shopping' ? `<button class="mini-action" data-action="leave-prompt" data-shopper="${esc(shopper.profile.id)}">${icon('door', 13)} Leave</button>` : ''}
       <button class="mini-action" data-action="open-twin-plan" data-shopper="${esc(shopper.profile.id)}">${icon('cube', 13)} 3D route</button>
     </div>
   </article>`;
@@ -888,11 +904,24 @@ export function groupLiveView(): string {
   const picked = group.shoppers.reduce((sum, row) => sum + itemsPicked(row, run.live[row.profile.id] ?? { profileId: row.profile.id, index: 0, status: 'shopping', updatedAt: 0 }), 0);
   const totalItems = group.shoppers.reduce((sum, row) => sum + row.plan.items.length, 0);
   const lastHandoff = [...(run.handoffs ?? [])].sort((a, b) => b.seq - a.seq)[0];
+  const lastClaim = [...(run.claims ?? [])].sort((a, b) => b.seq - a.seq)[0];
+  const lastRebalance = [...(run.rebalances ?? [])].sort((a, b) => b.seq - a.seq)[0];
   const handedStop = lastHandoff
     ? group.shoppers.flatMap((row) => row.plan.stops).find((stop) => stop.id === lastHandoff.stopId)
     : null;
   const handoffFrom = lastHandoff ? group.shoppers.find((row) => row.profile.id === lastHandoff.from) : null;
   const handoffTo = lastHandoff ? group.shoppers.find((row) => row.profile.id === lastHandoff.to) : null;
+  const claimedItem = lastClaim
+    ? group.shoppers.flatMap((row) => row.plan.stops).flatMap((stop) => stop.items).find((item) => item.key === lastClaim.itemKey)
+    : null;
+  const claimFrom = lastClaim ? group.shoppers.find((row) => row.profile.id === lastClaim.from) : null;
+  const claimTo = lastClaim ? group.shoppers.find((row) => row.profile.id === lastClaim.to) : null;
+  const latestEvent = [
+    lastHandoff && handedStop && handoffFrom && handoffTo ? { kind: 'handoff' as const, seq: lastHandoff.seq } : null,
+    lastClaim && claimedItem && claimFrom && claimTo ? { kind: 'claim' as const, seq: lastClaim.seq } : null,
+    lastRebalance ? { kind: 'rebalance' as const, seq: lastRebalance.seq } : null,
+  ].filter((row): row is { kind: 'handoff' | 'claim' | 'rebalance'; seq: number } => Boolean(row))
+    .sort((a, b) => b.seq - a.seq)[0];
   const syncLabel = S.syncStatus === 'live' ? 'Cloud room live' : S.syncStatus === 'connecting' ? 'Joining the cloud room' : S.syncStatus === 'error' ? 'Cloud room reconnecting' : 'Same-browser demo';
 
   return `
@@ -912,7 +941,9 @@ export function groupLiveView(): string {
                <button class="btn ghost" data-action="home">${icon('list', 15)} A new list</button>`
             : `<button class="btn ghost" data-action="copy-code">${icon('link', 15)} Copy room ${esc(run.code)}</button>
                <button class="btn ghost" data-action="toggle-group-auto">${icon(run.auto ? 'pause' : 'play', 15)} ${run.auto ? 'Pause demo' : 'Auto demo'}</button>
-               <button class="btn ghost" data-action="finish-group-run">${icon('flag', 15)} End run</button>`}
+               <button class="btn ghost" data-action="finish-group-run">${icon('flag', 15)} End run</button>
+               <button class="btn link" data-action="rebalance-prompt">${icon('route', 14)} Re-split the rest</button>
+               <button class="btn link" data-action="delay-prompt">${icon('clock', 14)} Running late?</button>`}
           <button class="btn link" data-action="open-group">${icon('settings', 14)} Rebalance the plan</button>
         </div>
       </div>
@@ -929,14 +960,26 @@ export function groupLiveView(): string {
       <button class="btn ghost small" data-action="open-twin">${icon('cube', 14)} See the store</button>
     </div>` : ''}
 
-    ${lastHandoff && handedStop && handoffFrom && handoffTo ? `<div class="gl-handoff">
+    ${latestEvent?.kind === 'handoff' && handedStop && handoffFrom && handoffTo ? `<div class="gl-handoff">
       <span class="gl-handoff-mark">${icon('users', 16)}</span>
       <div><strong>${esc(handedStop.short)} handed to ${esc(handoffTo.profile.name)}.</strong><small>${esc(handoffFrom.profile.name)}'s route and ${esc(handoffTo.profile.name)}'s route were rebuilt in their new order.</small></div>
-      <span class="gl-handoff-seq">#${lastHandoff.seq}</span>
+      <span class="gl-handoff-seq">#${lastHandoff!.seq}</span>
+    </div>` : ''}
+
+    ${latestEvent?.kind === 'claim' && claimedItem && claimFrom && claimTo ? `<div class="gl-handoff is-claim">
+      <span class="gl-handoff-mark">${icon('tag', 16)}</span>
+      <div><strong>${esc(claimedItem.def.name)} claimed by ${esc(claimTo.profile.name)}.</strong><small>One line moved from ${esc(claimFrom.profile.name)}'s next stop; both routes were re-solved.</small></div>
+      <span class="gl-handoff-seq">#${lastClaim!.seq}</span>
+    </div>` : ''}
+
+    ${latestEvent?.kind === 'rebalance' && lastRebalance ? `<div class="gl-handoff is-rebalance">
+      <span class="gl-handoff-mark">${icon('route', 16)}</span>
+      <div><strong>The remaining stops were re-split.</strong><small>${plural(lastRebalance.stops, 'unvisited stop')} reordered across ${plural(group.shoppers.filter((row) => run.live[row.profile.id]?.status === 'shopping').length, 'shopper')}; longest finish ${compactDuration(group.rendezvous)}.</small></div>
+      <span class="gl-handoff-seq">#${lastRebalance.seq}</span>
     </div>` : ''}
 
     <div class="gl-grid">
-      ${group.shoppers.map((shopper) => groupLiveCard(shopper, run.live[shopper.profile.id] ?? { profileId: shopper.profile.id, index: 0, status: 'shopping', updatedAt: run.startedAt })).join('')}
+      ${group.shoppers.map((shopper) => groupLiveCard(shopper, run.live[shopper.profile.id] ?? { profileId: shopper.profile.id, index: 0, status: 'shopping', updatedAt: run.startedAt }, run)).join('')}
     </div>
 
     <figure class="group-map-card live-map-card">

@@ -166,8 +166,11 @@ export function applyRoutesToGroup(
   const shoppers = group.shoppers.map((shopper) => {
     const ids = routes[shopper.profile.id];
     if (!ids) return shopper;
+    // A claimed stop can exist on two routes with different items, so prefer
+    // this shopper's own copy before the global fallback.
+    const own = new Map(shopper.plan.stops.map((stop) => [stop.id, stop]));
     const stops = ids
-      .map((id) => byId.get(id))
+      .map((id) => own.get(id) ?? byId.get(id))
       .filter((stop): stop is TripStop => Boolean(stop))
       .map((stop) => ({ ...stop, items: [...stop.items] }));
     const plan = rebuildRoute(shopper.plan, stops, routeStart(shopper.plan), {
@@ -187,4 +190,153 @@ export function applyRoutesToGroup(
     finishSpread: max > 0 ? (max - min) / max : 0,
     rendezvous: max,
   };
+}
+
+/**
+ * One item moving between shoppers. The route map carries the stop ids; a
+ * claim moves a single line, and creates a per-claim stop id when the receiver
+ * does not already visit that shelf.
+ */
+export type ItemClaim = {
+  seq: number;
+  itemKey: string;
+  /** the shelf the item sits on, independent of who owns it now */
+  stopId: string;
+  from: string;
+  to: string;
+  at: number;
+  /** where the claimed stop should go in the receiver's route */
+  insertAt?: number;
+};
+
+export const claimStopId = (claim: Pick<ItemClaim, 'stopId' | 'seq'>): string =>
+  `${claim.stopId}~${claim.seq}`;
+
+const cloneGroupForClaims = (group: GroupPlan): GroupPlan => ({
+  ...group,
+  shoppers: group.shoppers.map((shopper) => ({
+    ...shopper,
+    plan: {
+      ...shopper.plan,
+      stops: shopper.plan.stops.map((stop) => ({ ...stop, items: [...stop.items] })),
+    },
+  })),
+});
+
+const cloneRouteMap = (routes: Record<string, string[]>): Record<string, string[]> => {
+  const out: Record<string, string[]> = {};
+  for (const [id, list] of Object.entries(routes)) out[id] = [...list];
+  return out;
+};
+
+/**
+ * Apply item claims on top of a route map, then rebuild every affected plan.
+ * Claims are keyed by the list line, so replaying the same claim is a no-op:
+ * a phone that reconnects cannot duplicate or lose the item.
+ */
+export function applyClaimsToGroup(
+  group: GroupPlan,
+  routes: Record<string, string[]>,
+  claims: ItemClaim[],
+  options: { speedFor?: (profile: GroupPlan['shoppers'][number]['profile']) => number } = {},
+): { group: GroupPlan; routes: Record<string, string[]> } {
+  const next = cloneGroupForClaims(group);
+  const nextRoutes = cloneRouteMap(routes);
+  const shopperById = new Map(next.shoppers.map((row) => [row.profile.id, row]));
+
+  for (const claim of [...claims].sort((a, b) => a.seq - b.seq)) {
+    const target = shopperById.get(claim.to);
+    if (!target) continue;
+    const syntheticId = claimStopId(claim);
+
+    // Claims are always their own stop id. That keeps a claimed line intact
+    // when a whole stop is later handed to someone else.
+    const targetStop = target.plan.stops.find((stop) => stop.id === syntheticId);
+    if (targetStop?.items.some((row) => row.key === claim.itemKey)) continue;
+
+    // The line may have moved since the claim was written (a stop handoff, an
+    // earlier claim), so find the holder by item rather than trusting `from`.
+    let holder: GroupPlan['shoppers'][number] | null = null;
+    let heldStop: TripStop | null = null;
+    for (const shopper of next.shoppers) {
+      for (const stop of shopper.plan.stops) {
+        if (stop.items.some((item) => item.key === claim.itemKey)) {
+          holder = shopper;
+          heldStop = stop;
+          break;
+        }
+      }
+      if (holder) break;
+    }
+    if (!holder || !heldStop) continue;
+
+    const item = heldStop.items.find((row) => row.key === claim.itemKey)!;
+    heldStop.items = heldStop.items.filter((row) => row.key !== claim.itemKey);
+    const holderRoute = nextRoutes[holder.profile.id];
+    if (heldStop.items.length === 0 && holderRoute) {
+      const at = holderRoute.indexOf(heldStop.id);
+      if (at >= 0) holderRoute.splice(at, 1);
+    }
+
+    const synthetic: TripStop = {
+      ...heldStop,
+      id: syntheticId,
+      name: heldStop.name,
+      items: [{ ...item }],
+      eta: 0,
+      leave: 0,
+      walked: 0,
+      visit: 0,
+    };
+    const existing = target.plan.stops.find((stop) => stop.id === syntheticId);
+    if (existing) existing.items = [...existing.items, { ...item }];
+    else target.plan.stops.push(synthetic);
+    const routed = Object.values(nextRoutes).some((ids) => ids.includes(syntheticId));
+    if (!routed) {
+      const route = nextRoutes[claim.to] ?? [];
+      route.splice(Math.min(claim.insertAt ?? route.length, route.length), 0, syntheticId);
+      nextRoutes[claim.to] = route;
+    }
+  }
+
+  return { group: applyRoutesToGroup(next, nextRoutes, options), routes: nextRoutes };
+}
+
+/** Insertion point for a claimed item, measured against the receiver's walk. */
+export function bestClaimPlacement(
+  plan: RoutePlan,
+  fromIndex: number,
+  stop: Pick<TripStop, 'x' | 'z' | 'level'>,
+  needsLift = false,
+): { index: number; extra: number } {
+  const options: TravelOptions = { liftOnly: needsLift };
+  const start = routeStart(plan);
+  const point = (row: { x: number; z: number; level?: number }) =>
+    ({ x: row.x, z: row.z, level: levelOf(row.level) });
+  const travel = (a: { x: number; z: number; level?: number }, b: { x: number; z: number; level?: number }) => {
+    const hop = routeBetween(point(a), levelOf(a.level), point(b), levelOf(b.level), options);
+    return hop.distance + (hop.extraSeconds ?? 0) * WALK_SPEED;
+  };
+  const at = Math.max(0, Math.min(fromIndex, plan.stops.length));
+  let best = at;
+  let bestExtra = Infinity;
+  for (let i = at; i <= plan.stops.length; i++) {
+    const before = i === 0 ? start : point(plan.stops[i - 1]);
+    const after = i < plan.stops.length ? point(plan.stops[i]) : point(plan.checkout);
+    const extra = travel(before, point(stop)) + travel(point(stop), after) - travel(before, after);
+    if (extra < bestExtra) {
+      bestExtra = extra;
+      best = i;
+    }
+  }
+  return { index: best, extra: bestExtra };
+}
+
+export function bestClaimIndex(
+  plan: RoutePlan,
+  fromIndex: number,
+  stop: Pick<TripStop, 'x' | 'z' | 'level'>,
+  needsLift = false,
+): number {
+  return bestClaimPlacement(plan, fromIndex, stop, needsLift).index;
 }

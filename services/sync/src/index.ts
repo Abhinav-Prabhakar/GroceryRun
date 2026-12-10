@@ -19,6 +19,8 @@ type Run = {
   brief?: unknown;
   routes?: Record<string, string[]>;
   handoffs?: unknown[];
+  claims?: unknown[];
+  rebalances?: unknown[];
   seq?: number;
 };
 

@@ -1,10 +1,11 @@
 import { levelOf, routeBetween } from '../engine/floors';
 import { parseList, lineFromChoice, type ParsedList, type Unresolved } from '../engine/parse';
 import { paceSpeed, planGroup, recommendedShoppers } from '../engine/group';
-import { applyRoutesToGroup } from '../engine/rebuild';
+import { applyClaimsToGroup, applyRoutesToGroup } from '../engine/rebuild';
 import {
-  advanceShopper, createGroupRun, handoffNextStop, mergeRuns, recordHandoff, routesFromGroup,
-  type GroupRun, type HandoffResult, type RoomBrief,
+  advanceShopper, claimNextItem, createGroupRun, handoffNextStop, leaveGroup, mergeRuns, rebalanceRemaining,
+  recordClaim, recordHandoff, routesFromGroup,
+  type ClaimResult, type GroupRun, type HandoffResult, type LeaveResult, type RebalanceResult, type RoomBrief,
 } from './group-run';
 import { solveRoute } from '../engine/solver';
 import { CHECKOUT_STOPS, STOP_BY_ID } from '../engine/stops';
@@ -546,6 +547,21 @@ export function setGroupAuto(auto: boolean): GroupRun | null {
   return S.groupRun;
 }
 
+/** Mark how far behind one shopper is; the live re-split will route around it. */
+export function setGroupDelay(profileId: string, seconds: number): GroupRun | null {
+  if (!S.groupRun) return null;
+  const live = S.groupRun.live[profileId];
+  if (!live || live.status !== 'shopping') return null;
+  S.groupRun = {
+    ...S.groupRun,
+    live: {
+      ...S.groupRun.live,
+      [profileId]: { ...live, delay: Math.max(0, Math.round(seconds)), updatedAt: Date.now() },
+    },
+  };
+  return S.groupRun;
+}
+
 /** Re-enter the room without losing a handoff made since the plan screen. */
 export function resumeGroupRun(): GroupRun | null {
   if (!S.groupRun) return null;
@@ -598,13 +614,66 @@ export function adoptGroupRun(run: GroupRun): GroupRun | null {
   if (!Object.keys(run.live).every((id) => known.has(id))) return null;
   const previous = S.groupRun;
   const next = previous && previous.code === run.code ? mergeRuns(previous, run) : run;
-  if (next.routes && (!previous || (next.seq ?? 0) > (previous.seq ?? 0))) {
-    S.group = applyRoutesToGroup(S.group, next.routes, { speedFor: paceSpeed });
+  const claimsBefore = JSON.stringify(previous?.claims ?? []);
+  const claimsAfter = JSON.stringify(next.claims ?? []);
+  const routesAdvanced = !previous || (next.seq ?? 0) > (previous.seq ?? 0);
+  if (next.routes) {
+    if (claimsBefore !== claimsAfter) {
+      // Claims are item-level ownership. Rebuild them on a clean split so a
+      // replayed claim cannot re-add a line that has since moved again.
+      const base = S.items.length ? planGroup(S.items, S.shoppers) : S.group;
+      S.group = applyClaimsToGroup(base, next.routes, next.claims ?? [], {
+        speedFor: paceSpeed,
+      }).group;
+    } else if (routesAdvanced) {
+      S.group = applyRoutesToGroup(S.group, next.routes, { speedFor: paceSpeed });
+    }
   }
   S.groupRun = next;
   S.joiningRoom = null;
   S.screen = 'group-live';
   return next;
+}
+
+/** Move one line from a shopper's next stop to someone else. */
+export function claimGroupItem(fromId: string, toId: string, itemKey: string): ClaimResult | null {
+  if (!S.group || !S.groupRun) return null;
+  const result = claimNextItem(S.group, S.groupRun, fromId, toId, itemKey);
+  if (!result) return null;
+  S.group = result.group;
+  S.groupRun = recordClaim(S.groupRun, result.routes, result.claim);
+  return result;
+}
+
+/** Re-solve every unvisited stop across the shoppers still on the floor. */
+export function rebalanceGroupRun(now = Date.now()): RebalanceResult | null {
+  if (!S.group || !S.groupRun) return null;
+  const result = rebalanceRemaining(S.group, S.groupRun, now);
+  if (!result) return null;
+  S.group = result.group;
+  S.groupRun = {
+    ...S.groupRun,
+    routes: result.routes,
+    live: result.live,
+    seq: result.rebalance.seq,
+    rebalances: [...(S.groupRun.rebalances ?? []), result.rebalance],
+  };
+  return result;
+}
+
+/** Take a shopper out; their unvisited stops go to everyone still walking. */
+export function leaveGroupRun(profileId: string, now = Date.now()): LeaveResult | null {
+  if (!S.group || !S.groupRun) return null;
+  const result = leaveGroup(S.group, S.groupRun, profileId, now);
+  if (!result) return null;
+  S.group = result.group;
+  S.groupRun = {
+    ...S.groupRun,
+    routes: result.routes,
+    live: result.live,
+    seq: (S.groupRun.seq ?? 0) + 1,
+  };
+  return result;
 }
 
 export function setSyncStatus(status: AppState['syncStatus'], detail: string) {

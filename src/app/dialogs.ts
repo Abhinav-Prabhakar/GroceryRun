@@ -4,7 +4,7 @@ import { ALL_SHOPPING_STOPS } from '../engine/solver';
 import type { LineItem } from '../engine/types';
 import { activeItems, currentStop, S } from './store';
 import { nextTripStop, remainingSeconds } from './group-run';
-import { compactDuration, esc, icon, itemTags, plural, tagRow } from './ui';
+import { compactDuration, esc, icon, itemTags, plural, qty, tagRow } from './ui';
 
 const root = () => document.getElementById('overlay-root')!;
 
@@ -274,6 +274,166 @@ export function openHandoffDialog(fromId: string) {
     </div>
     <div class="dialog-actions">
       <button class="btn ghost" data-close>Keep it here</button>
+    </div>
+  `);
+}
+
+/** Claim single lines from a shopper's next stop for someone else. */
+export function openClaimDialog(fromId: string) {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) return;
+  const from = group.shoppers.find((row) => row.profile.id === fromId);
+  const live = run.live[fromId];
+  if (!from || !live) return;
+  const stop = nextTripStop(from, live);
+  const items = stop && live.status === 'shopping' && stop.id !== from.plan.checkout.id ? stop.items : [];
+  if (!stop || !items.length) {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> Claim an item</p>
+        <h2>Nothing left<br><em>on this stop.</em></h2>
+        <p class="dialog-lede">${esc(from.profile.name)} is at the till or finished. The room is up to date.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" data-close>Back to the room</button></div>
+    `);
+    return;
+  }
+
+  const others = group.shoppers.filter((row) => {
+    const rowLive = run.live[row.profile.id];
+    return row.profile.id !== fromId && rowLive?.status === 'shopping';
+  });
+  if (!others.length) {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> Claim an item</p>
+        <h2>No one else<br><em>is on the floor.</em></h2>
+        <p class="dialog-lede">Everyone else is at the till or finished, so ${esc(from.profile.name)} keeps the stop.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" data-close>Keep it</button></div>
+    `);
+    return;
+  }
+
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Claim an item · ${esc(stop.short)}</p>
+      <h2>Who picks up<br><em>what?</em></h2>
+      <p class="dialog-lede">Tap a name to move one line into their route. They take the item, ${esc(from.profile.name)} keeps the rest of the stop, and both routes are re-solved.</p>
+    </div>
+    <div class="claim-list">
+      ${items.map((item) => `<div class="claim-row">
+        <div class="claim-copy">
+          <strong>${esc(item.def.name)}</strong>
+          <small>${qty(item.qty)}×${item.def.brand ? ` · ${esc(item.def.brand)}` : ''}${itemTags(item).length ? ` · ${itemTags(item).map((tag) => esc(tag.label)).join(' · ')}` : ''}</small>
+        </div>
+        <div class="claim-targets">
+          ${others.map((to) => `<button class="claim-target" data-action="claim-item" data-from="${esc(fromId)}" data-to="${esc(to.profile.id)}" data-key="${esc(item.key)}" style="--shopper:${to.profile.colour}" title="Give ${esc(item.def.name)} to ${esc(to.profile.name)}" aria-label="Give ${esc(item.def.name)} to ${esc(to.profile.name)}">
+            <span class="avatar">${esc(to.profile.initials)}</span>
+          </button>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+    <p class="claim-note">${icon('refresh', 13)} A claimed line joins their route at the cheapest point; a cleared stop drops off ${esc(from.profile.name)}'s walk.</p>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Leave it as it is</button>
+    </div>
+  `);
+}
+
+/** Confirm a live re-split of every unvisited stop. */
+export function openRebalanceDialog() {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) return;
+  const active = group.shoppers.filter((row) => run.live[row.profile.id]?.status === 'shopping');
+  const remaining = active.reduce((sum, row) => {
+    const live = run.live[row.profile.id]!;
+    return sum + Math.max(0, row.plan.stops.length - live.index);
+  }, 0);
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Live re-split</p>
+      <h2>Re-solve<br><em>the rest?</em></h2>
+      <p class="dialog-lede">Finished stops stay finished. Every unvisited stop is fair game: ${plural(remaining, 'stop')} across ${plural(active.length, 'shopper')} will be re-ordered from where each person stands, with heavy lines kept with a cart.</p>
+    </div>
+    <div class="group-intro-points">
+      <span>${icon('route', 16)} Nearest order from here</span>
+      <span>${icon('weight', 16)} Heavy keeps a cart</span>
+      <span>${icon('flag', 16)} Same lane, re-timed</span>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Keep the routes</button>
+      <button class="btn primary" data-action="rebalance-run">${icon('refresh', 15)} Re-split ${plural(remaining, 'stop')}</button>
+    </div>
+  `);
+}
+
+/** Mark a shopper as running late so the next re-split can rebalance. */
+export function openDelayDialog() {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) return;
+  const active = group.shoppers.filter((row) => run.live[row.profile.id]?.status === 'shopping');
+  if (!active.length) {
+    openDialog(`
+      <div class="dialog-head">
+        <p class="kicker"><span class="rule"></span> Running late</p>
+        <h2>Everyone is<br><em>already at the till.</em></h2>
+        <p class="dialog-lede">There is no one left on the floor to delay.</p>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" data-close>Back to the room</button></div>
+    `);
+    return;
+  }
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Running late</p>
+      <h2>Who is behind<br><em>the clock?</em></h2>
+      <p class="dialog-lede">Add a delay to a shopper and their ETA moves. Re-split the rest afterwards and the group carries the minutes together.</p>
+    </div>
+    <div class="claim-list">
+      ${active.map((row) => {
+        const live = run.live[row.profile.id]!;
+        const delay = live.delay ?? 0;
+        return `<div class="claim-row" style="--shopper:${row.profile.colour}">
+          <span class="avatar">${esc(row.profile.initials)}</span>
+          <div class="claim-copy">
+            <strong>${esc(row.profile.name)}</strong>
+            <small>${delay ? `${compactDuration(delay)} behind · ~${compactDuration(remainingSeconds(row, live))} left` : `On time · ~${compactDuration(remainingSeconds(row, live))} left`}</small>
+          </div>
+          <div class="claim-targets">
+            <button class="delay-chip" data-action="set-delay" data-shopper="${esc(row.profile.id)}" data-seconds="${delay + 120}" aria-label="Add 2 minutes to ${esc(row.profile.name)}">+2</button>
+            <button class="delay-chip" data-action="set-delay" data-shopper="${esc(row.profile.id)}" data-seconds="${delay + 300}" aria-label="Add 5 minutes to ${esc(row.profile.name)}">+5</button>
+            ${delay ? `<button class="delay-chip is-clear" data-action="set-delay" data-shopper="${esc(row.profile.id)}" data-seconds="0" aria-label="Clear ${esc(row.profile.name)}'s delay">Clear</button>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <p class="claim-note">${icon('route', 13)} Re-split the rest to move work away from the late shopper.</p>
+    <div class="dialog-actions"><button class="btn ghost" data-close>Done</button></div>
+  `);
+}
+export function openLeaveDialog(profileId: string) {
+  const group = S.group;
+  const run = S.groupRun;
+  if (!group || !run) return;
+  const shopper = group.shoppers.find((row) => row.profile.id === profileId);
+  const live = run.live[profileId];
+  if (!shopper || !live) return;
+  const remaining = Math.max(0, shopper.plan.stops.length - live.index);
+  const others = group.shoppers.filter((row) =>
+    row.profile.id !== profileId && run.live[row.profile.id]?.status === 'shopping');
+  openDialog(`
+    <div class="dialog-head">
+      <p class="kicker"><span class="rule"></span> Leave the run</p>
+      <h2>Take ${esc(shopper.profile.name)}<br><em>out?</em></h2>
+      <p class="dialog-lede">${plural(remaining, 'unvisited stop')} would move to ${others.length ? others.map((row) => esc(row.profile.name)).join(' and ') : 'nobody — there is no one else on the floor'}. Finished stops stay with ${esc(shopper.profile.name)}.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" data-close>Stay in the run</button>
+      <button class="btn primary" data-action="leave-run" data-shopper="${esc(profileId)}" ${others.length ? '' : 'disabled'}>${icon('door', 15)} Leave and hand over</button>
     </div>
   `);
 }

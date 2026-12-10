@@ -88,12 +88,19 @@ A room code carries the list, the shopper split and the routes, so a phone that
 joins late does not type anything twice. Each phone confirms its own stops. When
 someone is stuck, **Hand off** moves their next stop to the front of another
 shopper's remaining route and rebuilds both paths, timings and floor changes in
-their new order.
+their new order. **Claim item** moves a single line instead of a whole shelf.
+A shopper can **leave** and their unvisited stops go to whoever is still walking;
+mark someone **running late** and **re-split the rest** to re-order every
+unvisited stop from where each person stands, with heavy lines kept with a cart.
 
 <table>
   <tr>
     <td width="50%" valign="top"><img src="media/screens/group-handoff.jpg" alt="Paper and Bulk handed from Sam to Alex in a live group run" width="100%" /><br /><sub><b>A live handoff.</b> One stop changes hands; both routes are rebuilt from the door.</sub></td>
     <td width="50%" valign="top"><img src="media/screens/group-join.jpg" alt="Waiting for a room to send its list and routes" width="100%" /><br /><sub><b>Just the code.</b> The room sends the list and the split; the phone fills itself in.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/screens/group-claim.jpg" alt="Claiming a single line from Alex's next stop" width="100%" /><br /><sub><b>A single line.</b> Claim one item from a shelf instead of moving the whole stop.</sub></td>
+    <td width="50%" valign="top"><img src="media/screens/group-resplit.jpg" alt="A live re-split after Sam was marked five minutes late" width="100%" /><br /><sub><b>Re-split the rest.</b> Sam is five minutes late; the unvisited stops move to Alex and Rae.</sub></td>
   </tr>
 </table>
 
