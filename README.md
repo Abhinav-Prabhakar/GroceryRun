@@ -30,11 +30,16 @@
 ## The planner
 
 The app at `/` turns a grocery list into a route, a bag plan, and a hands-free
-run through a store it knows. Heavy things where they belong, the cold run kept
-in one window, soft things on top, and one instruction at a time. Skip, swap or
-move something mid-shop and only the remainder re-solves.
+run through a store it knows. The run deck floats over the 3D floor, so the next
+stop, the swap, the skip and the re-anchor all happen where you are standing;
+the full planner stays one tap away. Heavy things where they belong, the cold
+run kept in one window, soft things on top, and one instruction at a time. Skip,
+swap or move something mid-shop and only the remainder re-solves.
 
 <table>
+  <tr>
+    <td colspan="2" width="100%" valign="top"><img src="media/planner/run-deck.jpg" alt="The 3D run deck over Lakeview Grocers — 10 min, 120 m, eleven stops, route rail and floor plan" width="100%" /><br /><sub><b>The run deck.</b> Plan, start and shop without leaving the floor — mark found, swap, skip, re-anchor and finish in the 3D view.</sub></td>
+  </tr>
   <tr>
     <td width="50%" valign="top"><img src="media/planner/home.jpg" alt="GroceryRun home — paste a list, see the store" width="100%" /><br /><sub><b>Paste a list.</b> 23 lines become 13 stops, one cart and a cold bag.</sub></td>
     <td width="50%" valign="top"><img src="media/planner/plan.jpg" alt="The route plan — 12 minutes, 172 metres, two levels" width="100%" /><br /><sub><b>The plan.</b> A route with a reason, a floor switcher, and not a list with numbers.</sub></td>

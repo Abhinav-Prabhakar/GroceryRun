@@ -25,6 +25,10 @@ type TwinPlan = {
   duration: number;
   profile: string;
   levels: number[];
+  /** Where the shopper is standing when a live plan is sent. */
+  focus?: { x: number; z: number; level: number };
+  live?: boolean;
+  auto?: boolean;
 };
 
 type TwinApi = {
@@ -52,6 +56,7 @@ const CSS = `
 body.embed #ui { display: none !important; }
 body.embed #app canvas { cursor: default; }
 body.embed { background: #081d16; }
+#gr-route.gr-deck .gr-top { display: none; }
 #gr-route {
   position: fixed;
   inset: 0;
@@ -321,6 +326,8 @@ body.embed { background: #081d16; }
   padding: 12px 14px; color: rgba(243,238,227,.5); font-size: 9px;
 }
 @media (max-width: 760px) {
+  #gr-route.gr-deck .gr-map { display: none; }
+  #gr-route.gr-deck .gr-rail-wrap { left: 8px; right: 8px; bottom: 8px; }
   #gr-route .gr-top {
     top: 10px;
     left: 10px;
@@ -400,6 +407,7 @@ export function mountTwinRoute() {
 
   const host = document.createElement('div');
   host.id = 'gr-route';
+  if (new URLSearchParams(location.search).get('deck') === '1') host.classList.add('gr-deck');
   host.innerHTML = `
     <div class="gr-top">
       <p class="gr-kicker"><i></i> ${bundle.id === 'meridian-market' ? 'The 3D twin' : 'The 3D preview'} · route</p>
@@ -476,6 +484,8 @@ export function mountTwinRoute() {
   const mm = () => (window as any).__MM as TwinApi | undefined;
   let pending: number | null = null;
   let retry = 0;
+  let pendingFocus: { x: number; z: number; level: number } | null = null;
+  let focusRetry = 0;
 
   const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
   const round = (n: number) => Math.round(n);
@@ -551,6 +561,10 @@ export function mountTwinRoute() {
 
   function renderRail() {
     if (!plan) return;
+    if (!plan.stops.length) {
+      rail.innerHTML = `<div class="gr-empty">${ICON_CUBE} Route complete · head to the till</div>`;
+      return;
+    }
     if (active < 0) {
       rail.innerHTML = plan.stops
         .map(
@@ -821,6 +835,54 @@ export function mountTwinRoute() {
     host.classList.add('has-plan');
   }
 
+  /** Stand the camera at the shopper's live anchor without restarting the tour. */
+  function standAt(point: { x: number; z: number; level: number }) {
+    const api = mm();
+    if (!api?.teleport) {
+      pendingFocus = point;
+      window.clearTimeout(focusRetry);
+      focusRetry = window.setTimeout(() => {
+        const next = pendingFocus;
+        pendingFocus = null;
+        if (next) standAt(next);
+      }, 400);
+      return;
+    }
+    pendingFocus = null;
+    running = false;
+    finished = false;
+    hold = 0;
+    viewX = point.x;
+    viewZ = point.z;
+    viewLevel = point.level;
+    baseY = levelElevation(point.level);
+    let nearest = 0;
+    let best = Infinity;
+    path.forEach((vertex, index) => {
+      if (vertex.level !== point.level) return;
+      const distance = Math.hypot(vertex.x - point.x, vertex.z - point.z);
+      if (distance < best) {
+        best = distance;
+        nearest = index;
+      }
+    });
+    segIndex = nearest;
+    segTravel = 0;
+    walked = cumulative[nearest] ?? 0;
+    const next = path[nearest + 1] ?? path[nearest] ?? { x: point.x, z: point.z, level: point.level };
+    heading = yawTo(next.x - point.x, next.z - point.z);
+    api.endWalk?.(point.level);
+    api.teleport(point.x, point.z, heading, 0.012, point.level);
+    api.walkSpeed?.(0);
+    active = -1;
+    setLevelActive(point.level);
+    renderRail();
+    paintMini(true);
+    updateLive(true);
+    setPlayLabel();
+    host.classList.add('has-plan');
+  }
+
   function goToLevel(level: number) {
     if (!plan) return;
     running = false;
@@ -921,7 +983,19 @@ export function mountTwinRoute() {
   }
 
   function setPlan(next: TwinPlan) {
-    const sig = [next.title, next.stops.map((stop) => stop.id).join(','), next.path.length, next.path[0]?.x, next.path[0]?.z].join('|');
+    let checksum = 0;
+    for (const point of next.path) {
+      checksum = (checksum * 31 + Math.round(point.x * 100) + Math.round(point.z * 100) * 7 + (point.level ?? 0) * 101) | 0;
+    }
+    const sig = [
+      next.title,
+      next.stops.map((stop) => stop.id).join(','),
+      next.path.length,
+      next.path[0]?.x,
+      next.path[0]?.z,
+      next.live ? 'live' : 'tour',
+      checksum,
+    ].join('|');
     if (sig === signature) return;
     signature = sig;
     plan = next;
@@ -949,8 +1023,15 @@ export function mountTwinRoute() {
       placeAtStop(Number(chip.dataset.stopIndex));
     };
     renderRail();
-    focusEntry();
+    if (next.live && next.focus) standAt(next.focus);
+    else focusEntry();
     window.clearTimeout(autoTimer);
+    // A live cockpit update stands at the shopper's anchor and waits. The
+    // initial route preview tours itself unless the caller asks it not to.
+    if (next.live || next.auto === false) {
+      setPlayLabel();
+      return;
+    }
     autoTimer = window.setTimeout(() => {
       if (!plan || autoStarted || signature !== sig) return;
       autoStarted = true;

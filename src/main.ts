@@ -8,7 +8,7 @@ import {
   openLostDialog, openMoveDialog, openSkipDialog, openSwapDialog, openVoiceDialog, closeDialogs,
   openDialog, openHandoffDialog, openClaimDialog, openLeaveDialog, openRebalanceDialog, openDelayDialog,
 } from './app/dialogs';
-import { closeTwinOverlay, openTwinOverlay } from './app/twin';
+import { openTwinOverlay, refreshTwinOverlay } from './app/twin';
 import { installPublishedStore } from './app/store-library';
 import {
   createPlan, currentIndex, currentStop, cycleShopperPace, doneAtCurrent, ensureShoppers, finishRun,
@@ -153,6 +153,7 @@ function render() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     lastScreen = S.screen;
   }
+  refreshTwinOverlay();
 }
 
 function refreshListUI() {
@@ -540,6 +541,11 @@ async function planFromList() {
   }
   render();
   warmProfiles();
+  if (S.plan) {
+    openTwinOverlay(S.plan, 'The route, in 3D', {
+      mode: 'plan', onRefresh: render, onAnnounce: announce, onToast: toast,
+    });
+  }
 }
 
 async function handleProfile(id: RouteProfileId) {
@@ -630,6 +636,9 @@ function handleAction(action: string, el: HTMLElement) {
       startShop();
       render();
       announce();
+      openTwinOverlay(S.plan, 'The rest of your route', {
+        mode: 'shop', onRefresh: render, onAnnounce: announce, onToast: toast,
+      });
       return;
     case 'pause-run':
       S.screen = 'plan';
@@ -909,10 +918,15 @@ function handleAction(action: string, el: HTMLElement) {
     }
     case 'open-twin': {
       if (S.screen === 'group' && S.group?.shoppers.length) {
-        openTwinOverlay(S.group.shoppers[0].plan, `${S.group.shoppers[0].profile.name}'s route`);
+        openTwinOverlay(S.group.shoppers[0].plan, `${S.group.shoppers[0].profile.name}'s route`, {
+          mode: 'preview', onRefresh: render, onAnnounce: announce, onToast: toast,
+        });
         return;
       }
-      openTwinOverlay(S.plan, S.startedAt ? 'The rest of your route' : 'The route, in three dimensions');
+      const mode = S.startedAt ? 'shop' : S.plan ? 'plan' : 'list';
+      openTwinOverlay(S.plan, S.startedAt ? 'The rest of your route' : 'The route, in three dimensions', {
+        mode, onRefresh: render, onAnnounce: announce, onToast: toast,
+      });
       return;
     }
     case 'open-studio':
@@ -921,8 +935,15 @@ function handleAction(action: string, el: HTMLElement) {
     case 'open-twin-plan': {
       const id = el.dataset.shopper ?? '';
       const shopper = S.group?.shoppers.find((row) => row.profile.id === id);
-      if (shopper) openTwinOverlay(shopper.plan, `${shopper.profile.name}'s route`);
-      else openTwinOverlay(S.plan, 'The route in three dimensions');
+      if (shopper) {
+        openTwinOverlay(shopper.plan, `${shopper.profile.name}'s route`, {
+          mode: 'preview', onRefresh: render, onAnnounce: announce, onToast: toast,
+        });
+      } else {
+        openTwinOverlay(S.plan, 'The route in three dimensions', {
+          mode: S.plan ? 'plan' : 'list', onRefresh: render, onAnnounce: announce, onToast: toast,
+        });
+      }
       return;
     }
     case 'take-cart':
@@ -1169,7 +1190,6 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape') {
     closeDialogs();
-    closeTwinOverlay();
   }
 });
 

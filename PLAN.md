@@ -19,7 +19,8 @@ The demo now runs the full solo loop and a live group room on either demo
 store, plus Studio authoring for new ones:
 
 - **Planner** at `/` — list, item resolution, route profiles, bag plan, 2D map,
-  phase cards, shop mode, skip/swap/move/re-anchor, recap.
+  phase cards, a 3D run deck that carries the shop itself, skip/swap/move/
+  re-anchor, recap.
 - **Hands-free** — push-to-talk on by default (voice guidance and the mic can
   each be switched off), voice confirmations, “where am I?”, one instruction at
   a time.
@@ -34,10 +35,12 @@ store, plus Studio authoring for new ones:
   across browser tabs. See `services/sync/`.
 - **3D twin** at `/twin.html` — a guided walk from the entrance: the route is a
   ribbon on the floor, the camera follows it, and a live minimap tracks the
-  floor plan, level and progress. Embedded in the planner on demand. Meridian
-  keeps its photo-real twin; any other published store is modelled from its own
-  bundle at `/twin.html?store=<id>` — walls, fixtures, zones, route, stairs and
-  lift — so an authored floor is never a two-dimensional dead end.
+  floor plan, level and progress. Opened around the plan as a run deck: the
+  camera stands at your live position after a replan, the compact card handles
+  the current stop, and the full planner stays one tap away. Meridian keeps its
+  photo-real twin; any other published store is modelled from its own bundle at
+  `/twin.html?store=<id>` — walls, fixtures, zones, route, stairs and lift — so
+  an authored floor is never a two-dimensional dead end.
 - **Store Studio** at `/studio.html` — trace a floor plan or start from a blank
   floor, place fixtures, zones, stops, checkouts, stairs and a lift, map every
   category to a shelf, validate reachability, preview a real route, then
@@ -205,11 +208,17 @@ that happens to be alive.
   fine frost-blue ring; fragile stops get a dotted outline.
 - **Zones:** soft tinted fields with department names set like map labels, not
   like dashboard cards.
-- **The 3D twin:** a toggle, not the default. It starts at the entrance and
-  walks the same route as a warm ochre ribbon on the terrazzo, with a live
+- **The 3D floor is the run:** the plan opens around the twin, not the other way
+  round. A compact deck sits on the scene — start, the current stop, mark found,
+  swap, skip, where am I, finish — so the shopper never leaves the aisle for a
+  planner page. A live replan stands the camera at the shopper's anchor; at the
+  till it stands at the checkout. The full planner, Studio and group pages stay
+  full pages because they are decisions, not errands. It starts at the route the
+  solver built, painted as a warm ochre ribbon on the terrazzo, with a live
   floor-plan minimap, level switch and progress rail. Authored stores get the
-  same walk built from their bundle in a clean massing model. It is the demo
-  moment and the spatial sanity check.
+  same run built from their bundle in the Meridian material and lighting system.
+  It is the demo moment and the spatial sanity check — now the default place to
+  shop.
 
 ### 4.2 Screens
 
@@ -218,7 +227,7 @@ that happens to be alive.
 | **Home** | Choose a store or resume a run | Live store card, saved lists, one-tap demo |
 | **List** | Get the list in, resolve ambiguity | Voice, paste, receipt scan; chips for qty and swaps |
 | **Plan reveal** | Make the route feel inevitable | Route draws itself; phases stack; “why this order” sheet |
-| **Shop** | One instruction at a time | Giant next action, zooming mini-map, voice gating |
+| **Shop** | One instruction at a time | 3D run deck on the floor; giant next action, zooming mini-map, voice gating |
 | **Bag / cart** | Tell me what to carry and where it goes | Layer diagram, cold-bag cluster, “grab a cart now” callout |
 | **Counter** | Handle waiting and service items | Ticket state, queue estimate, “order ahead” slot |
 | **Checkout** | Close the loop | Lane, bag summary, group rendezvous |
@@ -283,6 +292,28 @@ One-handed, glanceable, audio-led:
 │          left side, middle.”    │
 └────────────────────────────────┘
 ```
+
+### 4.5.1 The run deck (3D-first)
+
+The 3D view is the shop. Opening the plan opens the twin around it, and a compact
+deck replaces the page chrome for the length of the run:
+
+- **Plan:** time, metres, stop count, the bag call, Start shopping, Full plan and
+  Split with friends. The route rail and minimap are already on the floor behind
+  the card.
+- **Before the first aisle:** which wheels to take and where; one tap to begin.
+- **At a stop:** progress, the stop name, walking direction, the items with a
+  found toggle, Swap and Skip. Done here re-solves the remainder from the spot
+  where the shopper is standing.
+- **Lost:** Where am I? opens the re-anchor sheet against the nearest signage
+  while the camera stays put.
+- **Checkout:** a zero-stop route keeps the rail and map honest, the card becomes
+  lane / queue / wheels / bags, the camera stands at the till, and Finish lands
+  on the recap.
+- On phones the deck is a bottom sheet above the route rail; the floor plan hides
+  so the aisle keeps the screen, and controls hold 44 px touch targets.
+- The full planner is always one tap away for decisions the deck should not
+  carry: profiles, phases, the whole list and the bag cross-section.
 
 ### 4.6 Bagging and cart co-design
 
@@ -372,7 +403,7 @@ flowchart LR
 | App shell | React + TypeScript + Vite | Complex, stateful surfaces; existing Vite toolchain |
 | Styling | Custom CSS tokens, no component kit | The design is bespoke; avoid fighting a library |
 | 2D map | Canvas + SVG overlay | Hundreds of stops without layout thrash |
-| 3D twin | Three.js, existing Meridian scene | Already built; keep as an optional route view |
+| 3D twin | Three.js, existing Meridian scene | Photo-real floor, now the default run deck |
 | Solver | Pure TypeScript in a Web Worker | Offline, private, responsive |
 | State | Typed finite state machine + small store | Voice gating and replans are state transitions |
 | Storage | IndexedDB | Saved lists, store bundles, trip recovery |

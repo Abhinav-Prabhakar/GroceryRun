@@ -1,5 +1,5 @@
 /* GroceryRun service worker — PWA-first, offline shell, runtime asset cache. */
-const VERSION = 'gr-v5';
+const VERSION = 'gr-v6';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const BASE = self.registration.scope;
