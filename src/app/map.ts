@@ -1,7 +1,7 @@
 import { buildObstacles, MEZZANINE, VERTICAL } from '../world/layout';
 import { STOP_BY_ID } from '../engine/stops';
 import { levelOf } from '../engine/floors';
-import { activeStore, type BundleFixture, type BundleStop, type BundleZone } from '../engine/store-bundle';
+import { activeStore, type BundleFixture, type BundleStop, type BundleZone, type CompiledStore } from '../engine/store-bundle';
 import type { GroupPlan, LevelPoint, RoutePlan, TripStop } from '../engine/types';
 import { shopperPosition, type GroupRun } from './group-run';
 import { esc } from './ui';
@@ -30,6 +30,28 @@ const GROUND_VIEW = `${X0} ${Y0} ${W} ${H}`;
 const MEZZ_VIEW = '0.1 -18.06 20 14.22';
 
 export const MAP_VIEWS = { ground: GROUND_VIEW, mezz: MEZZ_VIEW } as const;
+
+/** A bundle floor plan for the twin minimap, route and position drawn on top. */
+export function bundleTwinMap(compiled: CompiledStore, levelId: number): { view: string; svg: string; short: string; label: string } {
+  const bundle = compiled.bundle;
+  const row = bundle.levels.find((level) => level.id === levelId) ?? bundle.levels[0];
+  const view = bundleLevelView(bundle, levelId);
+  const outline = row.outline;
+  const plate = `<rect x="${outline.x0}" y="${outline.z0}" width="${outline.x1 - outline.x0}" height="${outline.z1 - outline.z0}" rx=".4" fill="${floorFill}"/>`;
+  const zones = bundle.zones.filter((zone) => zone.level === levelId).map((zone) => bundleZoneSvg(zone)).join('');
+  const fixtures = row.fixtures.map((fixture) => bundleFixtureSvg(fixture)).join('');
+  const others = bundle.levels.filter((level) => level.id !== levelId).map((level) =>
+    `<rect x="${level.outline.x0}" y="${level.outline.z0}" width="${level.outline.x1 - level.outline.x0}" height="${level.outline.z1 - level.outline.z0}" rx=".2" fill="none" stroke="${ink}" stroke-opacity=".22" stroke-width=".06" stroke-dasharray=".24 .18"/>`,
+  ).join('');
+  const portals = bundlePortalSvg(compiled, levelId);
+  const edge = `<rect x="${outline.x0}" y="${outline.z0}" width="${outline.x1 - outline.x0}" height="${outline.z1 - outline.z0}" rx=".4" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width=".1"/>`;
+  return {
+    view: bundleViewString(view),
+    svg: [plate, zones, fixtures, others, portals, edge].join(''),
+    short: row.short,
+    label: row.label,
+  };
+}
 
 /** A bare floor plan for the 3D minimap; the caller draws route + position. */
 export function floorPlanForLevel(level: number): string {

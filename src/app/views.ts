@@ -59,7 +59,7 @@ export function topbar(screen: Screen): string {
         <button class="icon-btn install-btn" data-action="install" title="Install GroceryRun" aria-label="Install GroceryRun" hidden>
           ${icon('download', 17)}
         </button>
-        <button class="icon-btn" data-action="open-twin" title="Open the 3D twin" aria-label="Open the 3D twin">
+        <button class="icon-btn" data-action="open-twin" title="Open the 3D ${isDemoStore() ? 'twin' : 'preview'}" aria-label="Open the 3D ${isDemoStore() ? 'twin' : 'preview'}">
           ${icon('cube', 18)}
         </button>
         <button class="icon-btn" data-action="open-studio" title="Author a store in Store Studio" aria-label="Author a store in Store Studio">
@@ -230,7 +230,7 @@ export function siteFoot(): string {
       <span>Built with TypeScript · works offline · local-first</span>
     </div>
     <div class="foot-links">
-      <button data-action="open-twin">${icon('cube', 14)} The 3D twin</button>
+      <button data-action="open-twin">${icon('cube', 14)} The 3D ${isDemoStore() ? 'twin' : 'preview'}</button>
       <button data-action="open-studio">${icon('store', 14)} Store Studio</button>
       <span>v1.0 · 2026</span>
     </div>
@@ -480,7 +480,7 @@ export function planView(): string {
 
         <div class="twin-teaser" data-action="open-twin">
           <div class="twin-teaser-art">${renderMiniMap()}</div>
-          <div><p class="eyebrow">See it for real</p><h3>Walk the route in the 3D twin.</h3><span>${icon('cube', 13)} Open the store preview</span></div>
+          <div><p class="eyebrow">See it for real</p><h3>${isDemoStore() ? 'Walk the route in the 3D twin.' : 'Walk the authored floor in 3D.'}</h3><span>${icon('cube', 13)} Open the store preview</span></div>
         </div>
       </aside>
     </div>
@@ -1105,7 +1105,7 @@ export function recapView(): string {
 
     <div class="recap-foot">
       <span>${icon('leaf', 14)} Heavy base · cold clustered · soft on top</span>
-      <span>${icon('cube', 14)} The route lives on in the 3D twin</span>
+      <span>${icon('cube', 14)} The route lives on in the 3D ${isDemoStore() ? 'twin' : 'preview'}</span>
       <button class="btn link" data-action="open-twin">${icon('arrow', 13)} Walk it</button>
     </div>
   </div>`;

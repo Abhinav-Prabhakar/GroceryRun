@@ -54,7 +54,11 @@ export function allStores(library = loadLibrary()): StoreBundle[] {
 
 export function findStore(id: string, library = loadLibrary()): StoreBundle | null {
   if (id === 'meridian-market') return meridianBundle();
-  return library.bundles.find((bundle) => bundle.id === id) ?? null;
+  const local = library.bundles.find((bundle) => bundle.id === id);
+  if (local) return local;
+  // A shared twin link should work on a fresh browser before Studio is opened.
+  if (id === lakeviewBundle().id) return lakeviewBundle();
+  return null;
 }
 
 export function publishedStoreId(): string {

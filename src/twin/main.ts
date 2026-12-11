@@ -24,6 +24,8 @@ import { GradePass } from '../post/GradePass';
 import { Ambience } from '../audio/Ambience';
 import { clamp, smoothstep } from '../utils/seed';
 import { mountTwinRoute } from './route';
+import { useStore } from '../engine/store-bundle';
+import { findStore, publishedStoreId } from '../app/store-library';
 
 type QualitySettings = {
   cap: number;
@@ -50,6 +52,18 @@ async function boot() {
   const embed = params.get('embed') === '1';
   if (shot) document.body.classList.add('shot');
   if (embed) document.body.classList.add('embed');
+
+  // An authored or captured store gets a bundle-driven preview. Meridian keeps
+  // the photo-real twin.
+  const requestedStore = params.get('store') ?? publishedStoreId();
+  const bundle = findStore(requestedStore) ?? findStore('meridian-market')!;
+  if (bundle.id !== 'meridian-market') {
+    useStore(bundle);
+    document.title = `${bundle.name} — 3D preview — GroceryRun`;
+    const { bootBundleTwin } = await import('./bundle-twin');
+    await bootBundleTwin(bundle, { params, shot, embed });
+    return;
+  }
 
   const ambience = new Ambience();
   const overlay = new Overlay({

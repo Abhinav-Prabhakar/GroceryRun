@@ -1,6 +1,5 @@
 import type { RoutePlan } from '../engine/types';
 import { activeStore } from '../engine/store-bundle';
-import { openDialog } from './dialogs';
 import { esc, icon, dist, compactDuration } from './ui';
 
 let currentOverlay: HTMLElement | null = null;
@@ -30,20 +29,8 @@ type TwinPlan = {
 
 export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in three dimensions') {
   const compiled = activeStore();
-  if (compiled.bundle.id !== 'meridian-market') {
-    openDialog(`
-      <div class="dialog-head">
-        <p class="kicker"><span class="rule"></span> The 3D twin</p>
-        <h2>This store lives in <em>two dimensions</em>.</h2>
-        <p class="dialog-lede">${esc(compiled.bundle.name)} was authored in Store Studio. Its route is solved on the same walkable floor, but the 3D twin is still Meridian-only — it would otherwise show you the wrong shop.</p>
-      </div>
-      <div class="dialog-actions">
-        <a class="btn primary" href="./studio.html">${icon('store', 15)} Open Store Studio</a>
-        <button class="btn ghost" data-close>Back to the plan</button>
-      </div>
-    `);
-    return;
-  }
+  const bundle = compiled.bundle;
+  const isMeridian = bundle.id === 'meridian-market';
   if (currentOverlay) closeTwinOverlay();
   const payload: TwinPlan | null = plan
     ? {
@@ -85,33 +72,38 @@ export function openTwinOverlay(plan: RoutePlan | null, title = 'The route, in t
   overlay.className = 'twin-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'The 3D twin of Meridian Market with your route');
+  overlay.setAttribute('aria-label', `The 3D ${isMeridian ? 'twin' : 'preview'} of ${bundle.name} with your route`);
+  const mode = isMeridian ? 'The 3D twin' : 'The 3D preview';
+  const levelCount = bundle.levels.length;
+  const heading = plan ? (window.innerWidth < 640 ? 'The route, in 3D' : title) : 'Walk the store';
   overlay.innerHTML = `
     <div class="twin-bar">
       <div class="twin-title">
         <span class="twin-mark">${icon('cube', 18)}</span>
         <div>
-          <p class="kicker">The 3D twin · Meridian Market</p>
-          <h2>${esc(plan ? title : 'Walk the store')}</h2>
+          <p class="kicker">${mode} · ${esc(bundle.name)}</p>
+          <h2>${esc(heading)}</h2>
         </div>
       </div>
       <div class="twin-meta">
-        ${plan ? `<span>${plan.stops.length} stops</span><span>${dist(plan.distance)}</span><span>${compactDuration(plan.duration)}</span>${plan.levels.length > 1 ? '<span>2 levels</span>' : ''}` : '<span>No route loaded yet</span>'}
-        <button class="twin-close" data-twin-close aria-label="Close the 3D twin">${icon('close', 18)} <span>Close</span></button>
+        ${plan ? `<span>${plan.stops.length} stops</span><span>${dist(plan.distance)}</span><span>${compactDuration(plan.duration)}</span>${levelCount > 1 ? `<span>${levelCount} levels</span>` : ''}` : '<span>No route loaded yet</span>'}
+        <button class="twin-close" data-twin-close aria-label="Close the 3D view">${icon('close', 18)} <span>Close</span></button>
       </div>
     </div>
     <div class="twin-frame-wrap">
-      <div class="twin-loading"><span class="load-ring"></span><p>Opening the doors. Building the light.</p></div>
+      <div class="twin-loading"><span class="load-ring"></span><p>${isMeridian ? 'Opening the doors. Building the light.' : 'Raising the floor plan. Placing the shelves.'}</p></div>
       <iframe
-        title="Meridian Market 3D walkthrough"
-        src="${base}twin.html?embed=1&quality=performance"
+        title="${esc(bundle.name)} 3D walkthrough"
+        src="${base}twin.html?embed=1&quality=performance&store=${encodeURIComponent(bundle.id)}"
         allow="fullscreen"
         loading="eager"
       ></iframe>
     </div>
     <div class="twin-foot">
-      <span>${icon('info', 13)} A guided walk from the entrance, with the route and floor plan following you.</span>
-      <a href="${base}twin.html" target="_blank" rel="noopener">${icon('cube', 13)} Open the full walkthrough</a>
+      <span>${icon('info', 13)} ${isMeridian
+        ? 'A guided walk from the entrance, with the route and floor plan following you.'
+        : 'The authored floor, modelled from the same bundle the solver uses — route and plan follow you.'}</span>
+      <a href="${base}twin.html?store=${encodeURIComponent(bundle.id)}" target="_blank" rel="noopener">${icon('cube', 13)} Open the full ${isMeridian ? 'walkthrough' : 'preview'}</a>
     </div>
   `;
 

@@ -760,4 +760,8 @@ body.shot #ui {
     flex-wrap: wrap;
     border-radius: 8px;
   }
+  /* A phone has no keyboard, and the level pill owns this corner. */
+  .hud-bottom {
+    display: none;
+  }
 }

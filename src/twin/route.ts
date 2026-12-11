@@ -1,5 +1,6 @@
 import { levelElevation, portals } from '../engine/floors';
-import { MAP_VIEWS, floorPlanForLevel } from '../app/map';
+import { MAP_VIEWS, bundleTwinMap, floorPlanForLevel } from '../app/map';
+import { activeStore } from '../engine/store-bundle';
 
 type TwinPlanStop = {
   id: string;
@@ -320,8 +321,18 @@ body.embed { background: #081d16; }
   padding: 12px 14px; color: rgba(243,238,227,.5); font-size: 9px;
 }
 @media (max-width: 760px) {
-  #gr-route .gr-top { padding: 12px 14px; max-width: calc(100vw - 24px); }
-  #gr-route .gr-live { font-size: 9px; margin-top: 10px; padding-top: 9px; }
+  #gr-route .gr-top {
+    top: 10px;
+    left: 10px;
+    padding: 10px 12px 9px;
+    max-width: calc(100vw - 20px);
+    border-radius: 13px;
+  }
+  #gr-route .gr-kicker { margin-bottom: 5px; }
+  #gr-route h1 { display: none; }
+  #gr-route .gr-meta { gap: 4px 10px; font-size: 8px; }
+  #gr-route .gr-levels { margin-top: 8px; }
+  #gr-route .gr-live { font-size: 9px; margin-top: 8px; padding-top: 8px; }
   #gr-route .gr-map {
     top: auto;
     bottom: 104px;
@@ -345,9 +356,9 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg>';
 const ICON_CUBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M3 7l9 5 9-5M12 22V12"/></svg>';
 
-function mapSvg(level: number): string {
-  return `<g data-mini-level-group="${level}"${level === 1 ? ' style="display:none"' : ''}>
-    ${floorPlanForLevel(level)}
+function mapSvg(level: number, first: boolean, plan: string): string {
+  return `<g data-mini-level-group="${level}"${first ? '' : ' style="display:none"'}>
+    ${plan}
     <path class="gr-map-route" id="gr-map-route-${level}" d=""/>
     <path class="gr-map-walked" id="gr-map-walked-${level}" d=""/>
     <g class="gr-map-stops" id="gr-map-stops-${level}"></g>
@@ -366,16 +377,36 @@ export function mountTwinRoute() {
   style.textContent = CSS;
   document.head.appendChild(style);
 
+  const compiled = activeStore();
+  const bundle = compiled.bundle;
+  const levelIds = compiled.levels.map((row) => row.id);
+  const firstLevel = levelIds[0] ?? 0;
+  const levelMeta = (level: number) => compiled.levels.find((row) => row.id === level) ?? compiled.levels[0];
+  const levelShort = (level: number) => levelMeta(level)?.short ?? (level === 0 ? 'Ground' : 'Upper floor');
+  const levelPlan = (level: number) => {
+    if (bundle.id === 'meridian-market') {
+      return { view: level === 1 ? MAP_VIEWS.mezz : MAP_VIEWS.ground, svg: floorPlanForLevel(level) };
+    }
+    const map = bundleTwinMap(compiled, level);
+    return { view: map.view, svg: map.svg };
+  };
+  const levelButtons = levelIds.map((level) =>
+    `<button class="gr-level-btn ${level === firstLevel ? 'is-active' : ''}" data-level="${level}" type="button">${escapeHtml(levelShort(level))}${level > 0 ? ' <span>↑</span>' : ''}</button>`,
+  ).join('');
+  const levelGroups = levelIds.map((level) => {
+    const plan = levelPlan(level);
+    return mapSvg(level, level === firstLevel, plan.svg);
+  }).join('');
+
   const host = document.createElement('div');
   host.id = 'gr-route';
   host.innerHTML = `
     <div class="gr-top">
-      <p class="gr-kicker"><i></i> The 3D twin · route preview</p>
-      <h1 id="gr-title">Meridian Market</h1>
+      <p class="gr-kicker"><i></i> ${bundle.id === 'meridian-market' ? 'The 3D twin' : 'The 3D preview'} · route</p>
+      <h1 id="gr-title">${escapeHtml(bundle.name)}</h1>
       <p class="gr-meta" id="gr-meta">Waiting for a route from the planner…</p>
       <div class="gr-levels" id="gr-levels" role="group" aria-label="Sales floor">
-        <button class="gr-level-btn is-active" data-level="0" type="button">Ground</button>
-        <button class="gr-level-btn" data-level="1" type="button">Mezzanine <span>↑</span></button>
+        ${levelButtons}
       </div>
       <div class="gr-live">
         <span class="dot"></span>
@@ -384,10 +415,9 @@ export function mountTwinRoute() {
       </div>
     </div>
     <div class="gr-map" id="gr-map" aria-label="Floor plan minimap">
-      <div class="gr-map-head"><span>Floor plan</span><b id="gr-map-level">Ground</b></div>
-      <svg id="gr-map-svg" viewBox="${MAP_VIEWS.ground}" role="img" aria-label="Minimap of the current floor with the walked route">
-        ${mapSvg(0)}
-        ${mapSvg(1)}
+      <div class="gr-map-head"><span>Floor plan</span><b id="gr-map-level">${escapeHtml(levelShort(firstLevel))}</b></div>
+      <svg id="gr-map-svg" viewBox="${levelPlan(firstLevel).view}" role="img" aria-label="Minimap of the current floor with the walked route">
+        ${levelGroups}
       </svg>
       <div class="gr-map-foot"><span id="gr-map-status">At the entrance</span><i><b id="gr-map-progress"></b></i></div>
     </div>
@@ -411,11 +441,11 @@ export function mountTwinRoute() {
   const mapLevelEl = document.getElementById('gr-map-level')!;
   const mapStatusEl = document.getElementById('gr-map-status')!;
   const mapProgressEl = document.getElementById('gr-map-progress')!;
-  const mapRouteEls = [0, 1].map((level) => document.querySelector<SVGPathElement>(`#gr-map-route-${level}`)!);
-  const mapWalkedEls = [0, 1].map((level) => document.querySelector<SVGPathElement>(`#gr-map-walked-${level}`)!);
-  const mapYouEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`#gr-map-you-${level}`)!);
-  const mapGroupEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`[data-mini-level-group="${level}"]`)!);
-  const mapStopEls = [0, 1].map((level) => document.querySelector<SVGGElement>(`#gr-map-stops-${level}`)!);
+  const mapRouteEls = levelIds.map((level) => document.querySelector<SVGPathElement>(`#gr-map-route-${level}`)!);
+  const mapWalkedEls = levelIds.map((level) => document.querySelector<SVGPathElement>(`#gr-map-walked-${level}`)!);
+  const mapYouEls = levelIds.map((level) => document.querySelector<SVGGElement>(`#gr-map-you-${level}`)!);
+  const mapGroupEls = levelIds.map((level) => document.querySelector<SVGGElement>(`[data-mini-level-group="${level}"]`)!);
+  const mapStopEls = levelIds.map((level) => document.querySelector<SVGGElement>(`#gr-map-stops-${level}`)!);
 
   let plan: TwinPlan | null = null;
   let signature = '';
@@ -477,11 +507,11 @@ export function mountTwinRoute() {
 
   function setMiniLevel(level: number) {
     viewLevel = level;
-    mapSvgEl.setAttribute('viewBox', level === 1 ? MAP_VIEWS.mezz : MAP_VIEWS.ground);
+    mapSvgEl.setAttribute('viewBox', levelPlan(level).view);
     mapGroupEls.forEach((el, index) => {
-      if (el) el.style.display = index === level ? '' : 'none';
+      if (el) el.style.display = levelIds[index] === level ? '' : 'none';
     });
-    mapLevelEl.textContent = level === 1 ? 'Mezzanine' : 'Ground';
+    mapLevelEl.textContent = levelShort(level);
   }
 
   function setLevelActive(level: number) {
@@ -577,7 +607,7 @@ export function mountTwinRoute() {
     if (hold > 0 && active >= 0) {
       const stop = plan.stops[active];
       liveText.innerHTML = `<strong>${escapeHtml(stop.short)}</strong> · ${stop.items} ${stop.items === 1 ? 'item' : 'items'}`;
-      liveMeta.textContent = `${active + 1} / ${plan.stops.length}${stop.level ? ' · mezzanine' : ''}`;
+      liveMeta.textContent = `${active + 1} / ${plan.stops.length}${stop.level ? ` · ${levelShort(stop.level).toLowerCase()}` : ''}`;
       return;
     }
     if (nextIndex !== null) {
@@ -800,20 +830,20 @@ export function mountTwinRoute() {
       placeAtStop(index);
       return;
     }
-    const portal = portals().find((row) => row.toLevel === level) ?? portals()[0];
-    const at = level === portal.toLevel ? portal.upper : portal.lower;
+    const portal = portals().find((row) => row.toLevel === level || row.fromLevel === level) ?? portals()[0];
+    const at = portal ? (portal.toLevel === level ? portal.upper : portal.lower) : { x: 0, z: 0 };
     const api = mm();
     viewX = at.x;
     viewZ = at.z;
     viewLevel = level;
     baseY = levelElevation(level);
     api?.endWalk?.(level);
-    api?.teleport?.(at.x, at.z, level === 1 ? Math.PI : 0, 0.01, level);
+    api?.teleport?.(at.x, at.z, level > 0 ? Math.PI : 0, 0.01, level);
     active = -1;
     setLevelActive(level);
     renderRail();
     paintMini(true);
-    liveText.innerHTML = `<strong>${level === 1 ? 'Mezzanine' : 'Ground floor'}</strong> · take the lift or stairs`;
+    liveText.innerHTML = `<strong>${escapeHtml(levelShort(level))}</strong> · take the lift or stairs`;
     liveMeta.textContent = '';
     setPlayLabel();
   }
@@ -905,7 +935,7 @@ export function mountTwinRoute() {
     walked = 0;
     titleEl.textContent = next.title || 'The route';
     const levelCount = next.levels?.length ?? new Set(next.stops.map((stop) => stop.level)).size;
-    metaEl.innerHTML = `<span>${next.stops.length} stops</span><span>${Math.round(next.distance)} m</span><span>${Math.max(1, Math.round(next.duration / 60))} min</span><span>${escapeHtml(next.profile)}</span>${levelCount > 1 ? '<span>2 levels</span>' : ''}`;
+    metaEl.innerHTML = `<span>${next.stops.length} stops</span><span>${Math.round(next.distance)} m</span><span>${Math.max(1, Math.round(next.duration / 60))} min</span><span>${escapeHtml(next.profile)}</span>${levelCount > 1 ? `<span>${levelCount} levels</span>` : ''}`;
     buildSegments(next);
     paintStaticMap();
     mm()?.setRoute?.(path);

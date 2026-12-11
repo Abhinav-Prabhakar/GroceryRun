@@ -34,7 +34,10 @@ store, plus Studio authoring for new ones:
   across browser tabs. See `services/sync/`.
 - **3D twin** at `/twin.html` — a guided walk from the entrance: the route is a
   ribbon on the floor, the camera follows it, and a live minimap tracks the
-  floor plan, level and progress. Embedded in the planner on demand.
+  floor plan, level and progress. Embedded in the planner on demand. Meridian
+  keeps its photo-real twin; any other published store is modelled from its own
+  bundle at `/twin.html?store=<id>` — walls, fixtures, zones, route, stairs and
+  lift — so an authored floor is never a two-dimensional dead end.
 - **Store Studio** at `/studio.html` — trace a floor plan or start from a blank
   floor, place fixtures, zones, stops, checkouts, stairs and a lift, map every
   category to a shelf, validate reachability, preview a real route, then
@@ -204,8 +207,9 @@ that happens to be alive.
   like dashboard cards.
 - **The 3D twin:** a toggle, not the default. It starts at the entrance and
   walks the same route as a warm ochre ribbon on the terrazzo, with a live
-  floor-plan minimap, level switch and progress rail. It is the demo moment and
-  the spatial sanity check.
+  floor-plan minimap, level switch and progress rail. Authored stores get the
+  same walk built from their bundle in a clean massing model. It is the demo
+  moment and the spatial sanity check.
 
 ### 4.2 Screens
 

@@ -126,6 +126,18 @@ the route. **Preview this route** runs the real solver on a sample list, and
 
 <p align="center"><sub><b>Demo data, labelled.</b> Both stores in the box are authored demo markets, not captured ones. Real 1:1 store captures follow the <a href="STORE-CAPTURE.md">capture guide</a>.</sub></p>
 
+Every published store also gets its own **3D preview**: open it from the plan,
+or at `/twin.html?store=<id>`. It is modelled from that store's bundle — its
+walls, fixtures, departments, stairs and lift — so the floor you walk is the
+floor the solver routed, not Meridian's.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/studio/lakeview-twin.jpg" alt="Lakeview Grocers in 3D — the route ribbon down a grocery aisle with the floor plan minimap" width="100%" /><br /><sub><b>Lakeview in 3D.</b> The authored bundle, walked: route ribbon, department signs, a floor plan that follows.</sub></td>
+    <td width="50%" valign="top"><img src="media/studio/lakeview-stairs.jpg" alt="Lakeview Grocers 3D — the stair and lift core" width="100%" /><br /><sub><b>Stairs and lift.</b> Every authored store carries both; the preview builds them from the portal rectangles.</sub></td>
+  </tr>
+</table>
+
 ## The store
 
 <table>
